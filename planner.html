@@ -1,0 +1,45 @@
+<style>
+#planner{margin-top:22px}#planner .fields{grid-template-columns:1fr 1fr}
+#planner input:not([type=checkbox]),#planner select{display:block;width:100%;margin-top:5px}
+#planner label{margin:9px 0;font-size:12px}#planner .stats{margin:12px 0}
+#planner .stat b{font-size:21px}#planner summary{font-weight:600;padding:10px 0}
+#planner table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
+#planner td,#planner th{padding:10px 6px;border-bottom:1px solid #ecf0f2;white-space:nowrap}
+#planner td:first-child,#planner th:first-child{text-align:left}
+#planner section{overflow:auto}#planner .highlight{color:#086b57;background:#effaf6}
+#planner .strip{display:flex;border-radius:8px;overflow:hidden;height:18px;margin:16px 0}
+#planner .strip i{border-right:2px solid white}
+#planner .notice{padding:12px;background:#f0f5f6;border-radius:8px;margin:15px 0;font-size:13px}
+#planner .selected{background:#e5faf2}
+#planner .ev{display:inline-block;font-size:11px;font-weight:600;line-height:1.5;padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+#planner .ev-measured{background:#e2f6ec;color:#086b57}#planner .ev-sparse{background:#fff3d6;color:#8a5a00}
+#planner .ev-alias{background:#e7eefb;color:#274b8f}#planner .ev-uncalibrated{background:#f6e3e3;color:#8a2f2f}
+@media(max-width:900px){#planner .layout{display:flex;flex-direction:column}#planner .layout>*{width:100%}}
+</style>
+<main hidden id="planner">
+<div class="row intro"><div><h1>Workstation planner</h1><p class="muted">Single-stream inference · Full system budget · Simulated estimates</p></div>
+<button onclick="openBench()">← GPU workbench</button></div>
+<div class="layout" style="grid-template-columns:320px minmax(0,1fr)">
+<aside><form id="scenario">
+<h2>Research question</h2>
+<p class="note"><a href="calibration.html">Benchmark replay</a> · <a href="mixed_experiment.html">Mixed GPU tests</a></p>
+<label>Workload<select name="model"><option value="70">Llama 3.3 70B</option><option value="32">Qwen2.5 32B</option><option value="14">Qwen2.5 14B</option><option value="7">Qwen2.5 7B</option><option value="image">Image · synthetic</option><option value="video">Video · synthetic</option></select></label>
+<div class="fields" id="language"><label>Quantization<select name="quant"><option value="0">Q4_K_M</option><option value="1">Q5_K_M</option><option value="2">Q8_0</option></select></label>
+<label>Context tokens<select name="context"><option>2048</option><option selected>4096</option><option>8192</option><option>16384</option><option>32768</option></select></label></div>
+<div id="inputs"></div>
+<label>Compatibility<select name="policy"><option value="realistic">Realistic</option><option value="experimental">Experimental</option><option value="theoretical">Theoretical</option></select></label>
+<label><input name="offload" type="checkbox" checked> Allow CPU layers · 6 GB RAM reserved</label>
+<details><summary>Performance &amp; energy</summary><div id="advanced"></div></details>
+<div class="row"><button type="button" class="text" onclick="$('pricing').showModal()">Edit GPU prices ↗</button><button type="reset" class="text">Reset</button></div>
+<button class="solid" id="runPlan">Run experiment →</button>
+</form>
+<p class="note">Platform allowance includes CPU, board, RAM, PSU, storage and cooling. This is a placeholder. Check actual parts, slots and power before buying.</p>
+</aside>
+<div><section aria-live="polite" id="outcome"></section>
+<section><h2>Layer placement</h2><div id="placement"></div></section>
+<section><div class="row"><h2>Ranked systems</h2><button id="export">Export CSV</button></div><div id="systems"></div></section>
+<section><h2>Value ladder</h2><p class="note">Cheapest build for each at least 5% gain in rate up to the explored cost, independent of the budget cap. The cheapest build reaching the target anywhere in that range is shown with the outcome.</p><div id="ladder"></div></section>
+<section><div class="row"><h2>Experiment history</h2><button class="text" id="forget">Clear history</button></div>
+<p class="note">New searches retest past winners for this model first, then check the remaining combinations. Select a row to rerun its settings with current prices.</p><div id="past"></div></section>
+</div></div>
+<p class="note">Token rates exclude startup. Prompt-phase rate and time to first token are estimated at the chosen prompt length for batch = 1, including builds with CPU layers (CPU prompt processing assumes 0.5 effective TFLOPS and 35 GB/s defaults); batch &gt; 1 multiplies KV memory/traffic and per-step FLOPs for shared weights and reports total tokens/s across concurrent sequences, with no prompt estimate. Image and video examples use hypothetical denoising workloads. For the calibrated cards (see calibration.html) bandwidth efficiency, per-token overhead, prompt-processing TFLOPS, the VRAM fit rule and the training-only per-GPU reserve come from public GPU benchmarks; other cards keep the 55% and synthetic TFLOPS assumptions. The VRAM limit reads vendor GB as binary GiB. Power, electricity, CPU rates and synthetic workloads remain assumptions. Energy excludes idle hours. The platform allowance and slot count do not validate motherboard compatibility.</p></main>

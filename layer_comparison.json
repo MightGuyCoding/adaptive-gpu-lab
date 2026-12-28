@@ -1,0 +1,17 @@
+{
+  "snapshot": "040320dc66e94e21530d7d665bc6b2df5e546504a5e7cb03c2053634bf114329",
+  "source": "https://www.reddit.com/r/LocalLLaMA/comments/1kdd2zj/",
+  "reference_ratio": "24/5/5",
+  "approx_layers": [
+    45,
+    10,
+    9
+  ],
+  "reference_default": 13.21,
+  "reference_custom": 15.51,
+  "observed_gain": 17.41105223315669,
+  "predicted_gain": 16.499482638295305,
+  "difference_pp": -0.9115695948613833,
+  "matches_proxy": true,
+  "adaptive_matches_proxy": true
+}

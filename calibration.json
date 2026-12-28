@@ -1,0 +1,2114 @@
+{
+  "version": "45832519df58f1919a11cbec98db7a90f1c71dff81680d5a0c8f2650019df041",
+  "generated": "2026-12-20",
+  "params": {
+    "assumed_eff": 55.0,
+    "devices": {
+      "1660S": {
+        "r": 0.5596891199999999,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "2060S": {
+        "r": 0.5266133187128571,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "2080Ti": {
+        "r": 0.6839715777568831,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "3060": {
+        "r": 1.0,
+        "overhead_ms": 2.9902023841293324,
+        "train_rows": 8
+      },
+      "3060Ti": {
+        "r": 0.663100375142857,
+        "overhead_ms": 0.0,
+        "train_rows": 4
+      },
+      "3070": {
+        "r": 0.7289713566085715,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "3080": {
+        "r": 0.7106811026399998,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "3080Ti": {
+        "r": 0.7191446146399999,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "3090": {
+        "r": 0.8751976590080938,
+        "overhead_ms": 1.6536142895665868,
+        "train_rows": 14
+      },
+      "4060": {
+        "r": 1.0,
+        "overhead_ms": 2.265692296476149,
+        "train_rows": 4
+      },
+      "4060Ti": {
+        "r": 1.0,
+        "overhead_ms": 2.099323333169409,
+        "train_rows": 10
+      },
+      "4070": {
+        "r": 1.0,
+        "overhead_ms": 1.8543501643786817,
+        "train_rows": 7
+      },
+      "4070TiS": {
+        "r": 0.7629704933857141,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "4080": {
+        "r": 0.749630009211152,
+        "overhead_ms": 0.5331030708126594,
+        "train_rows": 4
+      },
+      "4090": {
+        "r": 0.9175491843487622,
+        "overhead_ms": 1.2512784456933383,
+        "train_rows": 14
+      },
+      "5060Ti": {
+        "r": 1.0,
+        "overhead_ms": 2.3860593648273953,
+        "train_rows": 10
+      },
+      "5070": {
+        "r": 1.0,
+        "overhead_ms": 1.9302772074044665,
+        "train_rows": 8
+      },
+      "5070Ti": {
+        "r": 0.9898674126162582,
+        "overhead_ms": 1.7216791354950338,
+        "train_rows": 10
+      },
+      "5080": {
+        "r": 1.0,
+        "overhead_ms": 1.7400699819327632,
+        "train_rows": 10
+      },
+      "5090": {
+        "r": 0.8950863719320679,
+        "overhead_ms": 1.178456431467445,
+        "train_rows": 16
+      },
+      "A750": {
+        "r": 0.2745272359575,
+        "overhead_ms": 0.0,
+        "train_rows": 2
+      },
+      "A770": {
+        "r": 0.28557294442762154,
+        "overhead_ms": 2.748854253119994,
+        "train_rows": 4
+      },
+      "B570": {
+        "r": 0.7791847687679999,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "B580": {
+        "r": 0.6772502302399999,
+        "overhead_ms": 0.0,
+        "train_rows": 3
+      },
+      "MI210": {
+        "r": 0.30672263518007326,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "MI50-32": {
+        "r": 0.39882581149124996,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "P100": {
+        "r": 0.30896652236706457,
+        "overhead_ms": 0.005963305982234601,
+        "train_rows": 8
+      },
+      "P40": {
+        "r": 0.581598236192512,
+        "overhead_ms": 0.0,
+        "train_rows": 5
+      },
+      "RX6600": {
+        "r": 0.9160814708314285,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX6600XT": {
+        "r": 0.8128780100399999,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX6650XT": {
+        "r": 0.8894449849577142,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX6700XT": {
+        "r": 0.8887586848150001,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX6750XT": {
+        "r": 0.7351547581733333,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX6800": {
+        "r": 0.8027019592837499,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX6800XT": {
+        "r": 0.7575504451875,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX6900XT": {
+        "r": 0.8001391020562499,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX7600": {
+        "r": 0.8158261333866665,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX7800XT": {
+        "r": 0.5936860700276922,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX7900XT": {
+        "r": 1.0,
+        "overhead_ms": 4.078954233829987,
+        "train_rows": 2
+      },
+      "RX7900XTX": {
+        "r": 0.7337647278222686,
+        "overhead_ms": 0.13223841540949266,
+        "train_rows": 3
+      },
+      "RX9070": {
+        "r": 0.6954086952359998,
+        "overhead_ms": 0.0,
+        "train_rows": 1
+      },
+      "RX9070XT": {
+        "r": 0.6119587078389922,
+        "overhead_ms": 0.42558697278237023,
+        "train_rows": 2
+      },
+      "V100": {
+        "r": 0.6517637595377778,
+        "overhead_ms": 0.0,
+        "train_rows": 2
+      },
+      "V100-32": {
+        "r": 0.7438698611201188,
+        "overhead_ms": 2.019664251926911,
+        "train_rows": 7
+      }
+    },
+    "aliases": {
+      "2060": "1660S",
+      "2070": "2060S",
+      "2080": "2060S",
+      "4070S": "4070",
+      "5060": "5060Ti",
+      "MI50": "MI50-32"
+    },
+    "train_rows": 178,
+    "prefill": {
+      "devices": {
+        "1660S": {
+          "tflops_eff": 7.945,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "2060S": {
+          "tflops_eff": 21.493,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "2080Ti": {
+          "tflops_eff": 42.712,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "3060": {
+          "tflops_eff": 33.092,
+          "size_beta": 0.0,
+          "train_rows": 5
+        },
+        "3060Ti": {
+          "tflops_eff": 36.353,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "3070": {
+          "tflops_eff": 41.147,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "3080": {
+          "tflops_eff": 76.55,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "3080Ti": {
+          "tflops_eff": 81.482,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "3090": {
+          "tflops_eff": 84.723,
+          "size_beta": 0.0,
+          "train_rows": 9
+        },
+        "4060": {
+          "tflops_eff": 43.619,
+          "size_beta": 0.0,
+          "train_rows": 3
+        },
+        "4060Ti": {
+          "tflops_eff": 55.755,
+          "size_beta": 0.0,
+          "train_rows": 6
+        },
+        "4070": {
+          "tflops_eff": 75.622,
+          "size_beta": 0.0,
+          "train_rows": 4
+        },
+        "4070TiS": {
+          "tflops_eff": 104.627,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "4080": {
+          "tflops_eff": 126.53,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "4090": {
+          "tflops_eff": 159.992,
+          "size_beta": 0.0,
+          "train_rows": 9
+        },
+        "5060Ti": {
+          "tflops_eff": 54.04,
+          "size_beta": 0.0,
+          "train_rows": 6
+        },
+        "5070": {
+          "tflops_eff": 79.49,
+          "size_beta": 0.0,
+          "train_rows": 5
+        },
+        "5070Ti": {
+          "tflops_eff": 108.315,
+          "size_beta": 0.0,
+          "train_rows": 6
+        },
+        "5080": {
+          "tflops_eff": 123.514,
+          "size_beta": 0.0,
+          "train_rows": 6
+        },
+        "5090": {
+          "tflops_eff": 229.357,
+          "size_beta": 0.0,
+          "train_rows": 9
+        },
+        "A750": {
+          "tflops_eff": 22.316,
+          "size_beta": 0.0,
+          "train_rows": 2
+        },
+        "A770": {
+          "tflops_eff": 28.415,
+          "size_beta": 0.0,
+          "train_rows": 4
+        },
+        "B570": {
+          "tflops_eff": 9.427,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "B580": {
+          "tflops_eff": 23.074,
+          "size_beta": 0.0,
+          "train_rows": 2
+        },
+        "MI210": {
+          "tflops_eff": 35.348,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "MI50-32": {
+          "tflops_eff": 15.523,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "P100": {
+          "tflops_eff": 11.159,
+          "size_beta": 0.271,
+          "train_rows": 8
+        },
+        "P40": {
+          "tflops_eff": 14.839,
+          "size_beta": 0.0,
+          "train_rows": 5
+        },
+        "RX6600": {
+          "tflops_eff": 11.059,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX6600XT": {
+          "tflops_eff": 7.898,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX6650XT": {
+          "tflops_eff": 14.966,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX6700XT": {
+          "tflops_eff": 17.936,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX6750XT": {
+          "tflops_eff": 13.704,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX6800": {
+          "tflops_eff": 21.963,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX6800XT": {
+          "tflops_eff": 23.431,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX6900XT": {
+          "tflops_eff": 24.217,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX7600": {
+          "tflops_eff": 18.603,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX7800XT": {
+          "tflops_eff": 31.676,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX7900XT": {
+          "tflops_eff": 47.967,
+          "size_beta": 0.0,
+          "train_rows": 2
+        },
+        "RX7900XTX": {
+          "tflops_eff": 53.249,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX9070": {
+          "tflops_eff": 33.711,
+          "size_beta": 0.0,
+          "train_rows": 1
+        },
+        "RX9070XT": {
+          "tflops_eff": 58.039,
+          "size_beta": 0.0,
+          "train_rows": 2
+        },
+        "V100": {
+          "tflops_eff": 45.803,
+          "size_beta": 0.0,
+          "train_rows": 2
+        },
+        "V100-32": {
+          "tflops_eff": 42.173,
+          "size_beta": 0.0,
+          "train_rows": 7
+        }
+      },
+      "length_alpha": 0.1343,
+      "length_fit_rows": 3
+    },
+    "confidence": {
+      "P40": {
+        "class": "measured",
+        "train_rows": 5
+      },
+      "P100": {
+        "class": "measured",
+        "train_rows": 8
+      },
+      "V100": {
+        "class": "sparse",
+        "train_rows": 2
+      },
+      "V100-32": {
+        "class": "measured",
+        "train_rows": 7
+      },
+      "1660S": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "2060": {
+        "class": "alias",
+        "via": "1660S",
+        "train_rows": 1
+      },
+      "2060S": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "2070": {
+        "class": "alias",
+        "via": "2060S",
+        "train_rows": 1
+      },
+      "2080": {
+        "class": "alias",
+        "via": "2060S",
+        "train_rows": 1
+      },
+      "2080Ti": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "3060": {
+        "class": "measured",
+        "train_rows": 8
+      },
+      "3060Ti": {
+        "class": "sparse",
+        "train_rows": 4
+      },
+      "3070": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "3080": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "3080Ti": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "3090": {
+        "class": "measured",
+        "train_rows": 14
+      },
+      "4060": {
+        "class": "sparse",
+        "train_rows": 4
+      },
+      "4060Ti": {
+        "class": "measured",
+        "train_rows": 10
+      },
+      "4070": {
+        "class": "measured",
+        "train_rows": 7
+      },
+      "4070S": {
+        "class": "alias",
+        "via": "4070",
+        "train_rows": 7
+      },
+      "4070TiS": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "4080": {
+        "class": "sparse",
+        "train_rows": 4
+      },
+      "4090": {
+        "class": "measured",
+        "train_rows": 14
+      },
+      "5060": {
+        "class": "alias",
+        "via": "5060Ti",
+        "train_rows": 10
+      },
+      "5060Ti": {
+        "class": "measured",
+        "train_rows": 10
+      },
+      "5070": {
+        "class": "measured",
+        "train_rows": 8
+      },
+      "5070Ti": {
+        "class": "measured",
+        "train_rows": 10
+      },
+      "5080": {
+        "class": "measured",
+        "train_rows": 10
+      },
+      "5090": {
+        "class": "measured",
+        "train_rows": 16
+      },
+      "MI50": {
+        "class": "alias",
+        "via": "MI50-32",
+        "train_rows": 1
+      },
+      "MI50-32": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "MI210": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX6600": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX6600XT": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX6650XT": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX6700XT": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX6750XT": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX6800": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX6800XT": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX6900XT": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX7600": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX7700XT": {
+        "class": "uncalibrated",
+        "train_rows": 0
+      },
+      "RX7800XT": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX7900XT": {
+        "class": "sparse",
+        "train_rows": 2
+      },
+      "RX7900XTX": {
+        "class": "sparse",
+        "train_rows": 3
+      },
+      "RX9070": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "RX9070XT": {
+        "class": "sparse",
+        "train_rows": 2
+      },
+      "A750": {
+        "class": "sparse",
+        "train_rows": 2
+      },
+      "A770": {
+        "class": "sparse",
+        "train_rows": 4
+      },
+      "B570": {
+        "class": "sparse",
+        "train_rows": 1
+      },
+      "B580": {
+        "class": "sparse",
+        "train_rows": 3
+      },
+      "T4": {
+        "class": "uncalibrated",
+        "train_rows": 0
+      },
+      "ARC130V": {
+        "class": "uncalibrated",
+        "train_rows": 0
+      }
+    },
+    "reserve_gb": 1.25,
+    "capacity": {
+      "reserve_gb": 1.25,
+      "vram_read_as_gib": true,
+      "tightest": {
+        "id": "p100:4",
+        "device": "P100",
+        "model": "Qwen3.6-27B",
+        "quant": "Q4_0",
+        "depth": 0,
+        "slack_per_card_gb": 1.395,
+        "vram_gb": 17.18,
+        "occupied_gb": 15.785
+      }
+    }
+  },
+  "metrics": {
+    "date": "2026-12-20",
+    "total_rows": 460,
+    "quant_check": {
+      "Q4_K_M": {
+        "n": 149,
+        "mdape_pct": 5.09
+      },
+      "Q6_K": {
+        "n": 6,
+        "mdape_pct": 1.74
+      },
+      "Q8_0": {
+        "n": 83,
+        "mdape_pct": 5.33
+      }
+    },
+    "counts": {
+      "single": 341,
+      "multigpu": 12,
+      "agile": 6,
+      "scoreboard": 17,
+      "vulkanrocm": 29,
+      "agilemodels": 10,
+      "specpicks": 7,
+      "issue": 3,
+      "p100": 13,
+      "v100guide": 4,
+      "syclscore": 7,
+      "extra": 4,
+      "tokatlas": 3,
+      "rigbench": 1,
+      "rental": 2,
+      "hetero": 1
+    },
+    "by_split": {
+      "train": {
+        "baseline": {
+          "n": 178,
+          "mdape_pct": 30.18,
+          "mape_pct": 32.74,
+          "p90_ape_pct": 43.15,
+          "bias_pct": -27.81,
+          "within_10_pct": 13.5,
+          "within_20_pct": 23.6
+        },
+        "efficiency": {
+          "n": 178,
+          "mdape_pct": 13.16,
+          "mape_pct": 17.06,
+          "p90_ape_pct": 38.35,
+          "bias_pct": 11.86,
+          "within_10_pct": 43.3,
+          "within_20_pct": 65.2
+        },
+        "overhead": {
+          "n": 178,
+          "mdape_pct": 5.06,
+          "mape_pct": 6.0,
+          "p90_ape_pct": 11.56,
+          "bias_pct": 0.0,
+          "within_10_pct": 84.3,
+          "within_20_pct": 96.1
+        }
+      },
+      "holdout_depth": {
+        "baseline": {
+          "n": 238,
+          "mdape_pct": 32.11,
+          "mape_pct": 30.76,
+          "p90_ape_pct": 41.32,
+          "bias_pct": -32.11,
+          "within_10_pct": 4.6,
+          "within_20_pct": 11.8
+        },
+        "efficiency": {
+          "n": 238,
+          "mdape_pct": 14.34,
+          "mape_pct": 19.21,
+          "p90_ape_pct": 40.88,
+          "bias_pct": 14.34,
+          "within_10_pct": 31.1,
+          "within_20_pct": 61.3
+        },
+        "overhead": {
+          "n": 238,
+          "mdape_pct": 5.08,
+          "mape_pct": 5.77,
+          "p90_ape_pct": 10.91,
+          "bias_pct": 2.52,
+          "within_10_pct": 86.6,
+          "within_20_pct": 100.0
+        }
+      },
+      "holdout_multigpu": {
+        "baseline": {
+          "n": 12,
+          "mdape_pct": 36.78,
+          "mape_pct": 37.17,
+          "p90_ape_pct": 39.91,
+          "bias_pct": -36.78,
+          "within_10_pct": 0.0,
+          "within_20_pct": 0.0
+        },
+        "efficiency": {
+          "n": 12,
+          "mdape_pct": 2.01,
+          "mape_pct": 2.15,
+          "p90_ape_pct": 4.4,
+          "bias_pct": 0.59,
+          "within_10_pct": 100.0,
+          "within_20_pct": 100.0
+        },
+        "overhead": {
+          "n": 12,
+          "mdape_pct": 3.11,
+          "mape_pct": 4.06,
+          "p90_ape_pct": 9.05,
+          "bias_pct": -3.11,
+          "within_10_pct": 100.0,
+          "within_20_pct": 100.0
+        }
+      },
+      "holdout_external": {
+        "baseline": {
+          "n": 4,
+          "mdape_pct": 12.84,
+          "mape_pct": 14.53,
+          "p90_ape_pct": 27.29,
+          "bias_pct": -12.84,
+          "within_10_pct": 50.0,
+          "within_20_pct": 75.0
+        },
+        "efficiency": {
+          "n": 4,
+          "mdape_pct": 1.56,
+          "mape_pct": 3.28,
+          "p90_ape_pct": 9.73,
+          "bias_pct": -0.59,
+          "within_10_pct": 100.0,
+          "within_20_pct": 100.0
+        },
+        "overhead": {
+          "n": 4,
+          "mdape_pct": 2.1,
+          "mape_pct": 2.29,
+          "p90_ape_pct": 4.69,
+          "bias_pct": -0.59,
+          "within_10_pct": 100.0,
+          "within_20_pct": 100.0
+        }
+      },
+      "holdout_model": {
+        "baseline": {
+          "n": 3,
+          "mdape_pct": 10.72,
+          "mape_pct": 37.49,
+          "p90_ape_pct": 100.63,
+          "bias_pct": -1.12,
+          "within_10_pct": 33.3,
+          "within_20_pct": 66.7
+        },
+        "efficiency": {
+          "n": 3,
+          "mdape_pct": 12.7,
+          "mape_pct": 12.67,
+          "p90_ape_pct": 20.76,
+          "bias_pct": 12.7,
+          "within_10_pct": 33.3,
+          "within_20_pct": 66.7
+        },
+        "overhead": {
+          "n": 3,
+          "mdape_pct": 4.56,
+          "mape_pct": 6.8,
+          "p90_ape_pct": 12.68,
+          "bias_pct": 4.56,
+          "within_10_pct": 66.7,
+          "within_20_pct": 100.0
+        }
+      },
+      "holdout_backend": {
+        "baseline": {
+          "n": 14,
+          "mdape_pct": 23.71,
+          "mape_pct": 26.68,
+          "p90_ape_pct": 50.38,
+          "bias_pct": -18.21,
+          "within_10_pct": 14.3,
+          "within_20_pct": 35.7
+        },
+        "efficiency": {
+          "n": 14,
+          "mdape_pct": 19.54,
+          "mape_pct": 21.64,
+          "p90_ape_pct": 49.95,
+          "bias_pct": -3.95,
+          "within_10_pct": 21.4,
+          "within_20_pct": 50.0
+        },
+        "overhead": {
+          "n": 14,
+          "mdape_pct": 17.95,
+          "mape_pct": 18.48,
+          "p90_ape_pct": 32.32,
+          "bias_pct": -8.46,
+          "within_10_pct": 28.6,
+          "within_20_pct": 64.3
+        }
+      },
+      "holdout_p100_dual": {
+        "baseline": {
+          "n": 7,
+          "mdape_pct": 96.56,
+          "mape_pct": 86.61,
+          "p90_ape_pct": 113.34,
+          "bias_pct": 96.56,
+          "within_10_pct": 0.0,
+          "within_20_pct": 0.0
+        },
+        "efficiency": {
+          "n": 7,
+          "mdape_pct": 15.16,
+          "mape_pct": 13.59,
+          "p90_ape_pct": 26.62,
+          "bias_pct": 10.43,
+          "within_10_pct": 28.6,
+          "within_20_pct": 85.7
+        },
+        "overhead": {
+          "n": 7,
+          "mdape_pct": 15.14,
+          "mape_pct": 13.58,
+          "p90_ape_pct": 26.63,
+          "bias_pct": 10.42,
+          "within_10_pct": 28.6,
+          "within_20_pct": 85.7
+        }
+      },
+      "holdout_rental": {
+        "baseline": {
+          "n": 2,
+          "mdape_pct": 15.88,
+          "mape_pct": 15.88,
+          "p90_ape_pct": 16.29,
+          "bias_pct": -15.88,
+          "within_10_pct": 0.0,
+          "within_20_pct": 100.0
+        },
+        "efficiency": {
+          "n": 2,
+          "mdape_pct": 15.88,
+          "mape_pct": 15.88,
+          "p90_ape_pct": 16.29,
+          "bias_pct": -15.88,
+          "within_10_pct": 0.0,
+          "within_20_pct": 100.0
+        },
+        "overhead": {
+          "n": 2,
+          "mdape_pct": 15.88,
+          "mape_pct": 15.88,
+          "p90_ape_pct": 16.29,
+          "bias_pct": -15.88,
+          "within_10_pct": 0.0,
+          "within_20_pct": 100.0
+        }
+      },
+      "holdout_hetero": {
+        "baseline": {
+          "n": 1,
+          "mdape_pct": 80.61,
+          "mape_pct": 80.61,
+          "p90_ape_pct": 80.61,
+          "bias_pct": 80.61,
+          "within_10_pct": 0.0,
+          "within_20_pct": 0.0
+        },
+        "efficiency": {
+          "n": 1,
+          "mdape_pct": 51.21,
+          "mape_pct": 51.21,
+          "p90_ape_pct": 51.21,
+          "bias_pct": 51.21,
+          "within_10_pct": 0.0,
+          "within_20_pct": 0.0
+        },
+        "overhead": {
+          "n": 1,
+          "mdape_pct": 46.01,
+          "mape_pct": 46.01,
+          "p90_ape_pct": 46.01,
+          "bias_pct": 46.01,
+          "within_10_pct": 0.0,
+          "within_20_pct": 0.0
+        }
+      }
+    },
+    "not_fitting": {
+      "train": 0,
+      "holdout_depth": 1,
+      "holdout_multigpu": 0,
+      "holdout_external": 0,
+      "holdout_model": 0,
+      "holdout_backend": 0,
+      "holdout_p100_dual": 0,
+      "holdout_rental": 0,
+      "holdout_hetero": 0
+    },
+    "unseen_device": {
+      "per_device": {
+        "1660S": {
+          "rows": 1,
+          "default_mdape_pct": 1.73
+        },
+        "2060S": {
+          "rows": 1,
+          "default_mdape_pct": 4.44
+        },
+        "2080Ti": {
+          "rows": 1,
+          "default_mdape_pct": 19.59
+        },
+        "3060": {
+          "rows": 8,
+          "default_mdape_pct": 34.69
+        },
+        "3060Ti": {
+          "rows": 4,
+          "default_mdape_pct": 16.85
+        },
+        "3070": {
+          "rows": 1,
+          "default_mdape_pct": 24.55
+        },
+        "3080": {
+          "rows": 1,
+          "default_mdape_pct": 22.61
+        },
+        "3080Ti": {
+          "rows": 1,
+          "default_mdape_pct": 23.52
+        },
+        "3090": {
+          "rows": 14,
+          "default_mdape_pct": 27.23
+        },
+        "4060": {
+          "rows": 4,
+          "default_mdape_pct": 38.41
+        },
+        "4060Ti": {
+          "rows": 10,
+          "default_mdape_pct": 40.62
+        },
+        "4070": {
+          "rows": 7,
+          "default_mdape_pct": 38.61
+        },
+        "4070TiS": {
+          "rows": 1,
+          "default_mdape_pct": 27.91
+        },
+        "4080": {
+          "rows": 4,
+          "default_mdape_pct": 24.78
+        },
+        "4090": {
+          "rows": 14,
+          "default_mdape_pct": 31.85
+        },
+        "5060Ti": {
+          "rows": 10,
+          "default_mdape_pct": 37.13
+        },
+        "5070": {
+          "rows": 8,
+          "default_mdape_pct": 31.45
+        },
+        "5070Ti": {
+          "rows": 10,
+          "default_mdape_pct": 30.56
+        },
+        "5080": {
+          "rows": 10,
+          "default_mdape_pct": 30.7
+        },
+        "5090": {
+          "rows": 16,
+          "default_mdape_pct": 24.85
+        },
+        "A750": {
+          "rows": 2,
+          "default_mdape_pct": 100.35
+        },
+        "A770": {
+          "rows": 4,
+          "default_mdape_pct": 109.46
+        },
+        "B570": {
+          "rows": 1,
+          "default_mdape_pct": 29.41
+        },
+        "B580": {
+          "rows": 3,
+          "default_mdape_pct": 18.79
+        },
+        "MI210": {
+          "rows": 1,
+          "default_mdape_pct": 79.32
+        },
+        "MI50-32": {
+          "rows": 1,
+          "default_mdape_pct": 37.9
+        },
+        "P100": {
+          "rows": 8,
+          "default_mdape_pct": 114.67
+        },
+        "P40": {
+          "rows": 5,
+          "default_mdape_pct": 6.07
+        },
+        "RX6600": {
+          "rows": 1,
+          "default_mdape_pct": 39.96
+        },
+        "RX6600XT": {
+          "rows": 1,
+          "default_mdape_pct": 32.34
+        },
+        "RX6650XT": {
+          "rows": 1,
+          "default_mdape_pct": 38.16
+        },
+        "RX6700XT": {
+          "rows": 1,
+          "default_mdape_pct": 38.12
+        },
+        "RX6750XT": {
+          "rows": 1,
+          "default_mdape_pct": 25.19
+        },
+        "RX6800": {
+          "rows": 1,
+          "default_mdape_pct": 31.48
+        },
+        "RX6800XT": {
+          "rows": 1,
+          "default_mdape_pct": 27.4
+        },
+        "RX6900XT": {
+          "rows": 1,
+          "default_mdape_pct": 31.26
+        },
+        "RX7600": {
+          "rows": 1,
+          "default_mdape_pct": 32.58
+        },
+        "RX7800XT": {
+          "rows": 1,
+          "default_mdape_pct": 7.36
+        },
+        "RX7900XT": {
+          "rows": 2,
+          "default_mdape_pct": 13.31
+        },
+        "RX7900XTX": {
+          "rows": 3,
+          "default_mdape_pct": 19.58
+        },
+        "RX9070": {
+          "rows": 1,
+          "default_mdape_pct": 20.91
+        },
+        "RX9070XT": {
+          "rows": 2,
+          "default_mdape_pct": 4.49
+        },
+        "V100": {
+          "rows": 2,
+          "default_mdape_pct": 15.43
+        },
+        "V100-32": {
+          "rows": 7,
+          "default_mdape_pct": 5.44
+        }
+      },
+      "median_mdape_pct": 28.66,
+      "uncovered_profiles": [
+        "ARC130V",
+        "RX7700XT",
+        "T4"
+      ]
+    },
+    "capacity": {
+      "reserve_gb": 1.25,
+      "vram_read_as_gib": true,
+      "tightest": {
+        "id": "p100:4",
+        "device": "P100",
+        "model": "Qwen3.6-27B",
+        "quant": "Q4_0",
+        "depth": 0,
+        "slack_per_card_gb": 1.395,
+        "vram_gb": 17.18,
+        "occupied_gb": 15.785
+      }
+    },
+    "sensitivity": {
+      "question": "Planner default: Llama 3.3 70B Q4_K_M, 4096 context, $2,500 budget / $350 platform, 4 slots, 16 GB RAM, 5 tok/s target, realistic mode; value ladder explored to $4,000",
+      "scenarios": {
+        "adopted": {
+          "top": {
+            "cards": [
+              "V100-32",
+              "V100-32"
+            ],
+            "cost": 2190,
+            "rate": 14.804389603400795,
+            "cpuLayers": 0
+          },
+          "leaders": [
+            {
+              "cards": [
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2190,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "1660S",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2324,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "2060",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2372,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "2060S",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2402,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "P100",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2409,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            }
+          ],
+          "target_hit": {
+            "cards": [
+              "P100",
+              "P100",
+              "P100"
+            ],
+            "cost": 1007,
+            "rate": 5.155467690795303,
+            "cpuLayers": 0,
+            "ttftMs": 12103.652889728262,
+            "ppRate": 42.30127918113941
+          },
+          "ladder": [
+            {
+              "cards": [
+                "P100",
+                "P40"
+              ],
+              "cost": 886,
+              "rate": 3.3347855704367637,
+              "cpuLayers": 7,
+              "cost_per_rate": 265.6842490427229,
+              "ttftMs": 19734.08658399611,
+              "ppRate": 25.944955588429423,
+              "power": 520
+            },
+            {
+              "cards": [
+                "P40",
+                "P40"
+              ],
+              "cost": 984,
+              "rate": 4.587608504028299,
+              "cpuLayers": 0,
+              "cost_per_rate": 214.4908396468371,
+              "ttftMs": 4876.824231239301,
+              "ppRate": 104.98635499723358,
+              "power": 520
+            },
+            {
+              "cards": [
+                "P100",
+                "P100",
+                "P100"
+              ],
+              "cost": 1007,
+              "rate": 5.155467690795303,
+              "cpuLayers": 0,
+              "cost_per_rate": 195.3266047613725,
+              "ttftMs": 12103.652889728262,
+              "ppRate": 42.30127918113941,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "P100",
+                "V100"
+              ],
+              "cost": 1170,
+              "rate": 6.632551957415122,
+              "cpuLayers": 0,
+              "cost_per_rate": 176.40268896679393,
+              "ttftMs": 8288.816487722652,
+              "ppRate": 61.7699765410866,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "V100",
+                "V100"
+              ],
+              "cost": 1333,
+              "rate": 9.295906212289278,
+              "cpuLayers": 0,
+              "cost_per_rate": 143.39645533834678,
+              "ttftMs": 4473.9800857170385,
+              "ppRate": 114.43949016101678,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "V100-32"
+              ],
+              "cost": 1489,
+              "rate": 10.034776557528696,
+              "cpuLayers": 0,
+              "cost_per_rate": 148.3839716274362,
+              "ttftMs": 4312.883465846572,
+              "ppRate": 118.71408167053268,
+              "power": 520
+            },
+            {
+              "cards": [
+                "V100",
+                "V100",
+                "V100"
+              ],
+              "cost": 1496,
+              "rate": 13.369357367194976,
+              "cpuLayers": 0,
+              "cost_per_rate": 111.89767457864549,
+              "ttftMs": 1579.966263505884,
+              "ppRate": 324.0575522567753,
+              "power": 720
+            },
+            {
+              "cards": [
+                "V100",
+                "V100-32"
+              ],
+              "cost": 1652,
+              "rate": 14.313891708623485,
+              "cpuLayers": 0,
+              "cost_per_rate": 115.41235840178554,
+              "ttftMs": 1681.9618092909777,
+              "ppRate": 304.40643608657854,
+              "power": 520
+            }
+          ],
+          "top_changed": false,
+          "target_changed": false
+        },
+        "sparse_slower": {
+          "top": {
+            "cards": [
+              "V100-32",
+              "V100-32"
+            ],
+            "cost": 2190,
+            "rate": 14.804389603400795,
+            "cpuLayers": 0
+          },
+          "leaders": [
+            {
+              "cards": [
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2190,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "1660S",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2324,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "2060",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2372,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "2060S",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2402,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "P100",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2409,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            }
+          ],
+          "target_hit": {
+            "cards": [
+              "P100",
+              "P100",
+              "P100"
+            ],
+            "cost": 1007,
+            "rate": 5.155467690795303,
+            "cpuLayers": 0,
+            "ttftMs": 12103.652889728262,
+            "ppRate": 42.30127918113941
+          },
+          "ladder": [
+            {
+              "cards": [
+                "P100",
+                "P40"
+              ],
+              "cost": 886,
+              "rate": 3.3347855704367637,
+              "cpuLayers": 7,
+              "cost_per_rate": 265.6842490427229,
+              "ttftMs": 19734.08658399611,
+              "ppRate": 25.944955588429423,
+              "power": 520
+            },
+            {
+              "cards": [
+                "P40",
+                "P40"
+              ],
+              "cost": 984,
+              "rate": 4.587608504028299,
+              "cpuLayers": 0,
+              "cost_per_rate": 214.4908396468371,
+              "ttftMs": 4876.824231239301,
+              "ppRate": 104.98635499723358,
+              "power": 520
+            },
+            {
+              "cards": [
+                "P100",
+                "P100",
+                "P100"
+              ],
+              "cost": 1007,
+              "rate": 5.155467690795303,
+              "cpuLayers": 0,
+              "cost_per_rate": 195.3266047613725,
+              "ttftMs": 12103.652889728262,
+              "ppRate": 42.30127918113941,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "P100",
+                "V100"
+              ],
+              "cost": 1170,
+              "rate": 6.428596814098294,
+              "cpuLayers": 0,
+              "cost_per_rate": 181.99928131036629,
+              "ttftMs": 8288.816487722652,
+              "ppRate": 61.7699765410866,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "V100",
+                "V100"
+              ],
+              "cost": 1333,
+              "rate": 8.536716362076785,
+              "cpuLayers": 0,
+              "cost_per_rate": 156.14903242207663,
+              "ttftMs": 4473.9800857170385,
+              "ppRate": 114.43949016101678,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "V100-32"
+              ],
+              "cost": 1489,
+              "rate": 10.034776557528696,
+              "cpuLayers": 0,
+              "cost_per_rate": 148.3839716274362,
+              "ttftMs": 4312.883465846572,
+              "ppRate": 118.71408167053268,
+              "power": 520
+            },
+            {
+              "cards": [
+                "V100",
+                "V100",
+                "V100"
+              ],
+              "cost": 1496,
+              "rate": 11.364471802026657,
+              "cpuLayers": 0,
+              "cost_per_rate": 131.6383221377006,
+              "ttftMs": 1579.966263505884,
+              "ppRate": 324.0575522567753,
+              "power": 720
+            },
+            {
+              "cards": [
+                "3060",
+                "V100-32"
+              ],
+              "cost": 1646,
+              "rate": 12.106714755723551,
+              "cpuLayers": 0,
+              "cost_per_rate": 135.9576097406474,
+              "ttftMs": 1833.682400184723,
+              "ppRate": 279.21956383963857,
+              "power": 520
+            }
+          ],
+          "top_changed": false,
+          "target_changed": false
+        },
+        "sparse_faster": {
+          "top": {
+            "cards": [
+              "V100",
+              "V100",
+              "3080Ti",
+              "3080Ti"
+            ],
+            "cost": 2432,
+            "rate": 16.273269919710163,
+            "cpuLayers": 0
+          },
+          "leaders": [
+            {
+              "cards": [
+                "V100",
+                "V100",
+                "3080Ti",
+                "3080Ti"
+              ],
+              "cost": 2432,
+              "rate": 16.273269919710163,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "V100",
+                "V100",
+                "V100",
+                "3080Ti"
+              ],
+              "cost": 2155,
+              "rate": 15.809469764837932,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "V100",
+                "V100",
+                "3080",
+                "3080Ti"
+              ],
+              "cost": 2294,
+              "rate": 15.792011289018825,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "V100",
+                "V100",
+                "2080Ti",
+                "3080Ti"
+              ],
+              "cost": 2167,
+              "rate": 15.73018820462223,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "3070",
+                "V100",
+                "V100",
+                "3080Ti"
+              ],
+              "cost": 2121,
+              "rate": 15.649373027654521,
+              "cpuLayers": 0
+            }
+          ],
+          "target_hit": {
+            "cards": [
+              "P100",
+              "P100",
+              "P100"
+            ],
+            "cost": 1007,
+            "rate": 5.155467690795303,
+            "cpuLayers": 0,
+            "ttftMs": 12103.652889728262,
+            "ppRate": 42.30127918113941
+          },
+          "ladder": [
+            {
+              "cards": [
+                "P100",
+                "P40"
+              ],
+              "cost": 886,
+              "rate": 3.3347855704367637,
+              "cpuLayers": 7,
+              "cost_per_rate": 265.6842490427229,
+              "ttftMs": 19734.08658399611,
+              "ppRate": 25.944955588429423,
+              "power": 520
+            },
+            {
+              "cards": [
+                "P40",
+                "P40"
+              ],
+              "cost": 984,
+              "rate": 4.587608504028299,
+              "cpuLayers": 0,
+              "cost_per_rate": 214.4908396468371,
+              "ttftMs": 4876.824231239301,
+              "ppRate": 104.98635499723358,
+              "power": 520
+            },
+            {
+              "cards": [
+                "P100",
+                "P100",
+                "P100"
+              ],
+              "cost": 1007,
+              "rate": 5.155467690795303,
+              "cpuLayers": 0,
+              "cost_per_rate": 195.3266047613725,
+              "ttftMs": 12103.652889728262,
+              "ppRate": 42.30127918113941,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "P100",
+                "V100"
+              ],
+              "cost": 1170,
+              "rate": 6.791818904697752,
+              "cpuLayers": 0,
+              "cost_per_rate": 172.26607723458832,
+              "ttftMs": 8288.816487722652,
+              "ppRate": 61.7699765410866,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "V100",
+                "V100"
+              ],
+              "cost": 1333,
+              "rate": 9.949941456844853,
+              "cpuLayers": 0,
+              "cost_per_rate": 133.97063749385086,
+              "ttftMs": 4473.9800857170385,
+              "ppRate": 114.43949016101678,
+              "power": 720
+            },
+            {
+              "cards": [
+                "V100",
+                "V100",
+                "V100"
+              ],
+              "cost": 1496,
+              "rate": 15.374060158642584,
+              "cpuLayers": 0,
+              "cost_per_rate": 97.30676116543086,
+              "ttftMs": 1579.966263505884,
+              "ppRate": 324.0575522567753,
+              "power": 720
+            },
+            {
+              "cards": [
+                "V100",
+                "V100",
+                "3080Ti",
+                "3080Ti"
+              ],
+              "cost": 2432,
+              "rate": 16.273269919710163,
+              "cpuLayers": 0,
+              "cost_per_rate": 149.44753033650383,
+              "ttftMs": 1216.7560015375489,
+              "ppRate": 420.7910208398506,
+              "power": 920
+            },
+            {
+              "cards": [
+                "RX7900XT",
+                "RX7900XTX"
+              ],
+              "cost": 2528,
+              "rate": 17.26188306289818,
+              "cpuLayers": 0,
+              "cost_per_rate": 146.4498392665836,
+              "ttftMs": 1426.3778318305708,
+              "ppRate": 358.95117589069264,
+              "power": 520
+            }
+          ],
+          "top_changed": true,
+          "target_changed": false
+        },
+        "weak_cards_default": {
+          "top": {
+            "cards": [
+              "V100-32",
+              "V100-32"
+            ],
+            "cost": 2190,
+            "rate": 14.804389603400795,
+            "cpuLayers": 0
+          },
+          "leaders": [
+            {
+              "cards": [
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2190,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "1660S",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2324,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "2060",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2372,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "2060S",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2402,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            },
+            {
+              "cards": [
+                "P100",
+                "V100-32",
+                "V100-32"
+              ],
+              "cost": 2409,
+              "rate": 14.804389603400795,
+              "cpuLayers": 0
+            }
+          ],
+          "target_hit": {
+            "cards": [
+              "P100",
+              "P100",
+              "P100"
+            ],
+            "cost": 1007,
+            "rate": 5.155467690795303,
+            "cpuLayers": 0,
+            "ttftMs": 12103.652889728262,
+            "ppRate": 42.30127918113941
+          },
+          "ladder": [
+            {
+              "cards": [
+                "P100",
+                "P40"
+              ],
+              "cost": 886,
+              "rate": 3.3347855704367637,
+              "cpuLayers": 7,
+              "cost_per_rate": 265.6842490427229,
+              "ttftMs": 19734.08658399611,
+              "ppRate": 25.944955588429423,
+              "power": 520
+            },
+            {
+              "cards": [
+                "P40",
+                "P40"
+              ],
+              "cost": 984,
+              "rate": 4.587608504028299,
+              "cpuLayers": 0,
+              "cost_per_rate": 214.4908396468371,
+              "ttftMs": 4876.824231239301,
+              "ppRate": 104.98635499723358,
+              "power": 520
+            },
+            {
+              "cards": [
+                "P100",
+                "P100",
+                "P100"
+              ],
+              "cost": 1007,
+              "rate": 5.155467690795303,
+              "cpuLayers": 0,
+              "cost_per_rate": 195.3266047613725,
+              "ttftMs": 12103.652889728262,
+              "ppRate": 42.30127918113941,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "P100",
+                "V100"
+              ],
+              "cost": 1170,
+              "rate": 6.419028355253427,
+              "cpuLayers": 0,
+              "cost_per_rate": 182.27057667418697,
+              "ttftMs": 8288.816487722652,
+              "ppRate": 61.7699765410866,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "V100",
+                "V100"
+              ],
+              "cost": 1333,
+              "rate": 8.503053404889044,
+              "cpuLayers": 0,
+              "cost_per_rate": 156.76721484938082,
+              "ttftMs": 4473.9800857170385,
+              "ppRate": 114.43949016101678,
+              "power": 720
+            },
+            {
+              "cards": [
+                "P100",
+                "V100-32"
+              ],
+              "cost": 1489,
+              "rate": 10.034776557528696,
+              "cpuLayers": 0,
+              "cost_per_rate": 148.3839716274362,
+              "ttftMs": 4312.883465846572,
+              "ppRate": 118.71408167053268,
+              "power": 520
+            },
+            {
+              "cards": [
+                "V100",
+                "V100",
+                "V100"
+              ],
+              "cost": 1496,
+              "rate": 11.282455274952373,
+              "cpuLayers": 0,
+              "cost_per_rate": 132.59525196799996,
+              "ttftMs": 1579.966263505884,
+              "ppRate": 324.0575522567753,
+              "power": 720
+            },
+            {
+              "cards": [
+                "3060",
+                "V100-32"
+              ],
+              "cost": 1646,
+              "rate": 12.106714755723551,
+              "cpuLayers": 0,
+              "cost_per_rate": 135.9576097406474,
+              "ttftMs": 1833.682400184723,
+              "ppRate": 279.21956383963857,
+              "power": 520
+            }
+          ],
+          "top_changed": false,
+          "target_changed": false
+        }
+      }
+    },
+    "prefill": {
+      "train_rows": 126,
+      "devices": 44,
+      "length_alpha": 0.1343,
+      "length_fit_rows": 3,
+      "length_fit_rows_detail": [
+        {
+          "model": "Qwen3.8 27B",
+          "quant": "Q4_0",
+          "pp512": 141.201,
+          "pp2048": 113.759,
+          "tf512": 7.94,
+          "tf2048": 6.63,
+          "alpha": 0.131
+        },
+        {
+          "model": "Qwen3.8 27B",
+          "quant": "UD-IQ4_XS",
+          "pp512": 134.921,
+          "pp2048": 108.137,
+          "tf512": 7.59,
+          "tf2048": 6.3,
+          "alpha": 0.134
+        },
+        {
+          "model": "Qwen3.8 27B",
+          "quant": "UD-Q3_K_XL",
+          "pp512": 136.169,
+          "pp2048": 104.903,
+          "tf512": 7.66,
+          "tf2048": 6.11,
+          "alpha": 0.163
+        }
+      ],
+      "size_beta_devices": {
+        "P100": 0.271
+      },
+      "holdout_quant": {
+        "n": 43,
+        "mdape_pct": 9.75,
+        "mape_pct": 10.14,
+        "bias_pct": -0.77,
+        "max_ape_pct": 40.6
+      },
+      "long_prompt": {
+        "n": 3,
+        "mdape_pct": 13.11,
+        "rows": [
+          {
+            "prompt_tokens": 2048,
+            "measured": 551.8,
+            "predicted": 512.9,
+            "error_pct": -7.0
+          },
+          {
+            "prompt_tokens": 4096,
+            "measured": 502.7,
+            "predicted": 436.8,
+            "error_pct": -13.1
+          },
+          {
+            "prompt_tokens": 8192,
+            "measured": 429.7,
+            "predicted": 352.0,
+            "error_pct": -18.1
+          }
+        ]
+      },
+      "long_prompt_p100": {
+        "n": 6,
+        "mdape_pct": 2.2,
+        "min_error_pct": -16.5,
+        "max_error_pct": 2.7,
+        "rows": [
+          {
+            "model": "Llama 3.1 8B",
+            "quant": "Q8_0",
+            "prompt_tokens": 2048,
+            "measured": 515.3,
+            "predicted": 520.9,
+            "error_pct": 1.1
+          },
+          {
+            "model": "Mistral Small 3.2 24B",
+            "quant": "UD-Q4_K_XL",
+            "prompt_tokens": 2048,
+            "measured": 130.0,
+            "predicted": 133.5,
+            "error_pct": 2.7
+          },
+          {
+            "model": "Qwen3.5 9B",
+            "quant": "Q4_K_M",
+            "prompt_tokens": 2048,
+            "measured": 479.4,
+            "predicted": 416.8,
+            "error_pct": -13.1
+          },
+          {
+            "model": "Qwen3.5 9B",
+            "quant": "Q8_0",
+            "prompt_tokens": 2048,
+            "measured": 499.3,
+            "predicted": 416.8,
+            "error_pct": -16.5
+          },
+          {
+            "model": "Qwen3.6 27B",
+            "quant": "Q4_0",
+            "prompt_tokens": 2048,
+            "measured": 107.6,
+            "predicted": 109.5,
+            "error_pct": 1.7
+          },
+          {
+            "model": "Gemma 4 12B",
+            "quant": "UD-Q4_K_XL",
+            "prompt_tokens": 2048,
+            "measured": 320.1,
+            "predicted": 315.1,
+            "error_pct": -1.6
+          }
+        ]
+      },
+      "rental": {
+        "n": 0,
+        "mdape_pct": null,
+        "rows": []
+      },
+      "p40_two_card_70b_pp512_predicted": 105.0
+    },
+    "train_sources": {
+      "LocalLLMAdvisor single": 102,
+      "Agile Software blog": 2,
+      "Agile Tesla models": 7,
+      "SpecPicks matrix": 7,
+      "llama.cpp issue solo": 3,
+      "llama.cpp #15013 scoreboard": 17,
+      "llama.cpp Vulkan/ROCm scoreboard": 17,
+      "P100 llm-benchmarks (gavinbrow)": 6,
+      "V100 32GB llama-bench (brooks guide)": 4,
+      "SYCL scoreboard #23313": 7,
+      "llama.cpp community tables": 2,
+      "Token Atlas records": 3,
+      "RigBench dataset (CC BY 4.0)": 1
+    }
+  }
+}

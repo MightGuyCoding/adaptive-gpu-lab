@@ -1,0 +1,7 @@
+model,quant,prompt_tokens,pp_tps,size_gb,source_url,notes
+Llama 3.1 8B,Q8_0,2048,515.3,8.533,https://github.com/gavinbrow/p100-llm-benchmarks,"gavinbrow results/master.csv: Meta-Llama-3.1-8B-Instruct Q8_0, one P100 card, depth 0, f16 KV, method bench; pp512 633.1; held out from the pp512 TFLOPS fit (only length 2048 is held out)"
+Mistral Small 3.2 24B,UD-Q4_K_XL,2048,130.0,14.541,https://github.com/gavinbrow/p100-llm-benchmarks,"gavinbrow master.csv: Mistral-Small-3.2-24B-Instruct-2506 UD-Q4_K_XL, one card; pp512 165.3"
+Qwen3.5 9B,Q4_K_M,2048,479.4,5.669,https://github.com/gavinbrow/p100-llm-benchmarks,"gavinbrow master.csv: Qwen3.5-9B Q4_K_M, one card; pp512 584.1"
+Qwen3.5 9B,Q8_0,2048,499.3,9.517,https://github.com/gavinbrow/p100-llm-benchmarks,"gavinbrow master.csv: Qwen3.5-9B Q8_0, one card; pp512 559.5"
+Qwen3.6 27B,Q4_0,2048,107.6,15.781,https://github.com/gavinbrow/p100-llm-benchmarks,"gavinbrow master.csv: Qwen3.6-27B Q4_0, one card; pp512 135.9"
+Gemma 4 12B,UD-Q4_K_XL,2048,320.1,6.700,https://github.com/gavinbrow/p100-llm-benchmarks,"gavinbrow master.csv: gemma-4-12B-it-qat UD-Q4_K_XL, one card; pp512 372.2"

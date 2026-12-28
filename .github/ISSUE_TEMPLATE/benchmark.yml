@@ -1,0 +1,54 @@
+name: Share a GPU benchmark
+description: Report one measured llama.cpp decode result for review.
+title: "[Benchmark] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Add your GPU and model to the title. Use one real run per issue.
+        Everything here will be public on a public repo, including your GitHub username.
+        Leave out raw logs, paths, serial numbers, private model names and prompts.
+  - type: input
+    id: hardware
+    attributes:
+      label: GPU models and memory in device order
+      placeholder: "RTX 3090 24 GB + RTX 3060 12 GB"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Public model name and quantization
+      placeholder: "Qwen2.5 32B Instruct Q4_K_M"
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: llama.cpp build, backend and OS
+      placeholder: "b13523, Vulkan, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Run settings
+      description: Include layer offload, split mode and ratio, flash attention, depth, and repeats. For CPU offload include CPU and RAM.
+      placeholder: "-ngl 99 -sm layer -ts 2,1 -fa 1 -p 0 -n 128 -r 5, depth 0"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Measured decode result
+      description: Paste the reviewed output of share_benchmark.py or give generated token count, average tokens per second and standard deviation if available.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: review
+    attributes:
+      label: Before submitting
+      options:
+        - label: I measured this result, checked it for private details and agree to its public use in this project's benchmark dataset and reports.
+          required: true

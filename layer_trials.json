@@ -1,0 +1,7 @@
+[
+  {"name":"three-card","cards":["3090","3060","3060"],"model":"32","quant":2,"context":64},
+  {"name":"uncalibrated","cards":["3090","3060","3060"],"model":"32","quant":2,"context":64,"raw":true},
+  {"name":"more-headroom","cards":["3090","3060","3060"],"model":"32","quant":2,"context":64,"reserve":1.5},
+  {"name":"long-context","cards":["3090","3060","3060"],"model":"32","quant":2,"context":4096},
+  {"name":"four-card","cards":["3090","3060","A770","RX6800"],"model":"32","quant":2,"context":64,"policy":"experimental"}
+]

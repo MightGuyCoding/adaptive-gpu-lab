@@ -1,0 +1,170 @@
+# Uneven tensor parallel (TP) for mismatched GPUs
+
+**Simulation with one fitted retention parameter; everything else is assumed or calibrated.** The numbers combine the existing calibrated planner (one-card bandwidth efficiency, per-token overhead and the layer-split baseline) with assumed link costs and a TP retention rule. The **default is now `retentionMode: 'overhead'`** (scored better than anchored on held-out #28863 scenarios 2-3; see [Overhead retention mode](#overhead-retention-mode)): for `n > 1`, `TP rate = 1000 / (1000 / SUM(card solo rates) + f * layers)`, capped at the ideal link-limited TP rate (`min`), with `f = (1000 / 47.06 - 1000 / (2 * 36.05)) / 64 = 0.115310 ms/layer` fitted from scenario 1 measured rates only on 64 layers. The previous default, still available as `retentionMode: 'anchored', shardEfficiency: 0.6527045769764217`, is `anchored TP rate = retention * SUM(card single-card decode rate)`, capped at the ideal link-limited TP rate (`min`). Each card's single-card rate is `tensor.js`'s one-card `max(memory, compute)` prediction for the same model (the same per-card derivation even when the model does not fit one card), so mismatched cards sum their own solo rates. Both fits use llama.cpp issue #28863 scenario 1 **measured rates only** (2 x RX 7900 XTX, 27B Q4_K_XL `-sm tensor` 47.06 tok/s vs measured single-card control 36.05 tok/s), then checked on the other issue rows without refitting; see [Validated against](#validated-against) and `benchmarks/tp_validation/SCORE_28863.md`. Set `shardEfficiency: 1` to reproduce the old ideal-TP path; `retentionMode: 'bandwidth', shardEfficiency: 0.6574625944` reproduces the adeb0fd per-shard bandwidth fit. The issue CSVs live under `benchmarks/tp_validation/` and are not read by `calibrate.py`; no other measured TP benchmark is imported.
+
+The question: layer split gives cards turns per token, so extra cards add memory but almost no speed. TP splits every layer's weights across all cards so they read at the same time, at the cost of synchronising twice per layer (two all-reduces). When cards have different speeds, uneven TP gives each card a share sized to its effective bandwidth so they finish together.
+
+## Headline numbers (tok/s)
+
+Decode speed for batch 1, 4096-token context, using the default calibrated profiles. This table lists **ideal / adeb0fd / anchored** side by side: ideal is `shardEfficiency: 1`; adeb0fd is `retentionMode: 'bandwidth', shardEfficiency: 0.6574625944`; anchored is the previous default and is now opt-in (`retentionMode: 'anchored', shardEfficiency: 0.6527045769764217`, capped at the ideal link-limited TP rate). The current default is `retentionMode: 'overhead'` (fixed per-token cost, `f = 0.115310 ms/layer`), whose #28863 scores and new 6 x / 3 x / 4 x P100 rows are in [Overhead retention mode](#overhead-retention-mode); `tensor_results.json` is regenerated with the overhead default. `Layer split` is the planner's existing adaptive result (unchanged). "No fit" means the model does not fit in the cards' memory after the planner reserve.
+
+| Scenario | Layer split | Even TP PCIe3 x16 (ideal / adeb0fd / anchored) | Uneven TP PCIe3 x16 (ideal / adeb0fd / anchored) | Hybrid PCIe3 x16 (ideal / adeb0fd / anchored) | Even TP x1 (ideal / adeb0fd / anchored) | Uneven TP x1 (ideal / adeb0fd / anchored) |
+|---|---:|---:|---:|---:|---:|---:|
+| 3090 + 3060 + 3060, 32B Q4 | 36.77 | 35.65 / 26.07 / 35.65 | 45.75 / 34.55 / **45.36** | 41.65 / 30.20 / 41.65 | 30.63 / 23.28 / 30.63 | 37.80 / 29.81 / **37.80** |
+| 6 x P100, 70B Q4 | 5.16 | 19.21 / 14.15 / **19.21** | 20.45 / 15.18 / **20.19** | 14.01 / 9.52 / 14.01 | 15.35 / 11.94 / 15.35 | 16.13 / 12.67 / 16.13 |
+| 6 x P100, 70B Q8 | 2.96 | 12.79 / 9.06 / **11.60** | 13.75 / 9.80 / **11.60** | 8.39 / 5.62 / 8.39 | 10.95 / 8.10 / 10.95 | 11.66 / 8.68 / 11.60 |
+| 2 x V100-32, 70B Q4 | 14.80 | 26.18 / 18.10 / **19.33** | 26.18 / 18.10 / **19.33** | 14.80 / 14.80 / 14.80 | 23.33 / 16.69 / 19.33 | 23.33 / 16.69 / 19.33 |
+| 2 x T4, 14B Q4 | 17.97 | 33.52 / 22.56 / **23.46** | 33.52 / 22.56 / **23.46** | 17.96 / 17.96 / 17.96 | 31.31 / 21.54 / 23.46 | 31.31 / 21.54 / 23.46 |
+
+Notes:
+* The 2 x P100 70B cases are physically short: 2 x 16 GiB cards hold 31.86 GB after reserve, less than the 43.86 GB Q4 or 76.32 GB Q8 weights + KV. The 3 x and 4 x P100 Q8 cases are also too small for 70B Q8; only 6 x P100 has enough memory. These are rejected by the memory check, as intended.
+* On 2 x 3060 14B and 2 x T4 14B, the existing layer split puts all 48 layers on one card (the other is unused), so its "layer split" speed is the one-card speed; anchored TP uses both cards at 2 x 0.6527 = 1.305x the one-card rate (+30.5%): 43.23 vs 33.11 tok/s for 2 x 3060, 23.46 vs 17.97 for 2 x T4. The adeb0fd fit gave +17.6% and +25.5%.
+* On 2 x V100-32 the layer split uses 60 + 20 layers; anchored TP reaches 19.33 tok/s (+30.6% over the 14.80 tok/s default planner result; adeb0fd 18.10).
+* On the 3-card mixed 3090 + 3060 + 3060 rig, anchored uneven TP is 45.36 tok/s at PCIe3 x16, above the 36.77 layer-split baseline (+23.4%); adeb0fd had it below layer split (34.55). Anchored even TP is capped by its slower link-limited ideal rate (35.65). The same retention is applied to all n > 1 because only n = 2 has been measured.
+* `Hybrid` is two pipeline groups (e.g. 3 + 3 cards for six cards), with uneven TP inside each group and layers split between the groups. For two-card rigs the groups are one card each, so hybrid is essentially layer split. For 6 x P100 Q4 hybrid reaches 14.01 tok/s and for 6 x P100 Q8 8.39 tok/s under anchored (the link-limited ideal group rate is tighter than the anchored group rate here); a pipeline of TP groups adds memory or uses smaller groups, not the full speed of six-card TP.
+* Other anchored results: 3 x P100 70B Q4 10.10 tok/s (even = uneven), 4 x P100 70B Q4 13.46 tok/s, 2 x 3060 14B Q4 43.23 tok/s. The supplemental cross-vendor 3090 + RX 6800 + A770 32B Q4 row is anchored even 20.11 / uneven 41.71 on PCIe3 x16 (x1 18.41 / 36.13); all link presets and strategies are in `tensor_results.json`.
+* The cross-vendor row is a supplemental case using the mixed-precision rig. Current runtimes do not support cross-vendor tensor parallel, so it is simulated and labelled **"no runtime supports this"** in the JSON; the planner's default realistic policy also rejects mixed backends for the layer-split baseline. All other scenarios are single-vendor NVIDIA and assume a hypothetical portable TP runtime (unverified).
+
+## Expected (written before scoring)
+
+Hand-computed predictions for the proposed `overhead` retention mode, written before scoring it on #28863. Model: fixed per-token TP cost `F27 = 1000 / 47.06 - 1000 / (2 * 36.05) = 21.2495 - 13.8696 = 7.3798 ms` from scenario 1 measured rates only; per layer `f = F27 / L27` with `L27 = 64` layers for Qwen3.8 27B (from `models['27'].layers`), so `f = 0.115310 ms/layer`. For `n > 1`, `overheadRate = 1000 / (1000 / sumSoloRates + f * layers)` tok/s, capped by the ideal link-limited TP rate (`min`); `n = 1` unchanged.
+
+| Case | Solo rates (sum, tok/s) | `1000 / sumSolo` (ms) | `f * layers` (ms) | Uncapped overhead (tok/s) | Ideal link cap (tok/s) | Expected (tok/s) | Expected signed error |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1. 27B UD-Q4_K_XL tensor, planner solo (scenario 1) | 2 x 39.8990 = 79.7980 | 12.5316 | 7.3798 | 1000 / 19.9115 = 50.22 | 67.77 | **50.22** | (50.22 - 47.06) / 47.06 = **+6.7%** |
+| 2. 27B Q8_0 tensor, derived one-card ref (scenario 2) | 2 x 24.1702 = 48.3404 | 20.6866 | 7.3798 | 1000 / 28.0665 = 35.63 | 43.65 | **35.63** | (35.63 - 36.26) / 36.26 = **-1.7%** |
+| 3. 7B Q8_0 tensor, planner solo (scenario 3) | 2 x 85.8222 = 171.6444 | 5.8260 | 3.2287 | 1000 / 9.0547 = 110.44 | 146.59 | **110.44** | (110.44 - 122.63) / 122.63 = **-9.9%** |
+| 6 x P100 70B Q4 PCIe3 x16, even | 6 x 5.1561 = 30.9364 | 32.3243 | 9.2248 | 1000 / 41.5492 = 24.07 | 19.21 | **19.21** (cap binds) | n/a |
+| 6 x P100 70B Q8 PCIe3 x16, even | 6 x 2.9632 = 17.7793 | 56.2451 | 9.2248 | 1000 / 65.4699 = 15.27 | 12.79 | **12.79** (cap binds) | n/a |
+| 6 x P100 70B Q4 PCIe3 x16, uneven | 6 x 5.1561 = 30.9364 | 32.3243 | 9.2248 | 1000 / 41.5492 = 24.07 | 20.45 | **20.45** (cap binds) | n/a |
+| 6 x P100 70B Q8 PCIe3 x16, uneven | 6 x 2.9632 = 17.7793 | 56.2451 | 9.2248 | 1000 / 65.4699 = 15.27 | 13.75 | **13.75** (cap binds) | n/a |
+
+Scenario 1 with the measured single-card control 36.05 is 47.06 tok/s by construction: `1000 / (1000 / 72.10 + 7.3798) = 1000 / (13.8696 + 7.3798) = 47.06`. For the 6 x P100 rows the uncapped overhead rate is above both ideal link-limited rates, so the `min` cap returns the ideal even/uneven rates (19.21 / 20.45 Q4, 12.79 / 13.75 Q8).
+
+## Retention modes and options
+
+* **Overhead (default):** `retentionMode: 'overhead'`, `f = 0.1153100507 ms/layer` (exported as `tp.TP_FIXED_COST_PER_LAYER_MS`). For `n > 1`, TP rate = `1000 / (1000 / sum(card solo rates) + f * layers)`, capped by the ideal link-limited TP rate (`min`); `n = 1` is unchanged. `f = F27 / L27` with `F27 = 1000 / 47.06 - 1000 / (2 * 36.05) = 7.379843 ms` and `L27 = 64` read from `models['27'].layers`. See [Overhead retention mode](#overhead-retention-mode).
+* **Anchored (previous default, opt-in):** `retentionMode: 'anchored'`, `shardEfficiency: 0.6527045769764217`. TP rate = retention x sum of the cards' solo decode rates (each from tensor.js's one-card `max(memory, compute)` formula; the same per-card formula is used when the model does not fit one card), capped by the ideal link-limited TP rate (`min`). The assignment search uses unretained card times.
+* **Ideal (old path):** `shardEfficiency: 1` (with any retention mode) reproduces the frozen blind prediction numbers.
+* **adeb0fd fit:** `retentionMode: 'bandwidth', shardEfficiency: 0.6574625944` (exported as `tp.LEGACY_SHARD_EFFICIENCY`) scales each card's bandwidth by `shardEfficiency` inside per-card timing and the assignment search exactly as in `adeb0fd`.
+
+## Overhead retention mode
+
+The default `overhead` mode replaces the flat `0.6527` retention factor with a fixed per-token TP cost fitted on the same single scenario-1 data point and **no new data**: `F27 = 1000 / 47.06 - 1000 / (2 * 36.05) = 21.2495 - 13.8696 = 7.3798 ms` per token, expressed per layer as `f = F27 / L27 = 7.3798 / 64 = 0.115310 ms/layer` (`L27 = 64` is `models['27'].layers`). For `n > 1`, `overheadRate = 1000 / (1000 / sumSoloRates + f * layers)`, capped by the ideal link-limited TP rate (`min`); `n = 1` is unchanged. With the measured single-card control 36.05 x 2 the rule gives `1000 / (1000 / 72.10 + 7.3798) = 47.06` tok/s by construction; the planner's own solo rate 39.90 x 2 gives 50.22 tok/s (+6.7%).
+
+Scores on the five #28863 scenarios (2 x RX 7900 XTX, `pcie4x8`, context 256; signed error `(predicted - measured) / measured * 100`):
+
+| # | Scenario | Split | Ideal pred / error | Anchored pred / error | Overhead pred / error |
+|---:|---|---|---:|---:|---:|
+| 1 | Qwen3.8 27B UD-Q4_K_XL | tensor | 67.77 / +44.0% | 52.08 / +10.7% | 50.22 / **+6.7%** |
+| 2 | Qwen3.8 27B Q8_0 | tensor | 43.65 / +20.4% | 31.55 / -13.0% | 35.63 / **-1.7%** |
+| 3 | Qwen2.5 7B Q8_0 | tensor | 146.59 / +19.5% | 112.03 / -8.6% | 110.44 / **-9.9%** |
+| 4 | Qwen3.8 27B UD-Q4_K_XL | layer | 39.90 / +17.2% | 39.90 / +17.2% | 39.90 / +17.2% |
+| 5 | Qwen3.8 27B Q8_0 | layer | 24.16 / -2.1% | 24.16 / -2.1% | 24.16 / -2.1% |
+
+**Expected vs scored:** the "Expected (written before scoring)" block above (committed before running the overhead mode) predicted 50.22 (+6.7%), 35.63 (-1.7%) and 110.44 (-9.9%) for scenarios 1-3, and 6 x P100 70B Q4 19.21 even / 20.45 uneven and Q8 12.79 even / 13.75 uneven; the scored run matched every one to the displayed rounding.
+
+**Default decision:** the rule was to make `overhead` the default only if its mean absolute signed error over held-out scenarios 2 and 3 was lower than anchored's **and** scenario 1 with the planner's own solo rate was no worse than anchored's +10.7%. Overhead: `(|-1.74%| + |-9.94%|) / 2 = 5.84%` vs anchored `(|-12.98%| + |-8.64%|) / 2 = 10.81%` (lower), and scenario 1 overhead **+6.72%** vs anchored **+10.68%** (no worse). **Both conditions passed, so `overhead` is now the default** (`tensor.js` `DEFAULT_RETENTION_MODE = 'overhead'`); `anchored`, `bandwidth` and ideal remain reproducible via options with their prior results unchanged.
+
+New P100 rows at PCIe3 x16 under the overhead default (ideal = `shardEfficiency: 1`; anchored opt-in; tok/s; hybrid is unchanged for all three modes because its group link/ideal budget binds):
+
+| Scenario | Layer split | Even TP ideal / anchored / overhead | Uneven TP ideal / anchored / overhead | Hybrid ideal / anchored / overhead |
+|---|---:|---:|---:|---:|
+| 3 x P100, 70B Q4 | 5.16 | 13.66 / 10.10 / **13.54** | 14.01 / 10.10 / **13.54** | 7.93 / 7.93 / 7.93 |
+| 4 x P100, 70B Q4 | 5.16 | 17.12 / 13.46 / **17.12** | 17.12 / 13.46 / **17.12** | 9.96 / 9.96 / 9.96 |
+| 6 x P100, 70B Q4 | 5.16 | 19.21 / 19.21 / **19.21** (cap binds) | 20.45 / 20.19 / **20.45** (cap binds) | 14.01 / 14.01 / 14.01 |
+| 6 x P100, 70B Q8 | 2.96 | 12.79 / 11.60 / **12.79** (cap binds) | 13.75 / 11.60 / **13.75** (cap binds) | 8.39 / 8.39 / 8.39 |
+
+3 x and 4 x P100 70B Q8 do not fit memory and stay rejected (`fit: false`) in every mode. On 3 x and 4 x P100 Q4 the overhead mode recovers almost all of the ideal even/uneven rate (13.54 vs 14.01 uneven at 3 x; 17.12 = ideal at 4 x); on 6 x P100 the fixed cost makes the uncapped overhead rate 24.07 tok/s Q4 / 15.27 tok/s Q8, above the ideal link-limited rate at PCIe3 x16, so the `min` link cap returns the ideal 19.21 / 20.45 Q4 and 12.79 / 13.75 Q8 rates (only NVLink's much faster link lets 6 x P100 Q4 reach 24.07 uncapped). Compared with anchored, overhead lowers speed on small n only slightly and raises it at larger n and on 6 x P100 Q8 where the anchored flat factor was too pessimistic; the effective retention `overheadRate / sumSoloRates` falls with n (for example 0.91 at 2 -> 0.88 at 3 -> 0.78 at 6 P100 Q4 uncapped), while anchored stays flat at 0.6527.
+
+**Caveats:** this is fitted on **one data point** (issue #28863 scenario 1, one hardware pair, ROCm/HIP `f9f09f02c`, n = 2). `F` is assumed constant in `n` although ring all-reduce latency grows with `n` (`2(n-1)` hops per collective), so the overhead mode is still **optimistic at n = 6**. `F` was fitted on a ROCm RX 7900 XTX and may differ by vendor, backend or card. As with anchored, the planner's solo-rate error on scenario 1 remains (+6.7% predicted over measured).
+
+## Validated against
+
+`benchmarks/tp_validation/SCORE_28863.md` scores the frozen blind prediction (`PREDICTION_28863.md`, ideal path), the adeb0fd per-shard fit, and the anchored default against llama.cpp issue #28863 ([2 x RX 7900 XTX](https://github.com/ggml-org/llama.cpp/issues/28863), author LithiumDevourer, 13 Sep 2026, build `f9f09f02c`, ROCm, PCIe gen4 x8).
+
+- **Anchored fit (previous default, opt-in):** `retention = 0.6527045769764217 = 47.06 / (2 * 36.05)` uses **measured rates only** on scenario 1 (Qwen3.8 27B UD-Q4_K_XL `-sm tensor` 47.06 +- 0.24 tok/s vs measured one-card control 36.05); with that control it reproduces 47.06 tok/s by construction. The planner's single-card rate does not enter the fit. With the planner's own one-card prediction (39.90) scenario 1 predicts 52.08 tok/s, **+10.7%**, carrying the planner's solo error.
+- **Held-out check, no refit:** scenario 2 (27B Q8_0 `-sm tensor`, derived one-card 24.1702) predicts 31.55 vs 36.26 measured, signed error **-13.0%** (ideal +20.4%, adeb0fd -18.1%); scenario 3 (Qwen2.5 7B Q8_0 `-sm tensor`, planner solo 85.82 vs measured control 95.90) predicts 112.03 vs 122.63 measured, signed error **-8.6%** (ideal +19.5%, adeb0fd -17.0%). Scenarios 4 and 5 are layer split and unchanged (39.90 vs 34.03, +17.2%; 24.16 vs 24.68, -2.1%).
+- **adeb0fd fit kept as an option:** `shardEfficiency = 0.6574625944` in bandwidth mode reproduces 47.06 tok/s on scenario 1 (0.0%) and the held-out errors -18.1% / -17.0%.
+- **Limits:** fitted on **one hardware pair** (2 x RX 7900 XTX), **one backend** (ROCm/HIP with RCCL direct P2P), **n = 2 only** (equal even split). Whether retention is the same for n = 3, 4 or 6 is **unknown**; the model applies the same retention whenever n > 1. No NVIDIA or Vulkan measurement was used. The issue's author reports decode PCIe traffic below 1% of the link (so the loss is not the link) and Vulkan 2-card tensor slower than one card (23.36 vs 39.07 tg128); the latter is noted, not modelled. The issue's other reported numbers are data/claims from the author, not verified here.
+
+## Where uneven beats even, and by how much
+
+At PCIe3 x16 with the anchored default, compared with even TP (same link, same memory limits):
+
+* **3090 + 3060 + 3060, 32B Q4: +27.2% (35.65 -> 45.36 tok/s).** Anchored even TP is capped by its link-limited ideal rate (waits on the two 3060s), while uneven reaches the anchored sum of card solo rates. Uneven gives the 3090 about half the layer weights and the 3060s the rest (heads 4/1/3 and MLP columns 14912/7104/5632 in the search result); the x1 riser caps it at 37.80 vs even 30.63 (+23.4%). The anchored uneven 45.36 tok/s is above the 36.77 layer-split result on this mixed rig.
+* **Cross-vendor 3090 + RX 6800 + A770, 32B Q4: +107.4% (20.11 -> 41.71 tok/s)** on PCIe3 x16, +96.3% on the x1 riser (18.41 -> 36.13). The three effective bandwidths are very different (about 819, 411 and 160 GB/s); this is the clearest demonstration of the uneven idea, but remember **no runtime supports this** combination.
+* **6 x P100, 70B Q4: +5.1% (19.21 -> 20.19 tok/s).** The cards are identical, but 8 KV heads do not divide 6 cards cleanly. Even TP's link-limited ideal rate is lower than the anchored sum (19.21), while uneven reaches 20.19; uneven moves MLP columns between the two-head and one-head cards to balance the rounded shares (heads 1/1/1/1/2/2, columns 5120/5120/5056/5056/4160/4160).
+* **6 x P100, 70B Q8: 0.0% (11.60 = 11.60 tok/s).** The anchored sum (11.60) is below the link-limited ideal rate of both assignments, so the assignment split does not change the anchored rate.
+* **3 x P100 Q4, 4 x P100 Q4, 2 x V100-32, 2 x 3060 and 2 x T4: 0.0%.** Under anchored retention the rate depends on the sum of card solo rates; the ideal link limit is not binding for either assignment on these rows (except where noted for 6 x P100 Q4).
+
+Granularity is reported in `tensor_results.json` for every strategy: attention is split by whole KV heads (multiples of 1/KV heads), MLP by columns in multiples of 64 (intermediate / 64 units), and any card count that does not divide cleanly has a `granularity.note` (for example 8 KV heads over 3 or 6 cards, or Qwen2.5 32B's 432 MLP column-units over 3 cards).
+
+## Which link speed is "enough"?
+
+Uneven TP tok/s with anchored retention (opt-in) for every link preset (all preset values are assumptions, listed below):
+
+| Scenario | NVLink/SXM2 (40 GB/s, 3 us) | PCIe4 x16 (24, 8 us) | PCIe3 x16 (12, 10 us) | PCIe3 x4 (3, 12 us) | x1 riser (0.8, 15 us) | Host-staged (6, 20 us) |
+|---|---:|---:|---:|---:|---:|---:|
+| 3090 + 3060 + 3060, 32B Q4 | 45.36 | 45.36 | 45.36 | 42.88 | 37.80 | 36.87 |
+| 3 x P100, 70B Q4 | 10.10 | 10.10 | 10.10 | 10.10 | 10.10 | 10.10 |
+| 4 x P100, 70B Q4 | 13.46 | 13.46 | 13.46 | 13.46 | 13.46 | 13.46 |
+| 6 x P100, 70B Q4 | 20.19 | 20.19 | 20.19 | 18.80 | 16.13 | 15.32 |
+| 6 x P100, 70B Q8 | 11.60 | 11.60 | 11.60 | 11.60 | 11.60 | 11.23 |
+| 2 x V100-32, 70B Q4 | 19.33 | 19.33 | 19.33 | 19.33 | 19.33 | 19.33 |
+| 2 x 3060, 14B Q4 | 43.23 | 43.23 | 43.23 | 43.23 | 43.23 | 43.23 |
+| 2 x T4, 14B Q4 | 23.46 | 23.46 | 23.46 | 23.46 | 23.46 | 23.46 |
+| 3090 + RX 6800 + A770, 32B Q4 | 41.71 | 41.71 | 41.71 | 40.75 | 36.13 | 35.28 |
+
+Plain reading:
+* **PCIe3 x16 is enough for every rig here; NVLink and PCIe4 x16 add nothing under anchored retention** because the 0.6527 retention loss is larger than their link cost, so the anchored rate binds. Link cost only bites at PCIe3 x4/x1/host-staged on the larger or mixed rigs (for example 6 x P100 Q4 drops 20.19 -> 18.80 -> 16.13 tok/s).
+* **PCIe x1 mining risers still hurt where the link-limited ideal rate falls below the anchored rate:** 3090 + 3060 + 3060 -16.7% (45.36 -> 37.80), 6 x P100 Q4 -20.1% (20.19 -> 16.13), cross-vendor -13.4% (41.71 -> 36.13); 6 x P100 Q8 is flat at 11.60 on x1 and 11.23 host-staged. On 3090 + 3060 + 3060, x1 uneven TP (37.80) is still slightly above the 36.77 layer-split baseline; only slower-than-x1 links would erase the gain. On small two-card rigs the anchored rate is below both ideal link-limited rates, so x1 makes no difference.
+* **Per-layer all-reduce latency** grows with `2(n-1)`; the message is only `hidden * 2` bytes (10,240 bytes for Qwen 2.5/14B/32B hidden 5120, 16,384 bytes for 70B hidden 8192). At 6 x P100 Q4 the x1 hop latency plus bandwidth pushes the link-limited rate below the anchored rate; for 6 x P100 Q8 only host-staged is low enough to bind.
+
+## What this says about 6 x P100
+
+* The existing layer split gives **5.16 tok/s** for 70B Q4 on 3, 4 or 6 P100 (and the planner uses only three of six cards: 29/29/22 layers, because 29 layers is each P100's memory cap). Adding P100s to layer split adds memory, not speed. For 70B Q8, 2/3/4 P100 do not fit at all; **6 P100 is the minimum that fits** (16 layers on five cards, rate 2.96 tok/s in the layer-split baseline).
+* Anchored TP on **6 x P100 Q4 reaches 20.19 tok/s on PCIe3 x16 (about 3.92x layer split)** and 11.60 tok/s for **70B Q8 (about 3.92x the 2.96 layer-split baseline)**, which is 6 x 0.6527 = 3.92x the one-card solo rate for identical cards. Even on x1 risers the numbers are 16.13 and 11.60 tok/s, still 3.1–3.9x layer split; host-staged gives 15.32 and 11.23.
+* Anchored TP speed scales linearly from 3 to 4 to 6 P100 on Q4 while the link-limited ideal rate is above the anchored sum (10.10 -> 13.46 -> 20.19 tok/s), until the link cap binds at 6 cards even TP / low-bandwidth links. Hybrid (two groups of three) gives 14.01 tok/s Q4 and 8.39 Q8 (ideal link-limited group rate binds here): it uses the memory of six cards but acts like a three-card TP engine in a pipeline, not like six-card TP.
+* Practical reading: six old 16 GB P100s are enough to run 70B Q8 and can add real speed with TP (about 3.9x layer split under anchored retention in this simulation), but that speed depends on a working multi-GPU TP runtime and link; the model's layer split never gets faster with the extra cards.
+
+## T4 x 2 on 14B Q4 and blind prediction for llama.cpp `-sm row`
+
+The T4 profile was added to `profiles.csv` as a spec-only, non-buyable entry (usd 0, 16 GB, 320 GB/s, 8.1 TFLOPS FP32, Turing, CUDA), the same way ARC130V is handled. It has no benchmark rows, so it uses the planner's uncalibrated fallback (55% of nominal bandwidth = 176 GB/s effective, zero fitted overhead), which is an assumption. Existing planner tests and defaults are unchanged (default fastest is still V100-32 x2 at 14.80 tok/s).
+
+Simulation for **2 x T4, 14B Q4**: layer split 17.97 tok/s (the planner puts all 48 layers on one T4). On the old ideal-TP path (`shardEfficiency = 1`) TP is 33.52 tok/s on PCIe3 x16 = **1.86x**, 31.42 tok/s on host-staged = **1.75x**, 31.31 tok/s on x1 = **1.74x**, 35.18 tok/s on NVLink = 1.96x (T4s would normally be PCIe, not NVLink). Under **anchored default** (`retention = 0.652704577`, fitted only on the 2 x RX 7900 XTX issue row, not on T4), TP is **23.46 tok/s = 1.31x** on every link preset (the anchored rate is below all ideal link-limited rates here). The adeb0fd fit gave 22.56 tok/s on PCIe3 x16 = 1.26x (21.58 host-staged, 21.54 x1, 23.30 NVLink).
+
+**BLIND prediction, recorded 2026-12-19 before any Kaggle/llama.cpp measurement:** llama.cpp `-sm row` on 2 x T4 (14B Q4, 4096-token context) will give about **1.2x–1.3x** over one T4, i.e. roughly **21–23 tok/s versus ~18 tok/s**, below the ideal-TP 1.75x. Point estimate: **~1.25x (about 22 tok/s)**. This is a heuristic guess, not a simulation of llama.cpp's code, and could plausibly land between 1.0x and 1.3x. (The anchored-default 2 x T4 simulation now lands at 23.46 tok/s / 1.31x, adeb0fd at 22.56 / 1.26x, but both fits used only the RX 7900 XTX row; this blind prediction was not tuned to either.)
+
+Why `-sm row` is not the same as ideal TP:
+* llama.cpp row split slices tensors by rows and stages each split tensor's inputs/outputs through host memory (on PCIe without working P2P), so it synchronises around individual tensors (roughly eight collectives/syncs per layer for Q/K/V/O and gate/up/down plus gathers) rather than the model's two ring all-reduces per layer. More syncs with a 20 us-class latency add up: plugging ~8 host-staged same-size syncs per layer instead of 2 into our host-staged model turns 31.4 tok/s (~31.8 ms/token) into roughly 44 ms/token, about 1.27x vs the 55.7 ms one-card layer split.
+* It uses equal splits across cards, not speed-weighted shares (irrelevant for two identical T4s, but it is why uneven TP has no gain on this pair).
+* Quantised matmul kernels, attention/KV handling, host-kernel launch and PCIe contention are not modelled; real `-sm row` often performs worse than an ideal ring TP estimate on consumer/cloud PCIe setups. If a notebook has working P2P or a newer llama.cpp fast row path, the measured speed-up could be higher; if host staging dominates, it could be near 1.0x.
+
+## Assumptions (all links and timing details are assumptions; only the retention fit is fitted)
+
+* **Overhead retention (ONE fitted parameter, default):** `f = TP_FIXED_COST_PER_LAYER_MS = (1000 / 47.06 - 1000 / (2 * 36.05)) / 64 = 0.1153100507 ms/layer` (`F27 = 7.379843 ms` per token), fitted on issue #28863 scenario 1 measured rates only; `L27 = 64` is the Qwen3.8 27B layer count from `tensor.js` model data. For `n > 1`, `TP rate = 1000 / (1000 / sumSoloRates + f * layers)`, capped at the ideal link-limited TP rate (`min`); `n = 1` unchanged. With measured control 36.05 x 2 it gives 47.06 tok/s by construction; planner solo 39.90 x 2 gives 50.22 (+6.7%). Held-out scenarios 2 and 3 are -1.7% and -9.9% (mean absolute 5.84% vs anchored 10.81%), so it became the default. Limits: one data point, ROCm 7900 XTX, `F` assumed constant in n (optimistic at n = 6).
+* **Anchored retention (previous default, opt-in):** `shardEfficiency = retention = 0.6527045769764217 = 47.06 / (2 * 36.05)` is fitted on the same scenario 1 measured rates only. Anchored TP rate = retention x sum over cards of that card's one-card decode rate (`tensor.js`'s `max(memory, compute)` per-card formula with the full model, ignoring capacity, plus that card's calibrated overhead), capped at the ideal link-limited TP rate (`min`). With measured control 36.05 the rule gives 47.06 tok/s by construction; with the planner's 39.90 solo rate scenario 1 gives 52.08 (+10.7%). Held-out scenarios 2 and 3 are -13.0% and -8.6%. `shardEfficiency: 1` reproduces the frozen ideal `prediction_28863.json`; `retentionMode: 'bandwidth', shardEfficiency: 0.6574625944` reproduces adeb0fd's per-card bandwidth retention.
+* **Calibrated inputs reused:** `tensor.js` loads `GPU Lab.html` exactly as `rental/planner_split.js` does and uses `planner.js`'s `workstation` / `workload` for total weights, KV cache, layers, FLOPs, reserve, effective bandwidth (`memory_gbps * cal_r` or the 55% default when uncalibrated), per-card `cal_overhead_ms`, and the layer-split baseline (`evaluate(cards, 'adaptive')`). Default options are the planner defaults: 4096 context, reserve from calibration (1.25 GB), batch 1. No planner.js code or default result was changed.
+* **Model configs for granularity:** Llama 3.3 70B (64 query heads, 8 KV heads, head dim 128, intermediate 28672), Qwen2.5 32B (40/8/128/27648), Qwen2.5 14B (40/8/128/13824), Qwen2.5 7B (28/4/128/18944), Qwen3.8 27B (24/4/256/17408). Attention vs MLP weight fractions come from parameter counts (for example attention is 12.9% of a 32B layer's weights and 17.6% of a 70B layer's). Per-layer weights, KV and FLOPs are spread uniformly from the planner workload (as the planner already does; embeddings/output are not modelled separately).
+* **Per-layer timing:** card `i` reads its weight share plus its KV-head share at its effective bandwidth (in legacy bandwidth mode multiplied by `shardEfficiency` when n > 1; anchored mode uses unretained ideal card times for the assignment and link limit); its compute time is its weight share times layer FLOPs divided by nominal TFLOPS; card time = max(memory, compute). Layer time = max over the TP cards + 2 ring all-reduces; this gives the ideal link-limited TP rate. In anchored mode the reported rate is `min(retention * sum(card solo rates), ideal link-limited rate)`. **ASSUMPTION:** ring all-reduce cost per collective = `2*(n-1)/n * message_bytes / link_GBps + 2*(n-1) * hop_latency`, with message = `hidden_size * 2` bytes (fp16, 10 KB for Qwen 5120 hidden, 16 KB for 70B 8192 hidden) and two all-reduces per layer (after attention, after MLP). Communication and compute are serialized, not overlapped; there is no pipeline overlap for hybrid; prefill is not modelled. Per-token fixed overhead is the maximum calibrated per-card overhead across the TP cards, paid once per token.
+* **Link presets (all ASSUMPTIONS):** PCIe3 x16 = 12 GB/s, 10 us; PCIe4 x16 = 24 GB/s, 8 us; PCIe4 x8 = 12 GB/s, 8 us; PCIe3 x4 riser = 3 GB/s, 12 us; PCIe x1 mining riser = 0.8 GB/s, 15 us; NVLink/SXM2 = 40 GB/s, 3 us; no-P2P staged through host = 6 GB/s (half PCIe3 x16) and 20 us (2x latency), for consumer GeForce cards and mixed vendors. These are not measured on any host here; real links also have contention, topology, lane negotiation and driver effects not modelled.
+* **Memory:** each card stores its weight shares + KV for its KV heads + planner reserve; card capacity is `vram_gb * 1.073741824 - reserve` (binary GiB labels to decimal GB). Assignments exceeding capacity are rejected (`fit: false`). No fitted scenario uses CPU layers in the planner baseline; the planner's adaptive baseline can use CPU layers in general, and the supplemental cross-vendor baseline is rejected by the planner's realistic compatibility rule.
+* **Granularity and search:** attention is split by whole KV heads (shares multiples of 1/KV heads; query heads follow the same grouping); MLP is split by columns in multiples of 64. Even TP splits heads and column units as evenly as possible in card order. Uneven TP enumerates whole-KV-head distributions (at least one head per card when cards <= KV heads) and for each uses an exact discrete optimal allocation of 64-column units under memory limits to minimise layer time; it never does worse than even. When a card count does not divide cleanly the JSON records a note and the actual head/column split. Hybrid uses two contiguous pipeline groups (`ceil(n/2)` cards and the rest), searched uneven TP inside each group, exhaustive layer-count search with memory limits, and a planner-style activation boundary transfer using the link preset.
+* **Runtime:** cross-vendor TP is simulated and labelled **"no runtime supports this"**; single-vendor NVIDIA scenarios assume a hypothetical portable TP runtime with the selected link behavior. No actual runtime, kernel, prefill or power behavior is verified.
+* **Blind T4 prediction:** recorded before any 2 x T4 Kaggle measurement; depends on host-staged/no-P2P assumption and the heuristic ~8-syncs-per-layer row-split model above, not on running llama.cpp. No T4 rows exist in `benchmarks/`.
+
+## Held-out check: 2 x RTX 2080 Ti
+
+- Blind prediction (`benchmarks/tp_validation/PREDICTION_2080TI.md`, `prediction_2080ti.json`) vs the 2026-08-22 community 2 x modded RTX 2080 Ti 22 GB CUDA result (Qwen3.8 27B plain Q4_K, plain PCIe, no NCCL, no MTP): **37.5449 tok/s** measured; planner solo/layer split 23.99 tok/s.
+- Predicted / signed error: overhead **35.43 / -5.62%** (closest on both links), anchored 31.32 / -16.58%, ideal 42.53 / +13.29% (pcie3x16) and 43.59 / +16.09% (pcie4x16).
+- Details, caveats (one-row 2080Ti profile, modded VRAM, no NCCL vs ROCm #28863, plain Q4_K vs UD-Q4_K_XL size) and excluded numbers: `benchmarks/tp_validation/SCORE_2080TI.md`, `measured_community.csv`, `measured_community_excluded.md`.
+
+## Reproduce from the project directory
+
+```powershell
+node run_tensor.js
+node --test test_tensor.js
+```
+
+`run_tensor.js` writes `tensor_results.json` with all 13 scenarios (12 requested + 1 supplemental cross-vendor) and all 7 link presets for layer split, even TP, uneven TP and hybrid under the overhead default (`retentionMode: 'overhead'`, `DEFAULT_RETENTION_MODE`); `run_tp_validation.js --retention overhead` (also `anchored`, `ideal`, `bandwidth`) scores a mode on #28863 without touching the frozen `prediction_28863.json`. `test_tensor.js` checks one-card TP equals layer split within 0.1%, ideal-TP identical cards with an infinite link approach n speed-up with even == uneven (`shardEfficiency: 1`), uneven is never slower than even, memory rejection, all-reduce scaling, granularity, hybrid groups, the cross-vendor label, the spec-only T4 profile, that the blind issue #28863 prediction is still reproduced on the ideal path (`shardEfficiency: 1`), that anchored retention with the measured single-card control equals 47.06 tok/s within 1% and that options still reproduce adeb0fd, that held-out scenario 3 error is -8.64% (+-1pp) for anchored, overhead scenario 1 47.06 by construction and 50.22 with planner solo, overhead retention falls with n (2 -> 3 -> 6 P100) while anchored stays flat, n = 1 is unchanged, overhead is the default and its scenarios 2-3 errors beat anchored, and that the planner default (V100-32 x2 at 14.80 tok/s) is unchanged.

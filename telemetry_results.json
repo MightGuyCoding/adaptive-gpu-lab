@@ -1,0 +1,2884 @@
+{
+  "meta": {
+    "mode": "eval-only (frozen weights)",
+    "synthetic": true,
+    "notRealHardware": true,
+    "seconds": 60,
+    "testPatterns": [
+      "random",
+      "kv_reset",
+      "app_churn",
+      "cycle_burst",
+      "telemetry_mix"
+    ],
+    "heldOutGenerators": [
+      "kv_reset",
+      "app_churn",
+      "cycle_burst",
+      "telemetry_mix"
+    ],
+    "oldRandomControl": "learning.evalFrame(\"random\", ...)",
+    "seeds": {
+      "first": 900001,
+      "last": 900400,
+      "count": 400
+    },
+    "configs": [
+      "default",
+      "mixed"
+    ],
+    "rigs": {
+      "default": {
+        "cards": [
+          "3090",
+          "3060",
+          "3060"
+        ]
+      },
+      "mixed": {
+        "cards": [
+          "3090",
+          "RX6800",
+          "A770"
+        ]
+      }
+    },
+    "sessions": {
+      "baseline": "unchanged frozen hybrid.createHybrid({gate}) with no prefetch + async_migration.createAsyncHook() defaults",
+      "oldPrefetch": "prefetch.createPrefetch({gate}) using learned_weights.json + async_migration.createAsyncHook() defaults",
+      "retrainedPrefetch": "prefetch.createPrefetch({gate, weights: telemetry_weights.json}) + async_migration.createAsyncHook() defaults"
+    },
+    "throughputMetric": "async summary.tokens and summary.rate (never blocking learned tokens)",
+    "asyncOptions": {
+      "overlap": true,
+      "contention": 0.25,
+      "syncMs": 10
+    },
+    "prefetchOptions": {
+      "enabled": true,
+      "cooldownSec": 6,
+      "minPredLossLayers": 2,
+      "minAdditionalLossLayers": 1,
+      "minSpeedRatio": 0.92,
+      "horizonSec": 12,
+      "allowLossFrac": 0.1,
+      "contention": 0.25,
+      "setupMs": 40,
+      "syncMs": 10
+    },
+    "gateFile": "hybrid_gate.json",
+    "oldWeightsFile": "learned_weights.json",
+    "retrainedWeightsFile": "telemetry_weights.json",
+    "hybridFrozen": true,
+    "prefetchGuardsUnchanged": true,
+    "noTuningOnFinal": true,
+    "seedDisjointness": "new training 300001..300100 (default) and 400001..400100 (mixed); final test 900001..900400; old training 1..200; old test ranges not reused"
+  },
+  "verification": {
+    "seconds": 60,
+    "testPatterns": [
+      "random",
+      "kv_reset",
+      "app_churn",
+      "cycle_burst",
+      "telemetry_mix"
+    ],
+    "heldOutGenerators": [
+      "kv_reset",
+      "app_churn",
+      "cycle_burst",
+      "telemetry_mix"
+    ],
+    "oldRandomControlIncluded": true,
+    "seeds": {
+      "first": 900001,
+      "last": 900400,
+      "count": 400
+    },
+    "traceCount": 2000,
+    "uniqueTraceHashes": 2000,
+    "trainingTraceCount": 1200,
+    "uniqueTrainingTraceHashes": 1200,
+    "trainingSeedRanges": {
+      "default": {
+        "first": 300001,
+        "count": 100
+      },
+      "mixed": {
+        "first": 400001,
+        "count": 100
+      }
+    },
+    "overlapWithTraining": 0,
+    "overlapWithOldTraining": 0,
+    "oldTrainingHashesCompared": 996,
+    "pairedComparisons": 4000,
+    "independentSessions": 12000,
+    "ok": true
+  },
+  "checks": {
+    "pairedComparisons": 4000,
+    "independentSessions": 12000,
+    "prefetchAttemptsChecked": 6836,
+    "unsafePrefetchAttempts": 0,
+    "unionViolations": 0,
+    "prefetchReasonTicksOld": 2469,
+    "prefetchReasonTicksRetrained": 4367,
+    "prefetchReasonMismatchOld": 0,
+    "prefetchReasonMismatchRetrained": 0,
+    "attemptSummaryMismatchOld": 0,
+    "attemptSummaryMismatchRetrained": 0,
+    "maxInvariantError": 1e-12,
+    "maxTimeAccountingError": 0,
+    "maxBaselineParityError": 0,
+    "maxRateError": 0,
+    "maxMovesParityError": 0,
+    "ok": true
+  },
+  "policyStats": {
+    "totals": {
+      "old": {
+        "ticks": 230544,
+        "hybridMoves": 83698,
+        "prefetchAttempts": 2469,
+        "prefetchLayers": 11981,
+        "prefetchGb": 9635.634848087935,
+        "forecastRiskTicks": 112929,
+        "riskTicks": 79391,
+        "unionViolations": 0
+      },
+      "retrained": {
+        "ticks": 230459,
+        "hybridMoves": 82581,
+        "prefetchAttempts": 4367,
+        "prefetchLayers": 20265,
+        "prefetchGb": 16516.442672891968,
+        "forecastRiskTicks": 106124,
+        "riskTicks": 73934,
+        "unionViolations": 0
+      }
+    },
+    "skipped": {
+      "old": {
+        "disabled": 0,
+        "forced": 0,
+        "hybridActed": 83698,
+        "noPredictedRisk": 33917,
+        "cooldown": 3728,
+        "noSafeCandidate": 41190,
+        "slowSplit": 9194,
+        "falsePositiveGuard": 56348,
+        "alreadySafe": 0
+      },
+      "retrained": {
+        "disabled": 0,
+        "forced": 0,
+        "hybridActed": 82581,
+        "noPredictedRisk": 41754,
+        "cooldown": 4240,
+        "noSafeCandidate": 26530,
+        "slowSplit": 11128,
+        "falsePositiveGuard": 59859,
+        "alreadySafe": 0
+      }
+    }
+  },
+  "forecast": {
+    "overall": {
+      "predictions": 648000,
+      "horizonSec": 6,
+      "unit": "lost layers",
+      "retrained": {
+        "mae": 1.959259,
+        "rmse": 2.887963
+      },
+      "old": {
+        "mae": 2.024693,
+        "rmse": 2.682592
+      },
+      "persistence": {
+        "mae": 1.520046,
+        "rmse": 2.719575
+      },
+      "improvementPct": {
+        "retrainedVsOldMae": 3.2318,
+        "retrainedVsOldRmse": -7.6557,
+        "retrainedVsPersistenceMae": -28.8947,
+        "retrainedVsPersistenceRmse": -6.1917,
+        "oldVsPersistenceMae": -33.1994,
+        "oldVsPersistenceRmse": 1.3599
+      }
+    },
+    "byRig": {
+      "default": {
+        "predictions": 324000,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 1.925219,
+          "rmse": 2.851806
+        },
+        "old": {
+          "mae": 2.011785,
+          "rmse": 2.665671
+        },
+        "persistence": {
+          "mae": 1.506985,
+          "rmse": 2.704089
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 4.3029,
+          "retrainedVsOldRmse": -6.9827,
+          "retrainedVsPersistenceMae": -27.7531,
+          "retrainedVsPersistenceRmse": -5.4627,
+          "oldVsPersistenceMae": -33.4974,
+          "oldVsPersistenceRmse": 1.4207
+        }
+      },
+      "mixed": {
+        "predictions": 324000,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 1.993299,
+          "rmse": 2.923673
+        },
+        "old": {
+          "mae": 2.037601,
+          "rmse": 2.699407
+        },
+        "persistence": {
+          "mae": 1.533108,
+          "rmse": 2.734973
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 2.1742,
+          "retrainedVsOldRmse": -8.308,
+          "retrainedVsPersistenceMae": -30.0169,
+          "retrainedVsPersistenceRmse": -6.8995,
+          "oldVsPersistenceMae": -32.9065,
+          "oldVsPersistenceRmse": 1.3004
+        }
+      }
+    },
+    "byPattern": {
+      "random": {
+        "predictions": 129600,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 4.19355,
+          "rmse": 4.832228
+        },
+        "old": {
+          "mae": 1.988227,
+          "rmse": 3.066511
+        },
+        "persistence": {
+          "mae": 1.473588,
+          "rmse": 3.395893
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": -110.9191,
+          "retrainedVsOldRmse": -57.5807,
+          "retrainedVsPersistenceMae": -184.5809,
+          "retrainedVsPersistenceRmse": -42.2962,
+          "oldVsPersistenceMae": -34.9242,
+          "oldVsPersistenceRmse": 9.6994
+        }
+      },
+      "kv_reset": {
+        "predictions": 129600,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 0.780418,
+          "rmse": 1.063918
+        },
+        "old": {
+          "mae": 1.365549,
+          "rmse": 1.678291
+        },
+        "persistence": {
+          "mae": 0.688897,
+          "rmse": 1.155612
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 42.8495,
+          "retrainedVsOldRmse": 36.6071,
+          "retrainedVsPersistenceMae": -13.2853,
+          "retrainedVsPersistenceRmse": 7.9347,
+          "oldVsPersistenceMae": -98.2227,
+          "oldVsPersistenceRmse": -45.2296
+        }
+      },
+      "app_churn": {
+        "predictions": 129600,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 1.156676,
+          "rmse": 1.639661
+        },
+        "old": {
+          "mae": 1.961739,
+          "rmse": 2.402347
+        },
+        "persistence": {
+          "mae": 1.32284,
+          "rmse": 2.130836
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 41.0382,
+          "retrainedVsOldRmse": 31.7476,
+          "retrainedVsPersistenceMae": 12.5612,
+          "retrainedVsPersistenceRmse": 23.0508,
+          "oldVsPersistenceMae": -48.2975,
+          "oldVsPersistenceRmse": -12.742
+        }
+      },
+      "cycle_burst": {
+        "predictions": 129600,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 2.574801,
+          "rmse": 3.50083
+        },
+        "old": {
+          "mae": 2.885904,
+          "rmse": 3.544231
+        },
+        "persistence": {
+          "mae": 2.829066,
+          "rmse": 3.968865
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 10.7801,
+          "retrainedVsOldRmse": 1.2246,
+          "retrainedVsPersistenceMae": 8.9876,
+          "retrainedVsPersistenceRmse": 11.7927,
+          "oldVsPersistenceMae": -2.0091,
+          "oldVsPersistenceRmse": 10.6991
+        }
+      },
+      "telemetry_mix": {
+        "predictions": 129600,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 1.09085,
+          "rmse": 1.508311
+        },
+        "old": {
+          "mae": 1.922044,
+          "rmse": 2.329912
+        },
+        "persistence": {
+          "mae": 1.285841,
+          "rmse": 1.954622
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 43.2453,
+          "retrainedVsOldRmse": 35.2632,
+          "retrainedVsPersistenceMae": 15.1644,
+          "retrainedVsPersistenceRmse": 22.8336,
+          "oldVsPersistenceMae": -49.4776,
+          "oldVsPersistenceRmse": -19.2001
+        }
+      }
+    },
+    "byRigPattern": {
+      "default:random": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 4.145947,
+          "rmse": 4.76036
+        },
+        "old": {
+          "mae": 1.976224,
+          "rmse": 3.043136
+        },
+        "persistence": {
+          "mae": 1.460602,
+          "rmse": 3.36989
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": -109.7914,
+          "retrainedVsOldRmse": -56.4294,
+          "retrainedVsPersistenceMae": -183.852,
+          "retrainedVsPersistenceRmse": -41.2616,
+          "oldVsPersistenceMae": -35.302,
+          "oldVsPersistenceRmse": 9.6963
+        }
+      },
+      "default:kv_reset": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 0.764657,
+          "rmse": 1.048377
+        },
+        "old": {
+          "mae": 1.376832,
+          "rmse": 1.691217
+        },
+        "persistence": {
+          "mae": 0.689429,
+          "rmse": 1.154841
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 44.4625,
+          "retrainedVsOldRmse": 38.0105,
+          "retrainedVsPersistenceMae": -10.9117,
+          "retrainedVsPersistenceRmse": 9.2189,
+          "oldVsPersistenceMae": -99.7061,
+          "oldVsPersistenceRmse": -46.4459
+        }
+      },
+      "default:app_churn": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 1.118227,
+          "rmse": 1.60875
+        },
+        "old": {
+          "mae": 1.924414,
+          "rmse": 2.361962
+        },
+        "persistence": {
+          "mae": 1.285432,
+          "rmse": 2.094231
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 41.8926,
+          "retrainedVsOldRmse": 31.8892,
+          "retrainedVsPersistenceMae": 13.0077,
+          "retrainedVsPersistenceRmse": 23.1818,
+          "oldVsPersistenceMae": -49.7095,
+          "oldVsPersistenceRmse": -12.7842
+        }
+      },
+      "default:cycle_burst": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 2.529341,
+          "rmse": 3.477848
+        },
+        "old": {
+          "mae": 2.873888,
+          "rmse": 3.53168
+        },
+        "persistence": {
+          "mae": 2.824336,
+          "rmse": 3.963991
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 11.9889,
+          "retrainedVsOldRmse": 1.5243,
+          "retrainedVsPersistenceMae": 10.4448,
+          "retrainedVsPersistenceRmse": 12.264,
+          "oldVsPersistenceMae": -1.7544,
+          "oldVsPersistenceRmse": 10.9059
+        }
+      },
+      "default:telemetry_mix": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 1.067925,
+          "rmse": 1.490087
+        },
+        "old": {
+          "mae": 1.907567,
+          "rmse": 2.314405
+        },
+        "persistence": {
+          "mae": 1.275123,
+          "rmse": 1.94207
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 44.0164,
+          "retrainedVsOldRmse": 35.6169,
+          "retrainedVsPersistenceMae": 16.2493,
+          "retrainedVsPersistenceRmse": 23.2733,
+          "oldVsPersistenceMae": -49.5986,
+          "oldVsPersistenceRmse": -19.1721
+        }
+      },
+      "mixed:random": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 4.241154,
+          "rmse": 4.903042
+        },
+        "old": {
+          "mae": 2.00023,
+          "rmse": 3.089709
+        },
+        "persistence": {
+          "mae": 1.486574,
+          "rmse": 3.421699
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": -112.0333,
+          "retrainedVsOldRmse": -58.6895,
+          "retrainedVsPersistenceMae": -185.2972,
+          "retrainedVsPersistenceRmse": -43.2926,
+          "oldVsPersistenceMae": -34.553,
+          "oldVsPersistenceRmse": 9.7025
+        }
+      },
+      "mixed:kv_reset": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 0.79618,
+          "rmse": 1.079234
+        },
+        "old": {
+          "mae": 1.354267,
+          "rmse": 1.665265
+        },
+        "persistence": {
+          "mae": 0.688364,
+          "rmse": 1.156383
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 41.2096,
+          "retrainedVsOldRmse": 35.1915,
+          "retrainedVsPersistenceMae": -15.6625,
+          "retrainedVsPersistenceRmse": 6.6716,
+          "oldVsPersistenceMae": -96.737,
+          "oldVsPersistenceRmse": -44.0063
+        }
+      },
+      "mixed:app_churn": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 1.195124,
+          "rmse": 1.669999
+        },
+        "old": {
+          "mae": 1.999063,
+          "rmse": 2.442064
+        },
+        "persistence": {
+          "mae": 1.360247,
+          "rmse": 2.166823
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 40.2158,
+          "retrainedVsOldRmse": 31.6153,
+          "retrainedVsPersistenceMae": 12.1392,
+          "retrainedVsPersistenceRmse": 22.9287,
+          "oldVsPersistenceMae": -46.9633,
+          "oldVsPersistenceRmse": -12.7025
+        }
+      },
+      "mixed:cycle_burst": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 2.620261,
+          "rmse": 3.523662
+        },
+        "old": {
+          "mae": 2.897921,
+          "rmse": 3.556738
+        },
+        "persistence": {
+          "mae": 2.833796,
+          "rmse": 3.973733
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 9.5813,
+          "retrainedVsOldRmse": 0.93,
+          "retrainedVsPersistenceMae": 7.5353,
+          "retrainedVsPersistenceRmse": 11.3262,
+          "oldVsPersistenceMae": -2.2629,
+          "oldVsPersistenceRmse": 10.4938
+        }
+      },
+      "mixed:telemetry_mix": {
+        "predictions": 64800,
+        "horizonSec": 6,
+        "unit": "lost layers",
+        "retrained": {
+          "mae": 1.113776,
+          "rmse": 1.526319
+        },
+        "old": {
+          "mae": 1.936521,
+          "rmse": 2.345316
+        },
+        "persistence": {
+          "mae": 1.296559,
+          "rmse": 1.967094
+        },
+        "improvementPct": {
+          "retrainedVsOldMae": 42.4857,
+          "retrainedVsOldRmse": 34.9206,
+          "retrainedVsPersistenceMae": 14.0975,
+          "retrainedVsPersistenceRmse": 22.4075,
+          "oldVsPersistenceMae": -49.3585,
+          "oldVsPersistenceRmse": -19.2274
+        }
+      }
+    }
+  },
+  "throughput": {
+    "overall": {
+      "n": 4000,
+      "throughput": {
+        "baseline": {
+          "rate": 8.878747,
+          "tokens": 532.7248
+        },
+        "old": {
+          "rate": 8.882416,
+          "tokens": 532.945
+        },
+        "retrained": {
+          "rate": 8.880915,
+          "tokens": 532.8549
+        },
+        "retrainedVsBaseline": {
+          "ratio": 1.000244,
+          "gainPct": 0.0244,
+          "wins": 1531,
+          "ties": 1311,
+          "losses": 1158,
+          "meanPairedGainPct": 0.075
+        },
+        "retrainedVsOld": {
+          "ratio": 0.999831,
+          "gainPct": -0.0169,
+          "wins": 1622,
+          "ties": 952,
+          "losses": 1426,
+          "meanPairedGainPct": 0.0134
+        },
+        "oldVsBaseline": {
+          "ratio": 1.000413,
+          "gainPct": 0.0413,
+          "wins": 949,
+          "ties": 2246,
+          "losses": 805,
+          "meanPairedGainPct": 0.0665
+        }
+      },
+      "forcedMoves": {
+        "baseline": 66222,
+        "old": 65328,
+        "retrained": 64315,
+        "netReductionRetrainedVsBaseline": 1907,
+        "netReductionRetrainedVsOld": 1013,
+        "netReductionPctRetrainedVsBaseline": 2.8797,
+        "netReductionPctRetrainedVsOld": 1.5506,
+        "perRun": {
+          "baseline": 16.5555,
+          "old": 16.332,
+          "retrained": 16.0787
+        }
+      },
+      "forcedGb": {
+        "baseline": 174184.9747,
+        "old": 171469.8834,
+        "retrained": 168902.8484,
+        "netReductionRetrainedVsBaseline": 5282.1263,
+        "netReductionRetrainedVsOld": 2567.035,
+        "netReductionPctRetrainedVsBaseline": 3.0325,
+        "netReductionPctRetrainedVsOld": 1.4971
+      },
+      "totalMoves": {
+        "baseline": 84178,
+        "old": 86167,
+        "retrained": 86948,
+        "perRun": {
+          "base": 21.0445,
+          "old": 21.54175,
+          "ret": 21.737
+        },
+        "extraRetrainedVsBaseline": 2770,
+        "extraRetrainedVsOld": 781
+      },
+      "totalGb": {
+        "baseline": 272425.2308,
+        "old": 279970.1147,
+        "retrained": 283557.7584,
+        "perRun": {
+          "baseline": 68.1063,
+          "old": 69.9925,
+          "retrained": 70.8894
+        },
+        "extraRetrainedVsBaseline": 11132.5276,
+        "extraRetrainedVsOld": 3587.6437
+      },
+      "prefetchAttempts": {
+        "old": {
+          "total": 2469,
+          "perRun": 0.6172,
+          "layers": 11981,
+          "gb": 9635.6348
+        },
+        "retrained": {
+          "total": 4367,
+          "perRun": 1.0917,
+          "layers": 20265,
+          "gb": 16516.4427
+        }
+      },
+      "asyncOverlapTokens": {
+        "baseline": 25428.9729,
+        "old": 30764.1157,
+        "retrained": 34211.6152
+      },
+      "fallbacks": {
+        "midCopyPressure": {
+          "baseline": 125,
+          "old": 160,
+          "retrained": 178
+        },
+        "staging": {
+          "baseline": 5887,
+          "old": 5994,
+          "retrained": 6003
+        },
+        "short": {
+          "baseline": 0,
+          "old": 0,
+          "retrained": 0
+        }
+      }
+    },
+    "byRig": {
+      "default": {
+        "n": 2000,
+        "throughput": {
+          "baseline": {
+            "rate": 8.763009,
+            "tokens": 525.7805
+          },
+          "old": {
+            "rate": 8.757922,
+            "tokens": 525.4753
+          },
+          "retrained": {
+            "rate": 8.756988,
+            "tokens": 525.4193
+          },
+          "retrainedVsBaseline": {
+            "ratio": 0.999313,
+            "gainPct": -0.0687,
+            "wins": 604,
+            "ties": 731,
+            "losses": 665,
+            "meanPairedGainPct": -0.0398
+          },
+          "retrainedVsOld": {
+            "ratio": 0.999893,
+            "gainPct": -0.0107,
+            "wins": 774,
+            "ties": 547,
+            "losses": 679,
+            "meanPairedGainPct": 0.0182
+          },
+          "oldVsBaseline": {
+            "ratio": 0.99942,
+            "gainPct": -0.058,
+            "wins": 331,
+            "ties": 1169,
+            "losses": 500,
+            "meanPairedGainPct": -0.0564
+          }
+        },
+        "forcedMoves": {
+          "baseline": 33716,
+          "old": 33209,
+          "retrained": 32805,
+          "netReductionRetrainedVsBaseline": 911,
+          "netReductionRetrainedVsOld": 404,
+          "netReductionPctRetrainedVsBaseline": 2.702,
+          "netReductionPctRetrainedVsOld": 1.2165,
+          "perRun": {
+            "baseline": 16.858,
+            "old": 16.6045,
+            "retrained": 16.4025
+          }
+        },
+        "forcedGb": {
+          "baseline": 73920.3753,
+          "old": 72876.3606,
+          "retrained": 72198.1321,
+          "netReductionRetrainedVsBaseline": 1722.2432,
+          "netReductionRetrainedVsOld": 678.2285,
+          "netReductionPctRetrainedVsBaseline": 2.3299,
+          "netReductionPctRetrainedVsOld": 0.9307
+        },
+        "totalMoves": {
+          "baseline": 42904,
+          "old": 43886,
+          "retrained": 44212,
+          "perRun": {
+            "base": 21.452,
+            "old": 21.943,
+            "ret": 22.106
+          },
+          "extraRetrainedVsBaseline": 1308,
+          "extraRetrainedVsOld": 326
+        },
+        "totalGb": {
+          "baseline": 109380.4042,
+          "old": 112419.3687,
+          "retrained": 113792.6998,
+          "perRun": {
+            "baseline": 54.6902,
+            "old": 56.2097,
+            "retrained": 56.8963
+          },
+          "extraRetrainedVsBaseline": 4412.2956,
+          "extraRetrainedVsOld": 1373.3311
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 1235,
+            "perRun": 0.6175,
+            "layers": 6260,
+            "gb": 3407.4723
+          },
+          "retrained": {
+            "total": 1970,
+            "perRun": 0.985,
+            "layers": 10187,
+            "gb": 5545.0351
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 14199.4,
+          "old": 16364.5829,
+          "retrained": 17471.5391
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 2,
+            "old": 2,
+            "retrained": 2
+          },
+          "staging": {
+            "baseline": 1817,
+            "old": 1899,
+            "retrained": 1911
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "mixed": {
+        "n": 2000,
+        "throughput": {
+          "baseline": {
+            "rate": 8.994485,
+            "tokens": 539.6691
+          },
+          "old": {
+            "rate": 9.00691,
+            "tokens": 540.4146
+          },
+          "retrained": {
+            "rate": 9.004843,
+            "tokens": 540.2906
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.001152,
+            "gainPct": 0.1152,
+            "wins": 927,
+            "ties": 580,
+            "losses": 493,
+            "meanPairedGainPct": 0.1898
+          },
+          "retrainedVsOld": {
+            "ratio": 0.99977,
+            "gainPct": -0.023,
+            "wins": 848,
+            "ties": 405,
+            "losses": 747,
+            "meanPairedGainPct": 0.0087
+          },
+          "oldVsBaseline": {
+            "ratio": 1.001381,
+            "gainPct": 0.1381,
+            "wins": 618,
+            "ties": 1077,
+            "losses": 305,
+            "meanPairedGainPct": 0.1894
+          }
+        },
+        "forcedMoves": {
+          "baseline": 32506,
+          "old": 32119,
+          "retrained": 31510,
+          "netReductionRetrainedVsBaseline": 996,
+          "netReductionRetrainedVsOld": 609,
+          "netReductionPctRetrainedVsBaseline": 3.064,
+          "netReductionPctRetrainedVsOld": 1.8961,
+          "perRun": {
+            "baseline": 16.253,
+            "old": 16.0595,
+            "retrained": 15.755
+          }
+        },
+        "forcedGb": {
+          "baseline": 100264.5994,
+          "old": 98593.5228,
+          "retrained": 96704.7163,
+          "netReductionRetrainedVsBaseline": 3559.8832,
+          "netReductionRetrainedVsOld": 1888.8065,
+          "netReductionPctRetrainedVsBaseline": 3.5505,
+          "netReductionPctRetrainedVsOld": 1.9158
+        },
+        "totalMoves": {
+          "baseline": 41274,
+          "old": 42281,
+          "retrained": 42736,
+          "perRun": {
+            "base": 20.637,
+            "old": 21.1405,
+            "ret": 21.368
+          },
+          "extraRetrainedVsBaseline": 1462,
+          "extraRetrainedVsOld": 455
+        },
+        "totalGb": {
+          "baseline": 163044.8266,
+          "old": 167550.746,
+          "retrained": 169765.0586,
+          "perRun": {
+            "baseline": 81.5224,
+            "old": 83.7754,
+            "retrained": 84.8825
+          },
+          "extraRetrainedVsBaseline": 6720.2321,
+          "extraRetrainedVsOld": 2214.3127
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 1234,
+            "perRun": 0.617,
+            "layers": 5721,
+            "gb": 6228.1626
+          },
+          "retrained": {
+            "total": 2397,
+            "perRun": 1.1985,
+            "layers": 10078,
+            "gb": 10971.4075
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 11229.5729,
+          "old": 14399.5328,
+          "retrained": 16740.0761
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 123,
+            "old": 158,
+            "retrained": 176
+          },
+          "staging": {
+            "baseline": 4070,
+            "old": 4095,
+            "retrained": 4092
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      }
+    },
+    "byPattern": {
+      "random": {
+        "n": 800,
+        "throughput": {
+          "baseline": {
+            "rate": 12.466301,
+            "tokens": 747.9781
+          },
+          "old": {
+            "rate": 12.457134,
+            "tokens": 747.4281
+          },
+          "retrained": {
+            "rate": 12.429272,
+            "tokens": 745.7563
+          },
+          "retrainedVsBaseline": {
+            "ratio": 0.99703,
+            "gainPct": -0.297,
+            "wins": 208,
+            "ties": 230,
+            "losses": 362,
+            "meanPairedGainPct": -0.2766
+          },
+          "retrainedVsOld": {
+            "ratio": 0.997763,
+            "gainPct": -0.2237,
+            "wins": 236,
+            "ties": 201,
+            "losses": 363,
+            "meanPairedGainPct": -0.2061
+          },
+          "oldVsBaseline": {
+            "ratio": 0.999265,
+            "gainPct": -0.0735,
+            "wins": 71,
+            "ties": 624,
+            "losses": 105,
+            "meanPairedGainPct": -0.0686
+          }
+        },
+        "forcedMoves": {
+          "baseline": 2789,
+          "old": 2794,
+          "retrained": 2794,
+          "netReductionRetrainedVsBaseline": -5,
+          "netReductionRetrainedVsOld": 0,
+          "netReductionPctRetrainedVsBaseline": -0.1793,
+          "netReductionPctRetrainedVsOld": 0,
+          "perRun": {
+            "baseline": 3.4863,
+            "old": 3.4925,
+            "retrained": 3.4925
+          }
+        },
+        "forcedGb": {
+          "baseline": 20785.0365,
+          "old": 20866.1409,
+          "retrained": 20555.8759,
+          "netReductionRetrainedVsBaseline": 229.1607,
+          "netReductionRetrainedVsOld": 310.265,
+          "netReductionPctRetrainedVsBaseline": 1.1025,
+          "netReductionPctRetrainedVsOld": 1.4869
+        },
+        "totalMoves": {
+          "baseline": 5331,
+          "old": 5554,
+          "retrained": 6319,
+          "perRun": {
+            "base": 6.66375,
+            "old": 6.9425,
+            "ret": 7.89875
+          },
+          "extraRetrainedVsBaseline": 988,
+          "extraRetrainedVsOld": 765
+        },
+        "totalGb": {
+          "baseline": 49841.086,
+          "old": 51224.7593,
+          "retrained": 55422.0466,
+          "perRun": {
+            "baseline": 62.3014,
+            "old": 64.0309,
+            "retrained": 69.2776
+          },
+          "extraRetrainedVsBaseline": 5580.9606,
+          "extraRetrainedVsOld": 4197.2873
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 202,
+            "perRun": 0.2525,
+            "layers": 1375,
+            "gb": 1177.9185
+          },
+          "retrained": {
+            "total": 938,
+            "perRun": 1.1725,
+            "layers": 6838,
+            "gb": 6005.5338
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 10644.4956,
+          "old": 11446.5588,
+          "retrained": 13607.733
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 6,
+            "old": 9,
+            "retrained": 4
+          },
+          "staging": {
+            "baseline": 397,
+            "old": 400,
+            "retrained": 446
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "kv_reset": {
+        "n": 800,
+        "throughput": {
+          "baseline": {
+            "rate": 9.473358,
+            "tokens": 568.4015
+          },
+          "old": {
+            "rate": 9.464687,
+            "tokens": 567.8812
+          },
+          "retrained": {
+            "rate": 9.471851,
+            "tokens": 568.311
+          },
+          "retrainedVsBaseline": {
+            "ratio": 0.999841,
+            "gainPct": -0.0159,
+            "wins": 236,
+            "ties": 387,
+            "losses": 177,
+            "meanPairedGainPct": -0.0221
+          },
+          "retrainedVsOld": {
+            "ratio": 1.000757,
+            "gainPct": 0.0757,
+            "wins": 329,
+            "ties": 240,
+            "losses": 231,
+            "meanPairedGainPct": 0.0842
+          },
+          "oldVsBaseline": {
+            "ratio": 0.999085,
+            "gainPct": -0.0915,
+            "wins": 189,
+            "ties": 356,
+            "losses": 255,
+            "meanPairedGainPct": -0.1024
+          }
+        },
+        "forcedMoves": {
+          "baseline": 8153,
+          "old": 7928,
+          "retrained": 7772,
+          "netReductionRetrainedVsBaseline": 381,
+          "netReductionRetrainedVsOld": 156,
+          "netReductionPctRetrainedVsBaseline": 4.6731,
+          "netReductionPctRetrainedVsOld": 1.9677,
+          "perRun": {
+            "baseline": 10.1913,
+            "old": 9.91,
+            "retrained": 9.715
+          }
+        },
+        "forcedGb": {
+          "baseline": 15667.2962,
+          "old": 15263.4073,
+          "retrained": 15228.5706,
+          "netReductionRetrainedVsBaseline": 438.7257,
+          "netReductionRetrainedVsOld": 34.8368,
+          "netReductionPctRetrainedVsBaseline": 2.8003,
+          "netReductionPctRetrainedVsOld": 0.2282
+        },
+        "totalMoves": {
+          "baseline": 10187,
+          "old": 10813,
+          "retrained": 10469,
+          "perRun": {
+            "base": 12.73375,
+            "old": 13.51625,
+            "ret": 13.08625
+          },
+          "extraRetrainedVsBaseline": 282,
+          "extraRetrainedVsOld": -344
+        },
+        "totalGb": {
+          "baseline": 23005.8811,
+          "old": 25089.0115,
+          "retrained": 24217.5477,
+          "perRun": {
+            "baseline": 28.7574,
+            "old": 31.3613,
+            "retrained": 30.2719
+          },
+          "extraRetrainedVsBaseline": 1211.6667,
+          "extraRetrainedVsOld": -871.4638
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 746,
+            "perRun": 0.9325,
+            "layers": 3223,
+            "gb": 2144.6391
+          },
+          "retrained": {
+            "total": 614,
+            "perRun": 0.7675,
+            "layers": 2372,
+            "gb": 1537.7171
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 2111.0447,
+          "old": 3330.3796,
+          "retrained": 2986.2864
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 2,
+            "old": 4,
+            "retrained": 2
+          },
+          "staging": {
+            "baseline": 578,
+            "old": 613,
+            "retrained": 589
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "app_churn": {
+        "n": 800,
+        "throughput": {
+          "baseline": {
+            "rate": 6.627964,
+            "tokens": 397.6779
+          },
+          "old": {
+            "rate": 6.635332,
+            "tokens": 398.1199
+          },
+          "retrained": {
+            "rate": 6.636105,
+            "tokens": 398.1663
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.001228,
+            "gainPct": 0.1228,
+            "wins": 297,
+            "ties": 366,
+            "losses": 137,
+            "meanPairedGainPct": 0.1351
+          },
+          "retrainedVsOld": {
+            "ratio": 1.000117,
+            "gainPct": 0.0117,
+            "wins": 315,
+            "ties": 263,
+            "losses": 222,
+            "meanPairedGainPct": 0.0159
+          },
+          "oldVsBaseline": {
+            "ratio": 1.001112,
+            "gainPct": 0.1112,
+            "wins": 152,
+            "ties": 528,
+            "losses": 120,
+            "meanPairedGainPct": 0.1254
+          }
+        },
+        "forcedMoves": {
+          "baseline": 15476,
+          "old": 15400,
+          "retrained": 15101,
+          "netReductionRetrainedVsBaseline": 375,
+          "netReductionRetrainedVsOld": 299,
+          "netReductionPctRetrainedVsBaseline": 2.4231,
+          "netReductionPctRetrainedVsOld": 1.9416,
+          "perRun": {
+            "baseline": 19.345,
+            "old": 19.25,
+            "retrained": 18.8762
+          }
+        },
+        "forcedGb": {
+          "baseline": 33240.8174,
+          "old": 32878.8415,
+          "retrained": 32285.5276,
+          "netReductionRetrainedVsBaseline": 955.2898,
+          "netReductionRetrainedVsOld": 593.3139,
+          "netReductionPctRetrainedVsBaseline": 2.8738,
+          "netReductionPctRetrainedVsOld": 1.8045
+        },
+        "totalMoves": {
+          "baseline": 19737,
+          "old": 20069,
+          "retrained": 19980,
+          "perRun": {
+            "base": 24.67125,
+            "old": 25.08625,
+            "ret": 24.975
+          },
+          "extraRetrainedVsBaseline": 243,
+          "extraRetrainedVsOld": -89
+        },
+        "totalGb": {
+          "baseline": 48369.7765,
+          "old": 49236.3413,
+          "retrained": 48916.8228,
+          "perRun": {
+            "baseline": 60.4622,
+            "old": 61.5454,
+            "retrained": 61.146
+          },
+          "extraRetrainedVsBaseline": 547.0463,
+          "extraRetrainedVsOld": -319.5186
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 340,
+            "perRun": 0.425,
+            "layers": 1513,
+            "gb": 1445.1819
+          },
+          "retrained": {
+            "total": 583,
+            "perRun": 0.7288,
+            "layers": 1831,
+            "gb": 1557.8571
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 2642.9577,
+          "old": 3189.4543,
+          "retrained": 3267.6542
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 38,
+            "old": 42,
+            "retrained": 54
+          },
+          "staging": {
+            "baseline": 1604,
+            "old": 1627,
+            "retrained": 1615
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "cycle_burst": {
+        "n": 800,
+        "throughput": {
+          "baseline": {
+            "rate": 8.731706,
+            "tokens": 523.9024
+          },
+          "old": {
+            "rate": 8.760987,
+            "tokens": 525.6592
+          },
+          "retrained": {
+            "rate": 8.762725,
+            "tokens": 525.7635
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.003552,
+            "gainPct": 0.3552,
+            "wins": 406,
+            "ties": 134,
+            "losses": 260,
+            "meanPairedGainPct": 0.3672
+          },
+          "retrainedVsOld": {
+            "ratio": 1.000198,
+            "gainPct": 0.0198,
+            "wins": 347,
+            "ties": 108,
+            "losses": 345,
+            "meanPairedGainPct": 0.0103
+          },
+          "oldVsBaseline": {
+            "ratio": 1.003353,
+            "gainPct": 0.3353,
+            "wins": 322,
+            "ties": 349,
+            "losses": 129,
+            "meanPairedGainPct": 0.3614
+          }
+        },
+        "forcedMoves": {
+          "baseline": 25505,
+          "old": 25206,
+          "retrained": 25002,
+          "netReductionRetrainedVsBaseline": 503,
+          "netReductionRetrainedVsOld": 204,
+          "netReductionPctRetrainedVsBaseline": 1.9722,
+          "netReductionPctRetrainedVsOld": 0.8093,
+          "perRun": {
+            "baseline": 31.8813,
+            "old": 31.5075,
+            "retrained": 31.2525
+          }
+        },
+        "forcedGb": {
+          "baseline": 70545.0182,
+          "old": 69368.1883,
+          "retrained": 68525.5738,
+          "netReductionRetrainedVsBaseline": 2019.4444,
+          "netReductionRetrainedVsOld": 842.6145,
+          "netReductionPctRetrainedVsBaseline": 2.8626,
+          "netReductionPctRetrainedVsOld": 1.2147
+        },
+        "totalMoves": {
+          "baseline": 31006,
+          "old": 31387,
+          "retrained": 31863,
+          "perRun": {
+            "base": 38.7575,
+            "old": 39.23375,
+            "ret": 39.82875
+          },
+          "extraRetrainedVsBaseline": 857,
+          "extraRetrainedVsOld": 476
+        },
+        "totalGb": {
+          "baseline": 98726.338,
+          "old": 99822.6078,
+          "retrained": 101218.2562,
+          "perRun": {
+            "baseline": 123.4079,
+            "old": 124.7783,
+            "retrained": 126.5228
+          },
+          "extraRetrainedVsBaseline": 2491.9182,
+          "extraRetrainedVsOld": 1395.6484
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 580,
+            "perRun": 0.725,
+            "layers": 2723,
+            "gb": 2311.2024
+          },
+          "retrained": {
+            "total": 1237,
+            "perRun": 1.5462,
+            "layers": 5618,
+            "gb": 4584.8465
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 6845.9332,
+          "old": 8481.5009,
+          "retrained": 9945.937
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 21,
+            "old": 26,
+            "retrained": 31
+          },
+          "staging": {
+            "baseline": 1914,
+            "old": 1924,
+            "retrained": 1959
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "telemetry_mix": {
+        "n": 800,
+        "throughput": {
+          "baseline": {
+            "rate": 7.094405,
+            "tokens": 425.6643
+          },
+          "old": {
+            "rate": 7.09394,
+            "tokens": 425.6364
+          },
+          "retrained": {
+            "rate": 7.104625,
+            "tokens": 426.2775
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.00144,
+            "gainPct": 0.144,
+            "wins": 384,
+            "ties": 194,
+            "losses": 222,
+            "meanPairedGainPct": 0.1716
+          },
+          "retrainedVsOld": {
+            "ratio": 1.001506,
+            "gainPct": 0.1506,
+            "wins": 395,
+            "ties": 140,
+            "losses": 265,
+            "meanPairedGainPct": 0.163
+          },
+          "oldVsBaseline": {
+            "ratio": 0.999934,
+            "gainPct": -0.0066,
+            "wins": 215,
+            "ties": 389,
+            "losses": 196,
+            "meanPairedGainPct": 0.0167
+          }
+        },
+        "forcedMoves": {
+          "baseline": 14299,
+          "old": 14000,
+          "retrained": 13646,
+          "netReductionRetrainedVsBaseline": 653,
+          "netReductionRetrainedVsOld": 354,
+          "netReductionPctRetrainedVsBaseline": 4.5668,
+          "netReductionPctRetrainedVsOld": 2.5286,
+          "perRun": {
+            "baseline": 17.8738,
+            "old": 17.5,
+            "retrained": 17.0575
+          }
+        },
+        "forcedGb": {
+          "baseline": 33946.8064,
+          "old": 33093.3054,
+          "retrained": 32307.3006,
+          "netReductionRetrainedVsBaseline": 1639.5058,
+          "netReductionRetrainedVsOld": 786.0048,
+          "netReductionPctRetrainedVsBaseline": 4.8296,
+          "netReductionPctRetrainedVsOld": 2.3751
+        },
+        "totalMoves": {
+          "baseline": 17917,
+          "old": 18344,
+          "retrained": 18317,
+          "perRun": {
+            "base": 22.39625,
+            "old": 22.93,
+            "ret": 22.89625
+          },
+          "extraRetrainedVsBaseline": 400,
+          "extraRetrainedVsOld": -27
+        },
+        "totalGb": {
+          "baseline": 52482.1492,
+          "old": 54597.3948,
+          "retrained": 53783.0851,
+          "perRun": {
+            "baseline": 65.6027,
+            "old": 68.2467,
+            "retrained": 67.2289
+          },
+          "extraRetrainedVsBaseline": 1300.9359,
+          "extraRetrainedVsOld": -814.3097
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 601,
+            "perRun": 0.7512,
+            "layers": 3147,
+            "gb": 2556.6929
+          },
+          "retrained": {
+            "total": 995,
+            "perRun": 1.2437,
+            "layers": 3606,
+            "gb": 2830.4881
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 3184.5416,
+          "old": 4316.2222,
+          "retrained": 4404.0045
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 58,
+            "old": 79,
+            "retrained": 87
+          },
+          "staging": {
+            "baseline": 1394,
+            "old": 1430,
+            "retrained": 1394
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      }
+    },
+    "byRigPattern": {
+      "default:random": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 12.46918,
+            "tokens": 748.1508
+          },
+          "old": {
+            "rate": 12.46534,
+            "tokens": 747.9204
+          },
+          "retrained": {
+            "rate": 12.43775,
+            "tokens": 746.265
+          },
+          "retrainedVsBaseline": {
+            "ratio": 0.997479,
+            "gainPct": -0.2521,
+            "wins": 73,
+            "ties": 154,
+            "losses": 173,
+            "meanPairedGainPct": -0.2542
+          },
+          "retrainedVsOld": {
+            "ratio": 0.997787,
+            "gainPct": -0.2213,
+            "wins": 88,
+            "ties": 137,
+            "losses": 175,
+            "meanPairedGainPct": -0.2213
+          },
+          "oldVsBaseline": {
+            "ratio": 0.999692,
+            "gainPct": -0.0308,
+            "wins": 34,
+            "ties": 309,
+            "losses": 57,
+            "meanPairedGainPct": -0.0325
+          }
+        },
+        "forcedMoves": {
+          "baseline": 1591,
+          "old": 1594,
+          "retrained": 1594,
+          "netReductionRetrainedVsBaseline": -3,
+          "netReductionRetrainedVsOld": 0,
+          "netReductionPctRetrainedVsBaseline": -0.1886,
+          "netReductionPctRetrainedVsOld": 0,
+          "perRun": {
+            "baseline": 3.9775,
+            "old": 3.985,
+            "retrained": 3.985
+          }
+        },
+        "forcedGb": {
+          "baseline": 10885.9486,
+          "old": 10882.1383,
+          "retrained": 10877.7837,
+          "netReductionRetrainedVsBaseline": 8.1649,
+          "netReductionRetrainedVsOld": 4.3546,
+          "netReductionPctRetrainedVsBaseline": 0.075,
+          "netReductionPctRetrainedVsOld": 0.04
+        },
+        "totalMoves": {
+          "baseline": 3198,
+          "old": 3311,
+          "retrained": 3615,
+          "perRun": {
+            "base": 7.995,
+            "old": 8.2775,
+            "ret": 9.0375
+          },
+          "extraRetrainedVsBaseline": 417,
+          "extraRetrainedVsOld": 304
+        },
+        "totalGb": {
+          "baseline": 23987.8427,
+          "old": 24311.1716,
+          "retrained": 25535.3577,
+          "perRun": {
+            "baseline": 59.9696,
+            "old": 60.7779,
+            "retrained": 63.8384
+          },
+          "extraRetrainedVsBaseline": 1547.515,
+          "extraRetrainedVsOld": 1224.1861
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 104,
+            "perRun": 0.26,
+            "layers": 586,
+            "gb": 318.9742
+          },
+          "retrained": {
+            "total": 372,
+            "perRun": 0.93,
+            "layers": 2643,
+            "gb": 1438.65
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 5534.9824,
+          "old": 5778.5584,
+          "retrained": 6284.4601
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 2,
+            "old": 2,
+            "retrained": 2
+          },
+          "staging": {
+            "baseline": 260,
+            "old": 266,
+            "retrained": 315
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "default:kv_reset": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 9.232165,
+            "tokens": 553.9299
+          },
+          "old": {
+            "rate": 9.211931,
+            "tokens": 552.7159
+          },
+          "retrained": {
+            "rate": 9.223264,
+            "tokens": 553.3959
+          },
+          "retrainedVsBaseline": {
+            "ratio": 0.999036,
+            "gainPct": -0.0964,
+            "wins": 94,
+            "ties": 174,
+            "losses": 132,
+            "meanPairedGainPct": -0.1088
+          },
+          "retrainedVsOld": {
+            "ratio": 1.00123,
+            "gainPct": 0.123,
+            "wins": 185,
+            "ties": 94,
+            "losses": 121,
+            "meanPairedGainPct": 0.1267
+          },
+          "oldVsBaseline": {
+            "ratio": 0.997808,
+            "gainPct": -0.2192,
+            "wins": 72,
+            "ties": 152,
+            "losses": 176,
+            "meanPairedGainPct": -0.2321
+          }
+        },
+        "forcedMoves": {
+          "baseline": 4373,
+          "old": 4221,
+          "retrained": 4171,
+          "netReductionRetrainedVsBaseline": 202,
+          "netReductionRetrainedVsOld": 50,
+          "netReductionPctRetrainedVsBaseline": 4.6193,
+          "netReductionPctRetrainedVsOld": 1.1846,
+          "perRun": {
+            "baseline": 10.9325,
+            "old": 10.5525,
+            "retrained": 10.4275
+          }
+        },
+        "forcedGb": {
+          "baseline": 8120.7794,
+          "old": 7885.6311,
+          "retrained": 7941.1522,
+          "netReductionRetrainedVsBaseline": 179.6271,
+          "netReductionRetrainedVsOld": -55.5211,
+          "netReductionPctRetrainedVsBaseline": 2.2119,
+          "netReductionPctRetrainedVsOld": -0.7041
+        },
+        "totalMoves": {
+          "baseline": 5604,
+          "old": 6029,
+          "retrained": 5810,
+          "perRun": {
+            "base": 14.01,
+            "old": 15.0725,
+            "ret": 14.525
+          },
+          "extraRetrainedVsBaseline": 206,
+          "extraRetrainedVsOld": -219
+        },
+        "totalGb": {
+          "baseline": 12254.3807,
+          "old": 13686.4988,
+          "retrained": 13266.8245,
+          "perRun": {
+            "baseline": 30.636,
+            "old": 34.2162,
+            "retrained": 33.1671
+          },
+          "extraRetrainedVsBaseline": 1012.4438,
+          "extraRetrainedVsOld": -419.6743
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 475,
+            "perRun": 1.1875,
+            "layers": 2506,
+            "gb": 1364.0776
+          },
+          "retrained": {
+            "total": 358,
+            "perRun": 0.895,
+            "layers": 1919,
+            "gb": 1044.559
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 1448.0828,
+          "old": 2248.7106,
+          "retrained": 2060.7626
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          },
+          "staging": {
+            "baseline": 275,
+            "old": 316,
+            "retrained": 291
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "default:app_churn": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 6.18532,
+            "tokens": 371.1192
+          },
+          "old": {
+            "rate": 6.182977,
+            "tokens": 370.9786
+          },
+          "retrained": {
+            "rate": 6.188644,
+            "tokens": 371.3186
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.000537,
+            "gainPct": 0.0537,
+            "wins": 114,
+            "ties": 211,
+            "losses": 75,
+            "meanPairedGainPct": 0.057
+          },
+          "retrainedVsOld": {
+            "ratio": 1.000916,
+            "gainPct": 0.0916,
+            "wins": 148,
+            "ties": 171,
+            "losses": 81,
+            "meanPairedGainPct": 0.0865
+          },
+          "oldVsBaseline": {
+            "ratio": 0.999621,
+            "gainPct": -0.0379,
+            "wins": 27,
+            "ties": 306,
+            "losses": 67,
+            "meanPairedGainPct": -0.029
+          }
+        },
+        "forcedMoves": {
+          "baseline": 7026,
+          "old": 6998,
+          "retrained": 6869,
+          "netReductionRetrainedVsBaseline": 157,
+          "netReductionRetrainedVsOld": 129,
+          "netReductionPctRetrainedVsBaseline": 2.2346,
+          "netReductionPctRetrainedVsOld": 1.8434,
+          "perRun": {
+            "baseline": 17.565,
+            "old": 17.495,
+            "retrained": 17.1725
+          }
+        },
+        "forcedGb": {
+          "baseline": 11558.1895,
+          "old": 11496.6808,
+          "retrained": 11294.192,
+          "netReductionRetrainedVsBaseline": 263.9975,
+          "netReductionRetrainedVsOld": 202.4888,
+          "netReductionPctRetrainedVsBaseline": 2.2841,
+          "netReductionPctRetrainedVsOld": 1.7613
+        },
+        "totalMoves": {
+          "baseline": 8687,
+          "old": 8781,
+          "retrained": 8795,
+          "perRun": {
+            "base": 21.7175,
+            "old": 21.9525,
+            "ret": 21.9875
+          },
+          "extraRetrainedVsBaseline": 108,
+          "extraRetrainedVsOld": 14
+        },
+        "totalGb": {
+          "baseline": 14509.5177,
+          "old": 14679.347,
+          "retrained": 14707.1076,
+          "perRun": {
+            "baseline": 36.2738,
+            "old": 36.6984,
+            "retrained": 36.7678
+          },
+          "extraRetrainedVsBaseline": 197.5898,
+          "extraRetrainedVsOld": 27.7606
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 102,
+            "perRun": 0.255,
+            "layers": 371,
+            "gb": 201.9444
+          },
+          "retrained": {
+            "total": 240,
+            "perRun": 0.6,
+            "layers": 800,
+            "gb": 435.4597
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 1019.891,
+          "old": 1148.2013,
+          "retrained": 1271.5838
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          },
+          "staging": {
+            "baseline": 358,
+            "old": 362,
+            "retrained": 358
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "default:cycle_burst": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 8.914679,
+            "tokens": 534.8807
+          },
+          "old": {
+            "rate": 8.921506,
+            "tokens": 535.2904
+          },
+          "retrained": {
+            "rate": 8.919827,
+            "tokens": 535.1896
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.000578,
+            "gainPct": 0.0578,
+            "wins": 156,
+            "ties": 92,
+            "losses": 152,
+            "meanPairedGainPct": 0.0665
+          },
+          "retrainedVsOld": {
+            "ratio": 0.999812,
+            "gainPct": -0.0188,
+            "wins": 159,
+            "ties": 73,
+            "losses": 168,
+            "meanPairedGainPct": -0.0148
+          },
+          "oldVsBaseline": {
+            "ratio": 1.000766,
+            "gainPct": 0.0766,
+            "wins": 108,
+            "ties": 213,
+            "losses": 79,
+            "meanPairedGainPct": 0.0829
+          }
+        },
+        "forcedMoves": {
+          "baseline": 13401,
+          "old": 13265,
+          "retrained": 13179,
+          "netReductionRetrainedVsBaseline": 222,
+          "netReductionRetrainedVsOld": 86,
+          "netReductionPctRetrainedVsBaseline": 1.6566,
+          "netReductionPctRetrainedVsOld": 0.6483,
+          "perRun": {
+            "baseline": 33.5025,
+            "old": 33.1625,
+            "retrained": 32.9475
+          }
+        },
+        "forcedGb": {
+          "baseline": 29471.3692,
+          "old": 29066.3917,
+          "retrained": 28820.3569,
+          "netReductionRetrainedVsBaseline": 651.0123,
+          "netReductionRetrainedVsOld": 246.0347,
+          "netReductionPctRetrainedVsBaseline": 2.209,
+          "netReductionPctRetrainedVsOld": 0.8465
+        },
+        "totalMoves": {
+          "baseline": 16349,
+          "old": 16506,
+          "retrained": 16719,
+          "perRun": {
+            "base": 40.8725,
+            "old": 41.265,
+            "ret": 41.7975
+          },
+          "extraRetrainedVsBaseline": 370,
+          "extraRetrainedVsOld": 213
+        },
+        "totalGb": {
+          "baseline": 39084.6867,
+          "old": 39450.4729,
+          "retrained": 40105.8398,
+          "perRun": {
+            "baseline": 97.7117,
+            "old": 98.6262,
+            "retrained": 100.2646
+          },
+          "extraRetrainedVsBaseline": 1021.153,
+          "extraRetrainedVsOld": 655.3669
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 230,
+            "perRun": 0.575,
+            "layers": 1200,
+            "gb": 653.1896
+          },
+          "retrained": {
+            "total": 506,
+            "perRun": 1.265,
+            "layers": 2813,
+            "gb": 1531.1852
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 4517.6878,
+          "old": 5021.5409,
+          "retrained": 5598.6315
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          },
+          "staging": {
+            "baseline": 467,
+            "old": 473,
+            "retrained": 478
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "default:telemetry_mix": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 7.0137,
+            "tokens": 420.822
+          },
+          "old": {
+            "rate": 7.007855,
+            "tokens": 420.4713
+          },
+          "retrained": {
+            "rate": 7.015456,
+            "tokens": 420.9273
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.00025,
+            "gainPct": 0.025,
+            "wins": 167,
+            "ties": 100,
+            "losses": 133,
+            "meanPairedGainPct": 0.0406
+          },
+          "retrainedVsOld": {
+            "ratio": 1.001085,
+            "gainPct": 0.1085,
+            "wins": 194,
+            "ties": 72,
+            "losses": 134,
+            "meanPairedGainPct": 0.1138
+          },
+          "oldVsBaseline": {
+            "ratio": 0.999167,
+            "gainPct": -0.0833,
+            "wins": 90,
+            "ties": 189,
+            "losses": 121,
+            "meanPairedGainPct": -0.0713
+          }
+        },
+        "forcedMoves": {
+          "baseline": 7325,
+          "old": 7131,
+          "retrained": 6992,
+          "netReductionRetrainedVsBaseline": 333,
+          "netReductionRetrainedVsOld": 139,
+          "netReductionPctRetrainedVsBaseline": 4.5461,
+          "netReductionPctRetrainedVsOld": 1.9492,
+          "perRun": {
+            "baseline": 18.3125,
+            "old": 17.8275,
+            "retrained": 17.48
+          }
+        },
+        "forcedGb": {
+          "baseline": 13884.0887,
+          "old": 13545.5188,
+          "retrained": 13264.6472,
+          "netReductionRetrainedVsBaseline": 619.4414,
+          "netReductionRetrainedVsOld": 280.8715,
+          "netReductionPctRetrainedVsBaseline": 4.4615,
+          "netReductionPctRetrainedVsOld": 2.0735
+        },
+        "totalMoves": {
+          "baseline": 9066,
+          "old": 9259,
+          "retrained": 9273,
+          "perRun": {
+            "base": 22.665,
+            "old": 23.1475,
+            "ret": 23.1825
+          },
+          "extraRetrainedVsBaseline": 207,
+          "extraRetrainedVsOld": 14
+        },
+        "totalGb": {
+          "baseline": 19543.9763,
+          "old": 20291.8784,
+          "retrained": 20177.5702,
+          "perRun": {
+            "baseline": 48.8599,
+            "old": 50.7297,
+            "retrained": 50.4439
+          },
+          "extraRetrainedVsBaseline": 633.5939,
+          "extraRetrainedVsOld": -114.3082
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 324,
+            "perRun": 0.81,
+            "layers": 1597,
+            "gb": 869.2865
+          },
+          "retrained": {
+            "total": 494,
+            "perRun": 1.235,
+            "layers": 2012,
+            "gb": 1095.1812
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 1678.756,
+          "old": 2167.5718,
+          "retrained": 2256.101
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          },
+          "staging": {
+            "baseline": 457,
+            "old": 482,
+            "retrained": 469
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "mixed:random": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 12.463422,
+            "tokens": 747.8053
+          },
+          "old": {
+            "rate": 12.448929,
+            "tokens": 746.9357
+          },
+          "retrained": {
+            "rate": 12.420794,
+            "tokens": 745.2476
+          },
+          "retrainedVsBaseline": {
+            "ratio": 0.99658,
+            "gainPct": -0.342,
+            "wins": 135,
+            "ties": 76,
+            "losses": 189,
+            "meanPairedGainPct": -0.299
+          },
+          "retrainedVsOld": {
+            "ratio": 0.99774,
+            "gainPct": -0.226,
+            "wins": 148,
+            "ties": 64,
+            "losses": 188,
+            "meanPairedGainPct": -0.1909
+          },
+          "oldVsBaseline": {
+            "ratio": 0.998837,
+            "gainPct": -0.1163,
+            "wins": 37,
+            "ties": 315,
+            "losses": 48,
+            "meanPairedGainPct": -0.1046
+          }
+        },
+        "forcedMoves": {
+          "baseline": 1198,
+          "old": 1200,
+          "retrained": 1200,
+          "netReductionRetrainedVsBaseline": -2,
+          "netReductionRetrainedVsOld": 0,
+          "netReductionPctRetrainedVsBaseline": -0.1669,
+          "netReductionPctRetrainedVsOld": 0,
+          "perRun": {
+            "baseline": 2.995,
+            "old": 3,
+            "retrained": 3
+          }
+        },
+        "forcedGb": {
+          "baseline": 9899.088,
+          "old": 9984.0026,
+          "retrained": 9678.0922,
+          "netReductionRetrainedVsBaseline": 220.9958,
+          "netReductionRetrainedVsOld": 305.9104,
+          "netReductionPctRetrainedVsBaseline": 2.2325,
+          "netReductionPctRetrainedVsOld": 3.064
+        },
+        "totalMoves": {
+          "baseline": 2133,
+          "old": 2243,
+          "retrained": 2704,
+          "perRun": {
+            "base": 5.3325,
+            "old": 5.6075,
+            "ret": 6.76
+          },
+          "extraRetrainedVsBaseline": 571,
+          "extraRetrainedVsOld": 461
+        },
+        "totalGb": {
+          "baseline": 25853.2433,
+          "old": 26913.5877,
+          "retrained": 29886.6889,
+          "perRun": {
+            "baseline": 64.6331,
+            "old": 67.284,
+            "retrained": 74.7167
+          },
+          "extraRetrainedVsBaseline": 4033.4456,
+          "extraRetrainedVsOld": 2973.1012
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 98,
+            "perRun": 0.245,
+            "layers": 789,
+            "gb": 858.9443
+          },
+          "retrained": {
+            "total": 566,
+            "perRun": 1.415,
+            "layers": 4195,
+            "gb": 4566.8838
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 5109.5133,
+          "old": 5668.0004,
+          "retrained": 7323.2729
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 4,
+            "old": 7,
+            "retrained": 2
+          },
+          "staging": {
+            "baseline": 137,
+            "old": 134,
+            "retrained": 131
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "mixed:kv_reset": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 9.714551,
+            "tokens": 582.873
+          },
+          "old": {
+            "rate": 9.717444,
+            "tokens": 583.0466
+          },
+          "retrained": {
+            "rate": 9.720437,
+            "tokens": 583.2262
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.000606,
+            "gainPct": 0.0606,
+            "wins": 142,
+            "ties": 213,
+            "losses": 45,
+            "meanPairedGainPct": 0.0646
+          },
+          "retrainedVsOld": {
+            "ratio": 1.000308,
+            "gainPct": 0.0308,
+            "wins": 144,
+            "ties": 146,
+            "losses": 110,
+            "meanPairedGainPct": 0.0418
+          },
+          "oldVsBaseline": {
+            "ratio": 1.000298,
+            "gainPct": 0.0298,
+            "wins": 117,
+            "ties": 204,
+            "losses": 79,
+            "meanPairedGainPct": 0.0273
+          }
+        },
+        "forcedMoves": {
+          "baseline": 3780,
+          "old": 3707,
+          "retrained": 3601,
+          "netReductionRetrainedVsBaseline": 179,
+          "netReductionRetrainedVsOld": 106,
+          "netReductionPctRetrainedVsBaseline": 4.7354,
+          "netReductionPctRetrainedVsOld": 2.8595,
+          "perRun": {
+            "baseline": 9.45,
+            "old": 9.2675,
+            "retrained": 9.0025
+          }
+        },
+        "forcedGb": {
+          "baseline": 7546.5169,
+          "old": 7377.7762,
+          "retrained": 7287.4183,
+          "netReductionRetrainedVsBaseline": 259.0985,
+          "netReductionRetrainedVsOld": 90.3579,
+          "netReductionPctRetrainedVsBaseline": 3.4334,
+          "netReductionPctRetrainedVsOld": 1.2247
+        },
+        "totalMoves": {
+          "baseline": 4583,
+          "old": 4784,
+          "retrained": 4659,
+          "perRun": {
+            "base": 11.4575,
+            "old": 11.96,
+            "ret": 11.6475
+          },
+          "extraRetrainedVsBaseline": 76,
+          "extraRetrainedVsOld": -125
+        },
+        "totalGb": {
+          "baseline": 10751.5004,
+          "old": 11402.5126,
+          "retrained": 10950.7232,
+          "perRun": {
+            "baseline": 26.8788,
+            "old": 28.5063,
+            "retrained": 27.3768
+          },
+          "extraRetrainedVsBaseline": 199.2228,
+          "extraRetrainedVsOld": -451.7895
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 271,
+            "perRun": 0.6775,
+            "layers": 717,
+            "gb": 780.5615
+          },
+          "retrained": {
+            "total": 256,
+            "perRun": 0.64,
+            "layers": 453,
+            "gb": 493.1581
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 662.9618,
+          "old": 1081.669,
+          "retrained": 925.5238
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 2,
+            "old": 4,
+            "retrained": 2
+          },
+          "staging": {
+            "baseline": 303,
+            "old": 297,
+            "retrained": 298
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "mixed:app_churn": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 7.070608,
+            "tokens": 424.2365
+          },
+          "old": {
+            "rate": 7.087687,
+            "tokens": 425.2612
+          },
+          "retrained": {
+            "rate": 7.083567,
+            "tokens": 425.014
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.001833,
+            "gainPct": 0.1833,
+            "wins": 183,
+            "ties": 155,
+            "losses": 62,
+            "meanPairedGainPct": 0.2131
+          },
+          "retrainedVsOld": {
+            "ratio": 0.999419,
+            "gainPct": -0.0581,
+            "wins": 167,
+            "ties": 92,
+            "losses": 141,
+            "meanPairedGainPct": -0.0548
+          },
+          "oldVsBaseline": {
+            "ratio": 1.002415,
+            "gainPct": 0.2415,
+            "wins": 125,
+            "ties": 222,
+            "losses": 53,
+            "meanPairedGainPct": 0.2798
+          }
+        },
+        "forcedMoves": {
+          "baseline": 8450,
+          "old": 8402,
+          "retrained": 8232,
+          "netReductionRetrainedVsBaseline": 218,
+          "netReductionRetrainedVsOld": 170,
+          "netReductionPctRetrainedVsBaseline": 2.5799,
+          "netReductionPctRetrainedVsOld": 2.0233,
+          "perRun": {
+            "baseline": 21.125,
+            "old": 21.005,
+            "retrained": 20.58
+          }
+        },
+        "forcedGb": {
+          "baseline": 21682.6279,
+          "old": 21382.1607,
+          "retrained": 20991.3356,
+          "netReductionRetrainedVsBaseline": 691.2923,
+          "netReductionRetrainedVsOld": 390.8251,
+          "netReductionPctRetrainedVsBaseline": 3.1882,
+          "netReductionPctRetrainedVsOld": 1.8278
+        },
+        "totalMoves": {
+          "baseline": 11050,
+          "old": 11288,
+          "retrained": 11185,
+          "perRun": {
+            "base": 27.625,
+            "old": 28.22,
+            "ret": 27.9625
+          },
+          "extraRetrainedVsBaseline": 135,
+          "extraRetrainedVsOld": -103
+        },
+        "totalGb": {
+          "baseline": 33860.2588,
+          "old": 34556.9943,
+          "retrained": 34209.7152,
+          "perRun": {
+            "baseline": 84.6506,
+            "old": 86.3925,
+            "retrained": 85.5243
+          },
+          "extraRetrainedVsBaseline": 349.4564,
+          "extraRetrainedVsOld": -347.2791
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 238,
+            "perRun": 0.595,
+            "layers": 1142,
+            "gb": 1243.2375
+          },
+          "retrained": {
+            "total": 343,
+            "perRun": 0.8575,
+            "layers": 1031,
+            "gb": 1122.3974
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 1623.0667,
+          "old": 2041.253,
+          "retrained": 1996.0704
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 38,
+            "old": 42,
+            "retrained": 54
+          },
+          "staging": {
+            "baseline": 1246,
+            "old": 1265,
+            "retrained": 1257
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "mixed:cycle_burst": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 8.548734,
+            "tokens": 512.924
+          },
+          "old": {
+            "rate": 8.600468,
+            "tokens": 516.0281
+          },
+          "retrained": {
+            "rate": 8.605622,
+            "tokens": 516.3373
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.006655,
+            "gainPct": 0.6655,
+            "wins": 250,
+            "ties": 42,
+            "losses": 108,
+            "meanPairedGainPct": 0.6678
+          },
+          "retrainedVsOld": {
+            "ratio": 1.000599,
+            "gainPct": 0.0599,
+            "wins": 188,
+            "ties": 35,
+            "losses": 177,
+            "meanPairedGainPct": 0.0353
+          },
+          "oldVsBaseline": {
+            "ratio": 1.006052,
+            "gainPct": 0.6052,
+            "wins": 214,
+            "ties": 136,
+            "losses": 50,
+            "meanPairedGainPct": 0.64
+          }
+        },
+        "forcedMoves": {
+          "baseline": 12104,
+          "old": 11941,
+          "retrained": 11823,
+          "netReductionRetrainedVsBaseline": 281,
+          "netReductionRetrainedVsOld": 118,
+          "netReductionPctRetrainedVsBaseline": 2.3215,
+          "netReductionPctRetrainedVsOld": 0.9882,
+          "perRun": {
+            "baseline": 30.26,
+            "old": 29.8525,
+            "retrained": 29.5575
+          }
+        },
+        "forcedGb": {
+          "baseline": 41073.649,
+          "old": 40301.7966,
+          "retrained": 39705.2168,
+          "netReductionRetrainedVsBaseline": 1368.4322,
+          "netReductionRetrainedVsOld": 596.5798,
+          "netReductionPctRetrainedVsBaseline": 3.3317,
+          "netReductionPctRetrainedVsOld": 1.4803
+        },
+        "totalMoves": {
+          "baseline": 14657,
+          "old": 14881,
+          "retrained": 15144,
+          "perRun": {
+            "base": 36.6425,
+            "old": 37.2025,
+            "ret": 37.86
+          },
+          "extraRetrainedVsBaseline": 487,
+          "extraRetrainedVsOld": 263
+        },
+        "totalGb": {
+          "baseline": 59641.6512,
+          "old": 60372.1349,
+          "retrained": 61112.4164,
+          "perRun": {
+            "baseline": 149.1041,
+            "old": 150.9303,
+            "retrained": 152.781
+          },
+          "extraRetrainedVsBaseline": 1470.7652,
+          "extraRetrainedVsOld": 740.2815
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 350,
+            "perRun": 0.875,
+            "layers": 1523,
+            "gb": 1658.0129
+          },
+          "retrained": {
+            "total": 731,
+            "perRun": 1.8275,
+            "layers": 2805,
+            "gb": 3053.6613
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 2328.2454,
+          "old": 3459.96,
+          "retrained": 4347.3055
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 21,
+            "old": 26,
+            "retrained": 31
+          },
+          "staging": {
+            "baseline": 1447,
+            "old": 1451,
+            "retrained": 1481
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      },
+      "mixed:telemetry_mix": {
+        "n": 400,
+        "throughput": {
+          "baseline": {
+            "rate": 7.175111,
+            "tokens": 430.5067
+          },
+          "old": {
+            "rate": 7.180025,
+            "tokens": 430.8015
+          },
+          "retrained": {
+            "rate": 7.193793,
+            "tokens": 431.6276
+          },
+          "retrainedVsBaseline": {
+            "ratio": 1.002604,
+            "gainPct": 0.2604,
+            "wins": 217,
+            "ties": 94,
+            "losses": 89,
+            "meanPairedGainPct": 0.3027
+          },
+          "retrainedVsOld": {
+            "ratio": 1.001918,
+            "gainPct": 0.1918,
+            "wins": 201,
+            "ties": 68,
+            "losses": 131,
+            "meanPairedGainPct": 0.2123
+          },
+          "oldVsBaseline": {
+            "ratio": 1.000685,
+            "gainPct": 0.0685,
+            "wins": 125,
+            "ties": 200,
+            "losses": 75,
+            "meanPairedGainPct": 0.1047
+          }
+        },
+        "forcedMoves": {
+          "baseline": 6974,
+          "old": 6869,
+          "retrained": 6654,
+          "netReductionRetrainedVsBaseline": 320,
+          "netReductionRetrainedVsOld": 215,
+          "netReductionPctRetrainedVsBaseline": 4.5885,
+          "netReductionPctRetrainedVsOld": 3.13,
+          "perRun": {
+            "baseline": 17.435,
+            "old": 17.1725,
+            "retrained": 16.635
+          }
+        },
+        "forcedGb": {
+          "baseline": 20062.7177,
+          "old": 19547.7866,
+          "retrained": 19042.6533,
+          "netReductionRetrainedVsBaseline": 1020.0644,
+          "netReductionRetrainedVsOld": 505.1333,
+          "netReductionPctRetrainedVsBaseline": 5.0844,
+          "netReductionPctRetrainedVsOld": 2.5841
+        },
+        "totalMoves": {
+          "baseline": 8851,
+          "old": 9085,
+          "retrained": 9044,
+          "perRun": {
+            "base": 22.1275,
+            "old": 22.7125,
+            "ret": 22.61
+          },
+          "extraRetrainedVsBaseline": 193,
+          "extraRetrainedVsOld": -41
+        },
+        "totalGb": {
+          "baseline": 32938.1729,
+          "old": 34305.5164,
+          "retrained": 33605.5149,
+          "perRun": {
+            "baseline": 82.3454,
+            "old": 85.7638,
+            "retrained": 84.0138
+          },
+          "extraRetrainedVsBaseline": 667.342,
+          "extraRetrainedVsOld": -700.0015
+        },
+        "prefetchAttempts": {
+          "old": {
+            "total": 277,
+            "perRun": 0.6925,
+            "layers": 1550,
+            "gb": 1687.4064
+          },
+          "retrained": {
+            "total": 501,
+            "perRun": 1.2525,
+            "layers": 1594,
+            "gb": 1735.307
+          }
+        },
+        "asyncOverlapTokens": {
+          "baseline": 1505.7856,
+          "old": 2148.6503,
+          "retrained": 2147.9036
+        },
+        "fallbacks": {
+          "midCopyPressure": {
+            "baseline": 58,
+            "old": 79,
+            "retrained": 87
+          },
+          "staging": {
+            "baseline": 937,
+            "old": 948,
+            "retrained": 925
+          },
+          "short": {
+            "baseline": 0,
+            "old": 0,
+            "retrained": 0
+          }
+        }
+      }
+    }
+  }
+}

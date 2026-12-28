@@ -1,0 +1,7 @@
+rig,role,model,quant,gib,shares,tg128,sd,url
+CUDA-3090-3060-3060,fit,Qwen2.5 32B,Q8_0,32.42,default,13.21,0.03,https://www.reddit.com/r/LocalLLaMA/comments/1kdd2zj/
+CUDA-3090-3060-3060,test,Qwen2.5 32B,Q8_0,32.42,24/5/5,15.51,0.01,https://www.reddit.com/r/LocalLLaMA/comments/1kdd2zj/
+Vulkan-1080Ti-Vega,fit,Qwen3.6 27B,Q4_K_M,15.65,default,17.70,0.07,https://www.reddit.com/r/LocalLLaMA/comments/1wgpnah/
+Vulkan-1080Ti-Vega,test,Qwen3.8 27B,Q5_K_M,18.18,default,15.49,0.03,https://www.reddit.com/r/LocalLLaMA/comments/1wgpnah/
+Vulkan-1080Ti-Vega,test,Qwen3.8 27B,Q6_K,21.30,default,15.78,0.02,https://www.reddit.com/r/LocalLLaMA/comments/1wgpnah/
+Vulkan-1080Ti-Vega,test,Llama 2 7B,Q4_0,3.56,default,61.87,0.07,https://www.reddit.com/r/LocalLLaMA/comments/1wgpnah/

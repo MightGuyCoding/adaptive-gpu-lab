@@ -1,0 +1,939 @@
+{
+  "experiment": "blind tensor-parallel prediction for a community 2 x modded RTX 2080 Ti 22 GB result",
+  "recorded": "2026-12-19",
+  "blind": true,
+  "measured": false,
+  "note": "Recorded before the measured two-card decode rate was written into the repository. Only tensor.js calibrated planner inputs and assumed link presets were used; no constant was tuned.",
+  "setup": {
+    "cards": [
+      "2080Ti",
+      "2080Ti"
+    ],
+    "vram_gb_per_card": 22,
+    "profile": {
+      "id": "2080Ti",
+      "name": "RTX 2080 Ti",
+      "vendor": "NVIDIA",
+      "architecture": "Turing",
+      "vram_gb": 22,
+      "memory_gbps": 616,
+      "tflops": 10,
+      "usd": 394,
+      "source": "PC",
+      "backend": "CUDA",
+      "cal_r": 0.6839715777568831,
+      "cal_overhead_ms": 0,
+      "cal_tflops": 42.712,
+      "cal_length_alpha": 0.1343,
+      "cal_class": "sparse",
+      "cal_rows": 1
+    },
+    "profile_note": "Copy of the calibrated 2080Ti profile with only vram_gb changed from 11 to 22; cal_r, cal_overhead_ms, cal_tflops and all other fields unchanged. The 2080Ti profile rests on one calibration row (cal_rows = 1).",
+    "model_key": "27",
+    "model_name": "Qwen3.8 27B",
+    "quant": 0,
+    "quant_note": "Planner quant index 0 (Q4), planner weights 17.545 GB. The #28863 anchor row was UD-Q4_K_XL; the measured community model is plain Q4_K, which is smaller than UD-Q4_K_XL, so this prediction uses the planner Q4 size unchanged.",
+    "weights_gb_planner": 17.545,
+    "kv_cache_gb_planner": 0.016777,
+    "layers": 64,
+    "hidden": 5120,
+    "context_tokens": 256,
+    "backend": "CUDA (llama.cpp, plain PCIe, NCCL not used: host-pinned internal all-reduce)",
+    "link_presets": [
+      "pcie3x16",
+      "pcie4x16"
+    ],
+    "retention_modes": [
+      "ideal",
+      "anchored",
+      "overhead"
+    ]
+  },
+  "solo_rate_2080ti_tg": 23.9911,
+  "solo_rate_note": "tensor.js soloRate(model, 0): one 2080Ti 22GB with the full model, max(memory, compute) per layer plus calibrated overhead.",
+  "layer_split": {
+    "rate": 23.9911,
+    "time_ms": 41.6821,
+    "layers": [
+      64,
+      0
+    ],
+    "cpu_layers": 0,
+    "link_ms": 0,
+    "overhead_ms": 0,
+    "note": "planner.js evaluate(cards, adaptive); independent of TP link presets"
+  },
+  "predictions": {
+    "pcie3x16": {
+      "ideal": {
+        "predicted_tg": 42.5346,
+        "predicted_time_ms_per_token": 23.5103,
+        "rate_capped_by": "bandwidth-or-ideal",
+        "link_limited_rate": 42.5346,
+        "anchored_rate": 35.4347,
+        "all_reduce_per_layer_ms": 0.041707,
+        "overhead_ms": 0,
+        "base_layer_time_ms": 0.325641,
+        "solo_rates": [
+          23.9911,
+          23.9911
+        ],
+        "assignment": {
+          "cards": [
+            "2080Ti",
+            "2080Ti"
+          ],
+          "heads": [
+            2,
+            2
+          ],
+          "mlpColumns": [
+            8704,
+            8704
+          ],
+          "weightShare": [
+            0.5,
+            0.5
+          ],
+          "kvShare": [
+            0.5,
+            0.5
+          ],
+          "memoryGB": [
+            8.7809,
+            8.7809
+          ],
+          "capacityGB": [
+            22.3723,
+            22.3723
+          ],
+          "cardBaseTimeMs": [
+            0.325641,
+            0.325641
+          ],
+          "baseLayerTimeMs": 0.325641
+        },
+        "granularity": {
+          "kvHeads": 4,
+          "queryHeads": 24,
+          "headsPerCard": [
+            2,
+            2
+          ],
+          "mlpColumnsPerCard": [
+            8704,
+            8704
+          ],
+          "mlpStep": 64,
+          "clean": true,
+          "note": null,
+          "groupIndex": null
+        },
+        "tensor_js_result": {
+          "fit": true,
+          "strategy": "even",
+          "link": "pcie3x16",
+          "retentionMode": "overhead",
+          "shardEfficiency": 1,
+          "fixedCostPerLayerMs": 0.1153100506745306,
+          "fixedCostMs": 7.379843,
+          "rate": 42.5346,
+          "timeMs": 23.5103,
+          "layerTimeMs": 0.367348,
+          "baseLayerTimeMs": 0.325641,
+          "effectiveLayerTimeMs": 0.367348,
+          "anchoredRate": 35.4347,
+          "linkLimitedRate": 42.5346,
+          "rateCappedBy": "bandwidth-or-ideal",
+          "soloRates": [
+            23.9911,
+            23.9911
+          ],
+          "allReducePerLayerMs": 0.041707,
+          "allReduceTotalMs": 2.6692,
+          "overheadMs": 0,
+          "allreduceCount": 128,
+          "allreduceMessageBytes": 10240,
+          "assignment": {
+            "cards": [
+              "2080Ti",
+              "2080Ti"
+            ],
+            "heads": [
+              2,
+              2
+            ],
+            "mlpColumns": [
+              8704,
+              8704
+            ],
+            "weightShare": [
+              0.5,
+              0.5
+            ],
+            "kvShare": [
+              0.5,
+              0.5
+            ],
+            "memoryGB": [
+              8.7809,
+              8.7809
+            ],
+            "capacityGB": [
+              22.3723,
+              22.3723
+            ],
+            "cardBaseTimeMs": [
+              0.325641,
+              0.325641
+            ],
+            "baseLayerTimeMs": 0.325641
+          },
+          "granularity": {
+            "kvHeads": 4,
+            "queryHeads": 24,
+            "headsPerCard": [
+              2,
+              2
+            ],
+            "mlpColumnsPerCard": [
+              8704,
+              8704
+            ],
+            "mlpStep": 64,
+            "clean": true,
+            "note": null,
+            "groupIndex": null
+          },
+          "runtimeLabel": null
+        }
+      },
+      "anchored": {
+        "predicted_tg": 31.3182,
+        "predicted_time_ms_per_token": 31.9303,
+        "rate_capped_by": "anchored",
+        "link_limited_rate": 42.5346,
+        "anchored_rate": 31.3182,
+        "all_reduce_per_layer_ms": 0.041707,
+        "overhead_ms": 0,
+        "base_layer_time_ms": 0.325641,
+        "solo_rates": [
+          23.9911,
+          23.9911
+        ],
+        "assignment": {
+          "cards": [
+            "2080Ti",
+            "2080Ti"
+          ],
+          "heads": [
+            2,
+            2
+          ],
+          "mlpColumns": [
+            8704,
+            8704
+          ],
+          "weightShare": [
+            0.5,
+            0.5
+          ],
+          "kvShare": [
+            0.5,
+            0.5
+          ],
+          "memoryGB": [
+            8.7809,
+            8.7809
+          ],
+          "capacityGB": [
+            22.3723,
+            22.3723
+          ],
+          "cardBaseTimeMs": [
+            0.325641,
+            0.325641
+          ],
+          "baseLayerTimeMs": 0.325641
+        },
+        "granularity": {
+          "kvHeads": 4,
+          "queryHeads": 24,
+          "headsPerCard": [
+            2,
+            2
+          ],
+          "mlpColumnsPerCard": [
+            8704,
+            8704
+          ],
+          "mlpStep": 64,
+          "clean": true,
+          "note": null,
+          "groupIndex": null
+        },
+        "tensor_js_result": {
+          "fit": true,
+          "strategy": "even",
+          "link": "pcie3x16",
+          "retentionMode": "anchored",
+          "shardEfficiency": 0.6527045769764217,
+          "fixedCostPerLayerMs": 0.1153100506745306,
+          "fixedCostMs": 7.379843,
+          "rate": 31.3182,
+          "timeMs": 31.9303,
+          "layerTimeMs": 0.367348,
+          "baseLayerTimeMs": 0.325641,
+          "effectiveLayerTimeMs": 0.498911,
+          "anchoredRate": 31.3182,
+          "linkLimitedRate": 42.5346,
+          "rateCappedBy": "anchored",
+          "soloRates": [
+            23.9911,
+            23.9911
+          ],
+          "allReducePerLayerMs": 0.041707,
+          "allReduceTotalMs": 2.6692,
+          "overheadMs": 0,
+          "allreduceCount": 128,
+          "allreduceMessageBytes": 10240,
+          "assignment": {
+            "cards": [
+              "2080Ti",
+              "2080Ti"
+            ],
+            "heads": [
+              2,
+              2
+            ],
+            "mlpColumns": [
+              8704,
+              8704
+            ],
+            "weightShare": [
+              0.5,
+              0.5
+            ],
+            "kvShare": [
+              0.5,
+              0.5
+            ],
+            "memoryGB": [
+              8.7809,
+              8.7809
+            ],
+            "capacityGB": [
+              22.3723,
+              22.3723
+            ],
+            "cardBaseTimeMs": [
+              0.325641,
+              0.325641
+            ],
+            "baseLayerTimeMs": 0.325641
+          },
+          "granularity": {
+            "kvHeads": 4,
+            "queryHeads": 24,
+            "headsPerCard": [
+              2,
+              2
+            ],
+            "mlpColumnsPerCard": [
+              8704,
+              8704
+            ],
+            "mlpStep": 64,
+            "clean": true,
+            "note": null,
+            "groupIndex": null
+          },
+          "runtimeLabel": null
+        }
+      },
+      "overhead": {
+        "predicted_tg": 35.4347,
+        "predicted_time_ms_per_token": 28.2209,
+        "rate_capped_by": "overhead",
+        "link_limited_rate": 42.5346,
+        "anchored_rate": 35.4347,
+        "all_reduce_per_layer_ms": 0.041707,
+        "overhead_ms": 0,
+        "base_layer_time_ms": 0.325641,
+        "solo_rates": [
+          23.9911,
+          23.9911
+        ],
+        "assignment": {
+          "cards": [
+            "2080Ti",
+            "2080Ti"
+          ],
+          "heads": [
+            2,
+            2
+          ],
+          "mlpColumns": [
+            8704,
+            8704
+          ],
+          "weightShare": [
+            0.5,
+            0.5
+          ],
+          "kvShare": [
+            0.5,
+            0.5
+          ],
+          "memoryGB": [
+            8.7809,
+            8.7809
+          ],
+          "capacityGB": [
+            22.3723,
+            22.3723
+          ],
+          "cardBaseTimeMs": [
+            0.325641,
+            0.325641
+          ],
+          "baseLayerTimeMs": 0.325641
+        },
+        "granularity": {
+          "kvHeads": 4,
+          "queryHeads": 24,
+          "headsPerCard": [
+            2,
+            2
+          ],
+          "mlpColumnsPerCard": [
+            8704,
+            8704
+          ],
+          "mlpStep": 64,
+          "clean": true,
+          "note": null,
+          "groupIndex": null
+        },
+        "tensor_js_result": {
+          "fit": true,
+          "strategy": "even",
+          "link": "pcie3x16",
+          "retentionMode": "overhead",
+          "shardEfficiency": 0.6527045769764217,
+          "fixedCostPerLayerMs": 0.1153100506745306,
+          "fixedCostMs": 7.379843,
+          "rate": 35.4347,
+          "timeMs": 28.2209,
+          "layerTimeMs": 0.367348,
+          "baseLayerTimeMs": 0.325641,
+          "effectiveLayerTimeMs": 0.440952,
+          "anchoredRate": 35.4347,
+          "linkLimitedRate": 42.5346,
+          "rateCappedBy": "overhead",
+          "soloRates": [
+            23.9911,
+            23.9911
+          ],
+          "allReducePerLayerMs": 0.041707,
+          "allReduceTotalMs": 2.6692,
+          "overheadMs": 0,
+          "allreduceCount": 128,
+          "allreduceMessageBytes": 10240,
+          "assignment": {
+            "cards": [
+              "2080Ti",
+              "2080Ti"
+            ],
+            "heads": [
+              2,
+              2
+            ],
+            "mlpColumns": [
+              8704,
+              8704
+            ],
+            "weightShare": [
+              0.5,
+              0.5
+            ],
+            "kvShare": [
+              0.5,
+              0.5
+            ],
+            "memoryGB": [
+              8.7809,
+              8.7809
+            ],
+            "capacityGB": [
+              22.3723,
+              22.3723
+            ],
+            "cardBaseTimeMs": [
+              0.325641,
+              0.325641
+            ],
+            "baseLayerTimeMs": 0.325641
+          },
+          "granularity": {
+            "kvHeads": 4,
+            "queryHeads": 24,
+            "headsPerCard": [
+              2,
+              2
+            ],
+            "mlpColumnsPerCard": [
+              8704,
+              8704
+            ],
+            "mlpStep": 64,
+            "clean": true,
+            "note": null,
+            "groupIndex": null
+          },
+          "runtimeLabel": null
+        }
+      }
+    },
+    "pcie4x16": {
+      "ideal": {
+        "predicted_tg": 43.585,
+        "predicted_time_ms_per_token": 22.9437,
+        "rate_capped_by": "bandwidth-or-ideal",
+        "link_limited_rate": 43.585,
+        "anchored_rate": 35.4347,
+        "all_reduce_per_layer_ms": 0.032853,
+        "overhead_ms": 0,
+        "base_layer_time_ms": 0.325641,
+        "solo_rates": [
+          23.9911,
+          23.9911
+        ],
+        "assignment": {
+          "cards": [
+            "2080Ti",
+            "2080Ti"
+          ],
+          "heads": [
+            2,
+            2
+          ],
+          "mlpColumns": [
+            8704,
+            8704
+          ],
+          "weightShare": [
+            0.5,
+            0.5
+          ],
+          "kvShare": [
+            0.5,
+            0.5
+          ],
+          "memoryGB": [
+            8.7809,
+            8.7809
+          ],
+          "capacityGB": [
+            22.3723,
+            22.3723
+          ],
+          "cardBaseTimeMs": [
+            0.325641,
+            0.325641
+          ],
+          "baseLayerTimeMs": 0.325641
+        },
+        "granularity": {
+          "kvHeads": 4,
+          "queryHeads": 24,
+          "headsPerCard": [
+            2,
+            2
+          ],
+          "mlpColumnsPerCard": [
+            8704,
+            8704
+          ],
+          "mlpStep": 64,
+          "clean": true,
+          "note": null,
+          "groupIndex": null
+        },
+        "tensor_js_result": {
+          "fit": true,
+          "strategy": "even",
+          "link": "pcie4x16",
+          "retentionMode": "overhead",
+          "shardEfficiency": 1,
+          "fixedCostPerLayerMs": 0.1153100506745306,
+          "fixedCostMs": 7.379843,
+          "rate": 43.585,
+          "timeMs": 22.9437,
+          "layerTimeMs": 0.358495,
+          "baseLayerTimeMs": 0.325641,
+          "effectiveLayerTimeMs": 0.358495,
+          "anchoredRate": 35.4347,
+          "linkLimitedRate": 43.585,
+          "rateCappedBy": "bandwidth-or-ideal",
+          "soloRates": [
+            23.9911,
+            23.9911
+          ],
+          "allReducePerLayerMs": 0.032853,
+          "allReduceTotalMs": 2.1026,
+          "overheadMs": 0,
+          "allreduceCount": 128,
+          "allreduceMessageBytes": 10240,
+          "assignment": {
+            "cards": [
+              "2080Ti",
+              "2080Ti"
+            ],
+            "heads": [
+              2,
+              2
+            ],
+            "mlpColumns": [
+              8704,
+              8704
+            ],
+            "weightShare": [
+              0.5,
+              0.5
+            ],
+            "kvShare": [
+              0.5,
+              0.5
+            ],
+            "memoryGB": [
+              8.7809,
+              8.7809
+            ],
+            "capacityGB": [
+              22.3723,
+              22.3723
+            ],
+            "cardBaseTimeMs": [
+              0.325641,
+              0.325641
+            ],
+            "baseLayerTimeMs": 0.325641
+          },
+          "granularity": {
+            "kvHeads": 4,
+            "queryHeads": 24,
+            "headsPerCard": [
+              2,
+              2
+            ],
+            "mlpColumnsPerCard": [
+              8704,
+              8704
+            ],
+            "mlpStep": 64,
+            "clean": true,
+            "note": null,
+            "groupIndex": null
+          },
+          "runtimeLabel": null
+        }
+      },
+      "anchored": {
+        "predicted_tg": 31.3182,
+        "predicted_time_ms_per_token": 31.9303,
+        "rate_capped_by": "anchored",
+        "link_limited_rate": 43.585,
+        "anchored_rate": 31.3182,
+        "all_reduce_per_layer_ms": 0.032853,
+        "overhead_ms": 0,
+        "base_layer_time_ms": 0.325641,
+        "solo_rates": [
+          23.9911,
+          23.9911
+        ],
+        "assignment": {
+          "cards": [
+            "2080Ti",
+            "2080Ti"
+          ],
+          "heads": [
+            2,
+            2
+          ],
+          "mlpColumns": [
+            8704,
+            8704
+          ],
+          "weightShare": [
+            0.5,
+            0.5
+          ],
+          "kvShare": [
+            0.5,
+            0.5
+          ],
+          "memoryGB": [
+            8.7809,
+            8.7809
+          ],
+          "capacityGB": [
+            22.3723,
+            22.3723
+          ],
+          "cardBaseTimeMs": [
+            0.325641,
+            0.325641
+          ],
+          "baseLayerTimeMs": 0.325641
+        },
+        "granularity": {
+          "kvHeads": 4,
+          "queryHeads": 24,
+          "headsPerCard": [
+            2,
+            2
+          ],
+          "mlpColumnsPerCard": [
+            8704,
+            8704
+          ],
+          "mlpStep": 64,
+          "clean": true,
+          "note": null,
+          "groupIndex": null
+        },
+        "tensor_js_result": {
+          "fit": true,
+          "strategy": "even",
+          "link": "pcie4x16",
+          "retentionMode": "anchored",
+          "shardEfficiency": 0.6527045769764217,
+          "fixedCostPerLayerMs": 0.1153100506745306,
+          "fixedCostMs": 7.379843,
+          "rate": 31.3182,
+          "timeMs": 31.9303,
+          "layerTimeMs": 0.358495,
+          "baseLayerTimeMs": 0.325641,
+          "effectiveLayerTimeMs": 0.498911,
+          "anchoredRate": 31.3182,
+          "linkLimitedRate": 43.585,
+          "rateCappedBy": "anchored",
+          "soloRates": [
+            23.9911,
+            23.9911
+          ],
+          "allReducePerLayerMs": 0.032853,
+          "allReduceTotalMs": 2.1026,
+          "overheadMs": 0,
+          "allreduceCount": 128,
+          "allreduceMessageBytes": 10240,
+          "assignment": {
+            "cards": [
+              "2080Ti",
+              "2080Ti"
+            ],
+            "heads": [
+              2,
+              2
+            ],
+            "mlpColumns": [
+              8704,
+              8704
+            ],
+            "weightShare": [
+              0.5,
+              0.5
+            ],
+            "kvShare": [
+              0.5,
+              0.5
+            ],
+            "memoryGB": [
+              8.7809,
+              8.7809
+            ],
+            "capacityGB": [
+              22.3723,
+              22.3723
+            ],
+            "cardBaseTimeMs": [
+              0.325641,
+              0.325641
+            ],
+            "baseLayerTimeMs": 0.325641
+          },
+          "granularity": {
+            "kvHeads": 4,
+            "queryHeads": 24,
+            "headsPerCard": [
+              2,
+              2
+            ],
+            "mlpColumnsPerCard": [
+              8704,
+              8704
+            ],
+            "mlpStep": 64,
+            "clean": true,
+            "note": null,
+            "groupIndex": null
+          },
+          "runtimeLabel": null
+        }
+      },
+      "overhead": {
+        "predicted_tg": 35.4347,
+        "predicted_time_ms_per_token": 28.2209,
+        "rate_capped_by": "overhead",
+        "link_limited_rate": 43.585,
+        "anchored_rate": 35.4347,
+        "all_reduce_per_layer_ms": 0.032853,
+        "overhead_ms": 0,
+        "base_layer_time_ms": 0.325641,
+        "solo_rates": [
+          23.9911,
+          23.9911
+        ],
+        "assignment": {
+          "cards": [
+            "2080Ti",
+            "2080Ti"
+          ],
+          "heads": [
+            2,
+            2
+          ],
+          "mlpColumns": [
+            8704,
+            8704
+          ],
+          "weightShare": [
+            0.5,
+            0.5
+          ],
+          "kvShare": [
+            0.5,
+            0.5
+          ],
+          "memoryGB": [
+            8.7809,
+            8.7809
+          ],
+          "capacityGB": [
+            22.3723,
+            22.3723
+          ],
+          "cardBaseTimeMs": [
+            0.325641,
+            0.325641
+          ],
+          "baseLayerTimeMs": 0.325641
+        },
+        "granularity": {
+          "kvHeads": 4,
+          "queryHeads": 24,
+          "headsPerCard": [
+            2,
+            2
+          ],
+          "mlpColumnsPerCard": [
+            8704,
+            8704
+          ],
+          "mlpStep": 64,
+          "clean": true,
+          "note": null,
+          "groupIndex": null
+        },
+        "tensor_js_result": {
+          "fit": true,
+          "strategy": "even",
+          "link": "pcie4x16",
+          "retentionMode": "overhead",
+          "shardEfficiency": 0.6527045769764217,
+          "fixedCostPerLayerMs": 0.1153100506745306,
+          "fixedCostMs": 7.379843,
+          "rate": 35.4347,
+          "timeMs": 28.2209,
+          "layerTimeMs": 0.358495,
+          "baseLayerTimeMs": 0.325641,
+          "effectiveLayerTimeMs": 0.440952,
+          "anchoredRate": 35.4347,
+          "linkLimitedRate": 43.585,
+          "rateCappedBy": "overhead",
+          "soloRates": [
+            23.9911,
+            23.9911
+          ],
+          "allReducePerLayerMs": 0.032853,
+          "allReduceTotalMs": 2.1026,
+          "overheadMs": 0,
+          "allreduceCount": 128,
+          "allreduceMessageBytes": 10240,
+          "assignment": {
+            "cards": [
+              "2080Ti",
+              "2080Ti"
+            ],
+            "heads": [
+              2,
+              2
+            ],
+            "mlpColumns": [
+              8704,
+              8704
+            ],
+            "weightShare": [
+              0.5,
+              0.5
+            ],
+            "kvShare": [
+              0.5,
+              0.5
+            ],
+            "memoryGB": [
+              8.7809,
+              8.7809
+            ],
+            "capacityGB": [
+              22.3723,
+              22.3723
+            ],
+            "cardBaseTimeMs": [
+              0.325641,
+              0.325641
+            ],
+            "baseLayerTimeMs": 0.325641
+          },
+          "granularity": {
+            "kvHeads": 4,
+            "queryHeads": 24,
+            "headsPerCard": [
+              2,
+              2
+            ],
+            "mlpColumnsPerCard": [
+              8704,
+              8704
+            ],
+            "mlpStep": 64,
+            "clean": true,
+            "note": null,
+            "groupIndex": null
+          },
+          "runtimeLabel": null
+        }
+      }
+    }
+  },
+  "assumptions": [
+    "2 x RTX 2080 Ti modded to 22 GB each (Turing), profile 2080Ti copied with only vram_gb changed to 22; calibrated cal_r = 0.6839715777568831, cal_overhead_ms = 0 (one calibration row).",
+    "Model Qwen3.8 27B, planner quant index 0 (Q4, 17.545 GB); #28863 anchor was UD-Q4_K_XL, the community row is plain Q4_K (smaller, not separately modelled).",
+    "Link presets pcie3x16 and pcie4x16 are assumptions (pcie3x16: 12 GB/s, 10 us; pcie4x16: 24 GB/s, 8 us); the community box did not state PCIe generation or lanes.",
+    "Decode context 256 tokens, same convention as run_tp_validation.js for #28863; batch 1; prefill not predicted.",
+    "ideal = shardEfficiency 1 (per-card shard read at full solo calibrated bandwidth + 2 ring all-reduces per layer); anchored = retentionMode anchored; overhead = retentionMode overhead (current default). All constants unchanged from tensor.js.",
+    "NCCL is not used in the measured setup (internal all-reduce through pinned host memory), unlike RCCL direct P2P in #28863; tensor.js only models a ring all-reduce over the chosen link preset.",
+    "Modded 22 GB VRAM only affects memory fit/capacity, not calibrated bandwidth."
+  ]
+}

@@ -1,0 +1,580 @@
+{
+  "model": "Qwen2.5 32B",
+  "context": 64,
+  "firstSeed": 2000001,
+  "lastSeed": 2000100,
+  "seconds": 60,
+  "synthetic": true,
+  "qualityMeasured": false,
+  "policy": "adaptive sizing",
+  "rigs": {
+    "default": {
+      "Q8_0": {
+        "cards": [
+          "3090",
+          "3060",
+          "3060"
+        ],
+        "weightsGB": 34.82,
+        "overall": {
+          "runs": 500,
+          "tokens": 261334.38752521374,
+          "pauseSeconds": 2598.914711099,
+          "blockingSeconds": 1978.1841453680004,
+          "overlapSeconds": 519.6766671110008,
+          "checkSeconds": 54.79999999999977,
+          "freeComputeSeconds": 24848.424476421987,
+          "movesStarted": 10603,
+          "gb": 24884.889749748017,
+          "rate": 8.711146250840457,
+          "pausedPct": 8.663049036996668,
+          "blockedPct": 6.593947151226668
+        },
+        "byPattern": {
+          "random": {
+            "runs": 100,
+            "tokens": 74710.35950187841,
+            "pauseSeconds": 0,
+            "blockingSeconds": 299.886507433,
+            "overlapSeconds": 213.80697450399998,
+            "checkSeconds": 11.99799999999998,
+            "freeComputeSeconds": 5474.308518062995,
+            "movesStarted": 764,
+            "gb": 5797.601783243997,
+            "rate": 12.451726583646401,
+            "pausedPct": 0,
+            "blockedPct": 4.9981084572166665
+          },
+          "kv_reset": {
+            "runs": 100,
+            "tokens": 55458.94482793311,
+            "pauseSeconds": 50,
+            "blockingSeconds": 198.253280861,
+            "overlapSeconds": 47.76426337799998,
+            "checkSeconds": 11.899999999999983,
+            "freeComputeSeconds": 5692.082455760997,
+            "movesStarted": 1391,
+            "gb": 2284.530530868,
+            "rate": 9.243157471322185,
+            "pausedPct": 0.8333333333333334,
+            "blockedPct": 3.3042213476833338
+          },
+          "app_churn": {
+            "runs": 100,
+            "tokens": 34057.791109811384,
+            "pauseSeconds": 1981,
+            "blockingSeconds": 306.91864609899994,
+            "overlapSeconds": 31.174929862999992,
+            "checkSeconds": 8.038,
+            "freeComputeSeconds": 3672.868424038,
+            "movesStarted": 1959,
+            "gb": 3116.802911544,
+            "rate": 5.6762985183018975,
+            "pausedPct": 33.016666666666666,
+            "blockedPct": 5.115310768316666
+          },
+          "cycle_burst": {
+            "runs": 100,
+            "tokens": 54105.99765278831,
+            "pauseSeconds": 211.914711099,
+            "blockingSeconds": 796.6614024110002,
+            "overlapSeconds": 163.07609086300002,
+            "checkSeconds": 11.575999999999993,
+            "freeComputeSeconds": 4816.771795627003,
+            "movesStarted": 4146,
+            "gb": 9526.769919287997,
+            "rate": 9.017666275464718,
+            "pausedPct": 3.5319118516499994,
+            "blockedPct": 13.277690040183336
+          },
+          "telemetry_mix": {
+            "runs": 100,
+            "tokens": 43001.29443280254,
+            "pauseSeconds": 356,
+            "blockingSeconds": 376.464308564,
+            "overlapSeconds": 63.854408503000016,
+            "checkSeconds": 11.287999999999993,
+            "freeComputeSeconds": 5192.393282932999,
+            "movesStarted": 2343,
+            "gb": 4159.184604804,
+            "rate": 7.16688240546709,
+            "pausedPct": 5.933333333333334,
+            "blockedPct": 6.274405142733333
+          }
+        }
+      },
+      "Q5_K_M": {
+        "cards": [
+          "3090",
+          "3060",
+          "3060"
+        ],
+        "weightsGB": 23.26,
+        "overall": {
+          "runs": 500,
+          "tokens": 570900.284624778,
+          "pauseSeconds": 0,
+          "blockingSeconds": 1567.9478213109999,
+          "overlapSeconds": 829.4925796603331,
+          "checkSeconds": 59.97999999999953,
+          "freeComputeSeconds": 27542.579599028646,
+          "movesStarted": 10912,
+          "gb": 23543.369055052102,
+          "rate": 19.0300094874926,
+          "pausedPct": 0,
+          "blockedPct": 5.226492737703333
+        },
+        "byPattern": {
+          "random": {
+            "runs": 100,
+            "tokens": 158220.53005413912,
+            "pauseSeconds": 0,
+            "blockingSeconds": 169.386331977,
+            "overlapSeconds": 293.323360038,
+            "checkSeconds": 11.99999999999998,
+            "freeComputeSeconds": 5525.290307984995,
+            "movesStarted": 509,
+            "gb": 5308.196304180003,
+            "rate": 26.37008834235652,
+            "pausedPct": 0,
+            "blockedPct": 2.82310553295
+          },
+          "kv_reset": {
+            "runs": 100,
+            "tokens": 106705.2263902741,
+            "pauseSeconds": 0,
+            "blockingSeconds": 147.5347767173333,
+            "overlapSeconds": 64.26418064233333,
+            "checkSeconds": 11.99999999999998,
+            "freeComputeSeconds": 5776.2010426403285,
+            "movesStarted": 1439,
+            "gb": 1850.8674883160006,
+            "rate": 17.784204398379018,
+            "pausedPct": 0,
+            "blockedPct": 2.4589129452888883
+          },
+          "app_churn": {
+            "runs": 100,
+            "tokens": 95314.02025525528,
+            "pauseSeconds": 0,
+            "blockingSeconds": 373.6312279093335,
+            "overlapSeconds": 127.45704230100003,
+            "checkSeconds": 11.99999999999998,
+            "freeComputeSeconds": 5486.911729789664,
+            "movesStarted": 3016,
+            "gb": 4571.340825435998,
+            "rate": 15.885670042542547,
+            "pausedPct": 0,
+            "blockedPct": 6.227187131822226
+          },
+          "cycle_burst": {
+            "runs": 100,
+            "tokens": 121591.69753193278,
+            "pauseSeconds": 0,
+            "blockingSeconds": 476.2500665526667,
+            "overlapSeconds": 191.55253563466667,
+            "checkSeconds": 11.99399999999998,
+            "freeComputeSeconds": 5320.203397812661,
+            "movesStarted": 3507,
+            "gb": 6330.556003464005,
+            "rate": 20.265282921988796,
+            "pausedPct": 0,
+            "blockedPct": 7.937501109211111
+          },
+          "telemetry_mix": {
+            "runs": 100,
+            "tokens": 89068.81039317737,
+            "pauseSeconds": 0,
+            "blockingSeconds": 401.1454181546669,
+            "overlapSeconds": 152.8954610443334,
+            "checkSeconds": 11.985999999999981,
+            "freeComputeSeconds": 5433.973120800996,
+            "movesStarted": 2441,
+            "gb": 5482.408433656004,
+            "rate": 14.844801732196228,
+            "pausedPct": 0,
+            "blockedPct": 6.685756969244449
+          }
+        }
+      },
+      "Q4_K_M": {
+        "cards": [
+          "3090",
+          "3060",
+          "3060"
+        ],
+        "weightsGB": 19.85,
+        "overall": {
+          "runs": 500,
+          "tokens": 729838.4540967704,
+          "pauseSeconds": 0,
+          "blockingSeconds": 863.6974353885007,
+          "overlapSeconds": 682.5337967664993,
+          "checkSeconds": 59.96999999999953,
+          "freeComputeSeconds": 28393.79876784498,
+          "movesStarted": 5036,
+          "gb": 16185.215063160005,
+          "rate": 24.327948469892345,
+          "pausedPct": 0,
+          "blockedPct": 2.8789914512950023
+        },
+        "byPattern": {
+          "random": {
+            "runs": 100,
+            "tokens": 190046.64347634785,
+            "pauseSeconds": 0,
+            "blockingSeconds": 90.42544597150007,
+            "overlapSeconds": 294.980821452,
+            "checkSeconds": 11.99999999999998,
+            "freeComputeSeconds": 5602.593732576495,
+            "movesStarted": 353,
+            "gb": 4455.435209082,
+            "rate": 31.67444057939131,
+            "pausedPct": 0,
+            "blockedPct": 1.5070907661916677
+          },
+          "kv_reset": {
+            "runs": 100,
+            "tokens": 136412.9646356261,
+            "pauseSeconds": 0,
+            "blockingSeconds": 60.40106868600001,
+            "overlapSeconds": 41.42801265650001,
+            "checkSeconds": 11.993999999999982,
+            "freeComputeSeconds": 5886.176918657499,
+            "movesStarted": 354,
+            "gb": 1064.7350914200001,
+            "rate": 22.735494105937683,
+            "pausedPct": 0,
+            "blockedPct": 1.0066844781000002
+          },
+          "app_churn": {
+            "runs": 100,
+            "tokens": 127602.53529454206,
+            "pauseSeconds": 0,
+            "blockingSeconds": 254.7215574475,
+            "overlapSeconds": 112.15946931150003,
+            "checkSeconds": 11.995999999999981,
+            "freeComputeSeconds": 5621.122973240999,
+            "movesStarted": 1828,
+            "gb": 3532.2509053260005,
+            "rate": 21.26708921575701,
+            "pausedPct": 0,
+            "blockedPct": 4.245359290791667
+          },
+          "cycle_burst": {
+            "runs": 100,
+            "tokens": 160506.193162447,
+            "pauseSeconds": 0,
+            "blockingSeconds": 199.85070184850008,
+            "overlapSeconds": 74.49670115350004,
+            "checkSeconds": 11.99799999999998,
+            "freeComputeSeconds": 5713.654596997994,
+            "movesStarted": 1405,
+            "gb": 2626.1396132399996,
+            "rate": 26.751032193741164,
+            "pausedPct": 0,
+            "blockedPct": 3.3308450308083346
+          },
+          "telemetry_mix": {
+            "runs": 100,
+            "tokens": 115270.11752780715,
+            "pauseSeconds": 0,
+            "blockingSeconds": 258.2986614349999,
+            "overlapSeconds": 159.46879219299998,
+            "checkSeconds": 11.981999999999983,
+            "freeComputeSeconds": 5570.250546371999,
+            "movesStarted": 1096,
+            "gb": 4506.654244092002,
+            "rate": 19.211686254634525,
+            "pausedPct": 0,
+            "blockedPct": 4.304977690583331
+          }
+        }
+      }
+    },
+    "mixed": {
+      "Q8_0": {
+        "cards": [
+          "3090",
+          "RX6800",
+          "A770"
+        ],
+        "weightsGB": 34.82,
+        "overall": {
+          "runs": 500,
+          "tokens": 272451.89763116394,
+          "pauseSeconds": 0,
+          "blockingSeconds": 2694.564834554001,
+          "overlapSeconds": 811.4327741080006,
+          "checkSeconds": 59.7259999999996,
+          "freeComputeSeconds": 26434.27639133799,
+          "movesStarted": 10493,
+          "gb": 37072.862853552004,
+          "rate": 9.081729921038798,
+          "pausedPct": 0,
+          "blockedPct": 8.98188278184667
+        },
+        "byPattern": {
+          "random": {
+            "runs": 100,
+            "tokens": 75153.48498556053,
+            "pauseSeconds": 0,
+            "blockingSeconds": 208.56328731999992,
+            "overlapSeconds": 330.41809841200006,
+            "checkSeconds": 11.861999999999988,
+            "freeComputeSeconds": 5449.156614267996,
+            "movesStarted": 506,
+            "gb": 6224.896628784001,
+            "rate": 12.525580830926755,
+            "pausedPct": 0,
+            "blockedPct": 3.4760547886666653
+          },
+          "kv_reset": {
+            "runs": 100,
+            "tokens": 57924.108910075985,
+            "pauseSeconds": 0,
+            "blockingSeconds": 202.3983805679999,
+            "overlapSeconds": 30.610108578000006,
+            "checkSeconds": 11.99399999999998,
+            "freeComputeSeconds": 5754.9975108539975,
+            "movesStarted": 1110,
+            "gb": 2263.3018697520015,
+            "rate": 9.654018151679331,
+            "pausedPct": 0,
+            "blockedPct": 3.3733063427999985
+          },
+          "app_churn": {
+            "runs": 100,
+            "tokens": 41409.51479507417,
+            "pauseSeconds": 0,
+            "blockingSeconds": 638.9880796339999,
+            "overlapSeconds": 120.38285731400005,
+            "checkSeconds": 11.979999999999983,
+            "freeComputeSeconds": 5228.649063051999,
+            "movesStarted": 2781,
+            "gb": 7796.906200655996,
+            "rate": 6.901585799179028,
+            "pausedPct": 0,
+            "blockedPct": 10.649801327233332
+          },
+          "cycle_burst": {
+            "runs": 100,
+            "tokens": 52918.272280015546,
+            "pauseSeconds": 0,
+            "blockingSeconds": 1118.4806005299995,
+            "overlapSeconds": 211.60442948799997,
+            "checkSeconds": 11.963999999999984,
+            "freeComputeSeconds": 4657.950969982002,
+            "movesStarted": 3833,
+            "gb": 14139.37695254399,
+            "rate": 8.819712046669258,
+            "pausedPct": 0,
+            "blockedPct": 18.641343342166657
+          },
+          "telemetry_mix": {
+            "runs": 100,
+            "tokens": 45046.51666043779,
+            "pauseSeconds": 0,
+            "blockingSeconds": 526.134486502,
+            "overlapSeconds": 118.417280316,
+            "checkSeconds": 11.925999999999984,
+            "freeComputeSeconds": 5343.522233181999,
+            "movesStarted": 2263,
+            "gb": 6648.381201816001,
+            "rate": 7.507752776739632,
+            "pausedPct": 0,
+            "blockedPct": 8.768908108366665
+          }
+        }
+      },
+      "Q5_K_M": {
+        "cards": [
+          "3090",
+          "RX6800",
+          "A770"
+        ],
+        "weightsGB": 23.26,
+        "overall": {
+          "runs": 500,
+          "tokens": 564517.1440709849,
+          "pauseSeconds": 0,
+          "blockingSeconds": 1753.0309366266658,
+          "overlapSeconds": 1300.389870981333,
+          "checkSeconds": 59.05399999999965,
+          "freeComputeSeconds": 26887.525192391986,
+          "movesStarted": 9420,
+          "gb": 32306.711977232113,
+          "rate": 18.817238135699498,
+          "pausedPct": 0,
+          "blockedPct": 5.84343645542222
+        },
+        "byPattern": {
+          "random": {
+            "runs": 100,
+            "tokens": 153015.2851204393,
+            "pauseSeconds": 0,
+            "blockingSeconds": 177.7386260406666,
+            "overlapSeconds": 557.3726444086667,
+            "checkSeconds": 11.50199999999999,
+            "freeComputeSeconds": 5253.386729550663,
+            "movesStarted": 498,
+            "gb": 8586.948594839998,
+            "rate": 25.502547520073218,
+            "pausedPct": 0,
+            "blockedPct": 2.96231043401111
+          },
+          "kv_reset": {
+            "runs": 100,
+            "tokens": 109202.94747524922,
+            "pauseSeconds": 0,
+            "blockingSeconds": 136.4575824133333,
+            "overlapSeconds": 39.36187780333333,
+            "checkSeconds": 11.99999999999998,
+            "freeComputeSeconds": 5812.1805397833305,
+            "movesStarted": 1251,
+            "gb": 1509.3535225999997,
+            "rate": 18.200491245874872,
+            "pausedPct": 0,
+            "blockedPct": 2.2742930402222217
+          },
+          "app_churn": {
+            "runs": 100,
+            "tokens": 94793.93586379729,
+            "pauseSeconds": 0,
+            "blockingSeconds": 417.2058281226666,
+            "overlapSeconds": 173.50281678466672,
+            "checkSeconds": 11.899999999999983,
+            "freeComputeSeconds": 5397.391355092664,
+            "movesStarted": 2526,
+            "gb": 5943.579582248002,
+            "rate": 15.798989310632882,
+            "pausedPct": 0,
+            "blockedPct": 6.953430468711111
+          },
+          "cycle_burst": {
+            "runs": 100,
+            "tokens": 118915.53684132823,
+            "pauseSeconds": 0,
+            "blockingSeconds": 577.8325391046669,
+            "overlapSeconds": 324.3424376100001,
+            "checkSeconds": 11.925999999999986,
+            "freeComputeSeconds": 5085.899023285329,
+            "movesStarted": 3059,
+            "gb": 9393.634405231998,
+            "rate": 19.81925614022137,
+            "pausedPct": 0,
+            "blockedPct": 9.630542318411116
+          },
+          "telemetry_mix": {
+            "runs": 100,
+            "tokens": 88589.43877017093,
+            "pauseSeconds": 0,
+            "blockingSeconds": 443.7963609453334,
+            "overlapSeconds": 205.81009437466662,
+            "checkSeconds": 11.725999999999987,
+            "freeComputeSeconds": 5338.667544679999,
+            "movesStarted": 2086,
+            "gb": 6873.195872311997,
+            "rate": 14.764906461695157,
+            "pausedPct": 0,
+            "blockedPct": 7.396606015755556
+          }
+        }
+      },
+      "Q4_K_M": {
+        "cards": [
+          "3090",
+          "RX6800",
+          "A770"
+        ],
+        "weightsGB": 19.85,
+        "overall": {
+          "runs": 500,
+          "tokens": 720905.6544993421,
+          "pauseSeconds": 0,
+          "blockingSeconds": 1022.2375602160007,
+          "overlapSeconds": 1069.5281664959996,
+          "checkSeconds": 58.78745723799966,
+          "freeComputeSeconds": 27849.44681604994,
+          "movesStarted": 4467,
+          "gb": 23159.074702764014,
+          "rate": 24.030188483311402,
+          "pausedPct": 0,
+          "blockedPct": 3.407458534053336
+        },
+        "byPattern": {
+          "random": {
+            "runs": 100,
+            "tokens": 184632.4260326878,
+            "pauseSeconds": 0,
+            "blockingSeconds": 88.70421378200001,
+            "overlapSeconds": 553.6930340680003,
+            "checkSeconds": 11.425999999999991,
+            "freeComputeSeconds": 5346.176752149996,
+            "movesStarted": 345,
+            "gb": 7543.166974200005,
+            "rate": 30.772071005447966,
+            "pausedPct": 0,
+            "blockedPct": 1.4784035630333334
+          },
+          "kv_reset": {
+            "runs": 100,
+            "tokens": 136833.17462876035,
+            "pauseSeconds": 0,
+            "blockingSeconds": 56.650500027999996,
+            "overlapSeconds": 35.829466991000004,
+            "checkSeconds": 11.949999999999982,
+            "freeComputeSeconds": 5895.570032981,
+            "movesStarted": 305,
+            "gb": 976.5762675240003,
+            "rate": 22.80552910479339,
+            "pausedPct": 0,
+            "blockedPct": 0.9441750004666666
+          },
+          "app_churn": {
+            "runs": 100,
+            "tokens": 126572.57886685204,
+            "pauseSeconds": 0,
+            "blockingSeconds": 308.6962462920001,
+            "overlapSeconds": 146.96880903100006,
+            "checkSeconds": 11.859042094999985,
+            "freeComputeSeconds": 5532.475902581995,
+            "movesStarted": 1600,
+            "gb": 4761.818163959998,
+            "rate": 21.095429811142008,
+            "pausedPct": 0,
+            "blockedPct": 5.144937438200002
+          },
+          "cycle_burst": {
+            "runs": 100,
+            "tokens": 159371.52092654997,
+            "pauseSeconds": 0,
+            "blockingSeconds": 235.70368924800005,
+            "overlapSeconds": 122.77275526599998,
+            "checkSeconds": 11.921999999999983,
+            "freeComputeSeconds": 5629.601555485998,
+            "movesStarted": 1226,
+            "gb": 3733.7124430320005,
+            "rate": 26.561920154424996,
+            "pausedPct": 0,
+            "blockedPct": 3.928394820800001
+          },
+          "telemetry_mix": {
+            "runs": 100,
+            "tokens": 113495.95404449187,
+            "pauseSeconds": 0,
+            "blockingSeconds": 332.4829108660001,
+            "overlapSeconds": 210.26410113999995,
+            "checkSeconds": 11.630415142999984,
+            "freeComputeSeconds": 5445.622572850996,
+            "movesStarted": 991,
+            "gb": 6143.8008540480005,
+            "rate": 18.915992340748645,
+            "pausedPct": 0,
+            "blockedPct": 5.541381847766668
+          }
+        }
+      }
+    }
+  }
+}

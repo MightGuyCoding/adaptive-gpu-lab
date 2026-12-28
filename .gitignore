@@ -1,0 +1,30 @@
+# Python bytecode and local scratch output
+__pycache__/
+*.pyc
+*.log
+.pytest_cache/
+/learning_work/
+/hybrid_work/
+/async_work/
+/prefetch_work/
+/telemetry_work/
+/cost_work/
+/fine_work/
+/stress_work/
+/replay_work/
+/precision_work/
+/.quality_model/
+.local_bench/
+
+# Local environments, credentials and model weights
+.venv/
+.env
+.env.*
+!.env.example
+*.gguf
+*.safetensors
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+/my-bench.csv

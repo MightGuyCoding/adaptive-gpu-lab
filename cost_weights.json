@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "note": "Frozen hand-specified cost-controller parameters. Chosen from reasoning and a small dev smoke test, never tuned on final seeds.",
+  "costModel": {
+    "setupMs": 40,
+    "syncMs": 10,
+    "contention": 0.25
+  },
+  "prefetch": {
+    "cooldownSec": 3,
+    "minMoveGapSec": 1,
+    "minPredLossLayers": 1.5,
+    "minAdditionalLossLayers": 0.75,
+    "minSpeedRatio": 0.9,
+    "minSpeedRatioPrev": 0.85,
+    "riskBase": 0.55,
+    "riskSlope": 0.15,
+    "minRiskProb": 0.4,
+    "falseAlarmPenalty": 1.0,
+    "falseAlarmWindow": 32,
+    "falseAlarmMinPred": 1.0,
+    "falseAlarmActualRatio": 0.5,
+    "minAdvantageSec": 0.02,
+    "gbPenaltySecPerGb": 0.02,
+    "churnWindowSec": 8,
+    "churnReversalPenalty": 0.75,
+    "churnRecentPenalty": 0.15
+  },
+  "voluntary": {
+    "minAdvantageSec": 0.005,
+    "gbPenaltySecPerGb": 0.02,
+    "churnWindowSec": 8,
+    "churnReversalPenalty": 0.75,
+    "churnRecentPenalty": 0.15
+  },
+  "forced": {
+    "riskHorizonSec": 2,
+    "riskWeight": 0.35,
+    "edgePenalty": 0.2,
+    "prevSpeedWeight": 0.25,
+    "churnWindowSec": 8,
+    "churnReversalPenalty": 0.5
+  }
+}

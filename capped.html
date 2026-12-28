@@ -1,0 +1,191 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>GPU system comparison</title>
+<style>body{background:#0c1422;color:#c6d7ed;font:16px/1.5 Segoe UI,sans-serif;margin:5vh auto;
+max-width:1100px;padding:0 18px}strong,summary{color:#58dcca}h1,b{color:white}
+section{background:#142237;padding:18px;border-radius:12px;overflow:auto}table{width:100%;
+border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}tr:nth-child(even) td{border-bottom:1px solid #38506a;
+font-size:14px;padding-top:0;white-space:normal}summary{cursor:pointer}pre{overflow:auto}</style>
+<body><strong>VIRTUAL GPU LAB / SYNTHETIC EXPERIMENT</strong><h1>GPU mix and weight prefetching</h1>
+<p>Fastest warm run &nbsp; <b>Dual 3090 &middot; 299.30 ms</b><br>
+Fastest prefetched start &nbsp; <b>Dual 3090 &middot; 2,743.28 ms</b></p>
+<section><table><tr><th>Installed GPUs</th><th>Warm ms</th><th>Demand ms</th>
+<th>Prefetch ms</th><th>Cold time saved</th><th>Host GB</th></tr><tr><td><b>Dual 3090</b><br>3090 + 3090#2</td>
+        <td>299.30</td><td>5,249.60</td><td>2,743.28</td>
+        <td><strong>47.7%</strong></td><td>29.70</td></tr>
+        <tr><td colspan=6><details><summary>6.00 GB/s per card &middot; 26 placements</summary>
+        3090 x15 (17.328 GB, 15 retained, 0 rolling slots) &gt; 3090#2 x15 (17.328 GB, 15 retained, 0 rolling slots)</details></td></tr><tr><td><b>Dual P40</b><br>P40 + P40#2</td>
+        <td>873.09</td><td>5,823.39</td><td>3,255.87</td>
+        <td><strong>44.1%</strong></td><td>29.70</td></tr>
+        <tr><td colspan=6><details><summary>6.00 GB/s per card &middot; 26 placements</summary>
+        P40 x15 (17.328 GB, 15 retained, 0 rolling slots) &gt; P40#2 x15 (17.328 GB, 15 retained, 0 rolling slots)</details></td></tr><tr><td><b>Original</b><br>3060 + V100 + P40</td>
+        <td>484.37</td><td>7,909.67</td><td>3,628.38</td>
+        <td><strong>54.1%</strong></td><td>29.70</td></tr>
+        <tr><td colspan=6><details><summary>4.00 GB/s per card &middot; 576 placements</summary>
+        V100 x13 (15.128 GB, 13 retained, 0 rolling slots) &gt; P40 x11 (13.828 GB, 11 retained, 0 rolling slots) &gt; 3060 x6 (7.228 GB, 6 retained, 0 rolling slots)</details></td></tr><tr><td><b>Swap P40</b><br>3060 + V100 + 3090</td>
+        <td>324.84</td><td>7,744.30</td><td>3,671.50</td>
+        <td><strong>52.6%</strong></td><td>29.70</td></tr>
+        <tr><td colspan=6><details><summary>4.00 GB/s per card &middot; 576 placements</summary>
+        3060 x4 (5.328 GB, 4 retained, 0 rolling slots) &gt; V100 x12 (14.628 GB, 12 retained, 0 rolling slots) &gt; 3090 x14 (16.228 GB, 14 retained, 0 rolling slots)</details></td></tr><tr><td><b>Swap 3060</b><br>P100 + V100 + P40</td>
+        <td>450.90</td><td>7,839.98</td><td>3,671.86</td>
+        <td><strong>53.2%</strong></td><td>29.70</td></tr>
+        <tr><td colspan=6><details><summary>4.00 GB/s per card &middot; 826 placements</summary>
+        V100 x13 (15.128 GB, 13 retained, 0 rolling slots) &gt; P100 x13 (15.728 GB, 13 retained, 0 rolling slots) &gt; P40 x4 (5.328 GB, 4 retained, 0 rolling slots)</details></td></tr><tr><td><b>Add V100</b><br>3060 + V100 + P40 + V100#2</td>
+        <td>350.32</td><td>10,242.62</td><td>4,341.51</td>
+        <td><strong>57.6%</strong></td><td>29.70</td></tr>
+        <tr><td colspan=6><details><summary>3.00 GB/s per card &middot; 36,356 placements</summary>
+        3060 x3 (4.378 GB, 3 retained, 0 rolling slots) &gt; V100 x12 (14.478 GB, 12 retained, 0 rolling slots) &gt; V100#2 x12 (14.478 GB, 12 retained, 0 rolling slots) &gt; P40 x3 (4.378 GB, 3 retained, 0 rolling slots)</details></td></tr><tr><td><b>Add 3090</b><br>3060 + V100 + P40 + 3090</td>
+        <td>309.81</td><td>10,180.89</td><td>4,731.20</td>
+        <td><strong>53.5%</strong></td><td>29.70</td></tr>
+        <tr><td colspan=6><details><summary>3.00 GB/s per card &middot; 49,426 placements</summary>
+        3090 x12 (14.028 GB, 12 retained, 0 rolling slots) &gt; V100 x13 (15.878 GB, 13 retained, 0 rolling slots) &gt; P40 x2 (3.428 GB, 2 retained, 0 rolling slots) &gt; 3060 x3 (4.378 GB, 3 retained, 0 rolling slots)</details></td></tr><tr><td><b>Single 3090</b><br>3090</td>
+        <td>Doesn't fit</td><td>9,823.73</td><td>9,304.34</td>
+        <td><strong>5.3%</strong></td><td>111.60</td></tr>
+        <tr><td colspan=6><details><summary>12.00 GB/s per card &middot; 1 placements</summary>
+        3090 x30 (23.328 GB, 18 retained, 2 rolling slots)</details></td></tr><tr><td><b>Dual 3060</b><br>3060 + 3060#2</td>
+        <td>Doesn't fit</td><td>14,453.20</td><td>13,224.11</td>
+        <td><strong>8.5%</strong></td><td>141.00</td></tr>
+        <tr><td colspan=6><details><summary>6.00 GB/s per card &middot; 60 placements</summary>
+        3060 x15 (11.028 GB, 7 retained, 2 rolling slots) &gt; 3060#2 x15 (11.928 GB, 7 retained, 2 rolling slots)</details></td></tr></table></section>
+<p>Warm runs use the original scheduler with weights already loaded. Both cold runs use the same
+placement and begin with empty weight storage. Savings are relative to on-demand loading.
+If weights cannot stay resident, the simulator searches streaming placements instead.</p>
+<p>Host bandwidth budget: 12.0 GB/s, divided equally across installed cards
+up to the per-card limit. Idle shares stay idle. Dynamic contention, compatibility, power and price
+are outside this comparison. Times are uncalibrated.</p>
+<details><summary>Simulation inputs</summary><pre>[
+  {
+    &quot;devices&quot;: [
+      {
+        &quot;id&quot;: &quot;3060&quot;,
+        &quot;name&quot;: &quot;RTX 3060&quot;,
+        &quot;vram_gb&quot;: 12,
+        &quot;memory_gbps&quot;: 360,
+        &quot;tflops&quot;: 10
+      },
+      {
+        &quot;id&quot;: &quot;V100&quot;,
+        &quot;name&quot;: &quot;Tesla V100&quot;,
+        &quot;vram_gb&quot;: 16,
+        &quot;memory_gbps&quot;: 900,
+        &quot;tflops&quot;: 14
+      },
+      {
+        &quot;id&quot;: &quot;P40&quot;,
+        &quot;name&quot;: &quot;Tesla P40&quot;,
+        &quot;vram_gb&quot;: 24,
+        &quot;memory_gbps&quot;: 346,
+        &quot;tflops&quot;: 8
+      }
+    ],
+    &quot;reserve_gb&quot;: 1,
+    &quot;link&quot;: {
+      &quot;gbps&quot;: 12,
+      &quot;latency_us&quot;: 10
+    },
+    &quot;overrides&quot;: [
+      {
+        &quot;src&quot;: &quot;3060&quot;,
+        &quot;dst&quot;: &quot;P40&quot;,
+        &quot;gbps&quot;: 6,
+        &quot;latency_us&quot;: 25
+      }
+    ],
+    &quot;workload&quot;: {
+      &quot;microbatches&quot;: 8,
+      &quot;buffers&quot;: 2,
+      &quot;activation_mb&quot;: 64,
+      &quot;groups&quot;: [
+        {
+          &quot;count&quot;: 6,
+          &quot;weights_mb&quot;: 900,
+          &quot;cache_mb&quot;: 50,
+          &quot;scratch_mb&quot;: 400,
+          &quot;traffic_mb&quot;: 1200,
+          &quot;gflops&quot;: 80
+        },
+        {
+          &quot;count&quot;: 18,
+          &quot;weights_mb&quot;: 1050,
+          &quot;cache_mb&quot;: 50,
+          &quot;scratch_mb&quot;: 600,
+          &quot;traffic_mb&quot;: 1400,
+          &quot;gflops&quot;: 16
+        },
+        {
+          &quot;count&quot;: 6,
+          &quot;weights_mb&quot;: 900,
+          &quot;cache_mb&quot;: 50,
+          &quot;scratch_mb&quot;: 400,
+          &quot;traffic_mb&quot;: 1200,
+          &quot;gflops&quot;: 80
+        }
+      ]
+    }
+  },
+  {
+    &quot;host_link&quot;: {
+      &quot;gbps&quot;: 12,
+      &quot;latency_us&quot;: 10
+    },
+    &quot;extra_profiles&quot;: {
+      &quot;3090&quot;: {
+        &quot;name&quot;: &quot;RTX 3090&quot;,
+        &quot;vram_gb&quot;: 24,
+        &quot;memory_gbps&quot;: 936,
+        &quot;tflops&quot;: 25
+      },
+      &quot;P100&quot;: {
+        &quot;name&quot;: &quot;Tesla P100&quot;,
+        &quot;vram_gb&quot;: 16,
+        &quot;memory_gbps&quot;: 732,
+        &quot;tflops&quot;: 9
+      }
+    },
+    &quot;systems&quot;: {
+      &quot;Original&quot;: [
+        &quot;3060&quot;,
+        &quot;V100&quot;,
+        &quot;P40&quot;
+      ],
+      &quot;Swap P40&quot;: [
+        &quot;3060&quot;,
+        &quot;V100&quot;,
+        &quot;3090&quot;
+      ],
+      &quot;Swap 3060&quot;: [
+        &quot;P100&quot;,
+        &quot;V100&quot;,
+        &quot;P40&quot;
+      ],
+      &quot;Dual P40&quot;: [
+        &quot;P40&quot;,
+        &quot;P40&quot;
+      ],
+      &quot;Dual 3090&quot;: [
+        &quot;3090&quot;,
+        &quot;3090&quot;
+      ],
+      &quot;Dual 3060&quot;: [
+        &quot;3060&quot;,
+        &quot;3060&quot;
+      ],
+      &quot;Single 3090&quot;: [
+        &quot;3090&quot;
+      ],
+      &quot;Add V100&quot;: [
+        &quot;3060&quot;,
+        &quot;V100&quot;,
+        &quot;P40&quot;,
+        &quot;V100&quot;
+      ],
+      &quot;Add 3090&quot;: [
+        &quot;3060&quot;,
+        &quot;V100&quot;,
+        &quot;P40&quot;,
+        &quot;3090&quot;
+      ]
+    },
+    &quot;budget_gbps&quot;: 12.0
+  }
+]</pre></details></body></html>

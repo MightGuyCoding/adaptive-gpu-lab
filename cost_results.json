@@ -1,0 +1,3138 @@
+{
+  "meta": {
+    "mode": "single-full-frozen-benchmark",
+    "synthetic": true,
+    "notRealHardware": true,
+    "seconds": 60,
+    "testPatterns": [
+      "random",
+      "kv_reset",
+      "app_churn",
+      "cycle_burst",
+      "telemetry_mix"
+    ],
+    "seeds": {
+      "first": 1200001,
+      "last": 1200400,
+      "count": 400
+    },
+    "configs": [
+      "default",
+      "mixed"
+    ],
+    "rigs": {
+      "default": {
+        "cards": [
+          "3090",
+          "3060",
+          "3060"
+        ]
+      },
+      "mixed": {
+        "cards": [
+          "3090",
+          "RX6800",
+          "A770"
+        ]
+      }
+    },
+    "sessions": {
+      "base": "frozen hybrid.createHybrid({gate}) no prefetch",
+      "old": "prefetch.createPrefetch({gate}) with learned_weights.json",
+      "ret": "prefetch.createPrefetch({gate, weights: telemetry_weights.json})",
+      "cost": "cost_aware.createCostAware({gate, weights: telemetry_weights.json})"
+    },
+    "asyncOptions": {
+      "overlap": true,
+      "contention": 0.25,
+      "syncMs": 10
+    },
+    "costWeightsFile": "cost_weights.json",
+    "costOptions": {
+      "enabled": true,
+      "costModel": {
+        "setupMs": 40,
+        "syncMs": 10,
+        "contention": 0.25
+      },
+      "prefetch": {
+        "cooldownSec": 3,
+        "minMoveGapSec": 1,
+        "minPredLossLayers": 1.5,
+        "minAdditionalLossLayers": 0.75,
+        "minSpeedRatio": 0.9,
+        "minSpeedRatioPrev": 0.85,
+        "riskBase": 0.55,
+        "riskSlope": 0.15,
+        "minRiskProb": 0.4,
+        "falseAlarmPenalty": 1,
+        "falseAlarmWindow": 32,
+        "falseAlarmMinPred": 1,
+        "falseAlarmActualRatio": 0.5,
+        "minAdvantageSec": 0.02,
+        "gbPenaltySecPerGb": 0.02,
+        "churnWindowSec": 8,
+        "churnReversalPenalty": 0.75,
+        "churnRecentPenalty": 0.15
+      },
+      "voluntary": {
+        "minAdvantageSec": 0.005,
+        "gbPenaltySecPerGb": 0.02,
+        "churnWindowSec": 8,
+        "churnReversalPenalty": 0.75,
+        "churnRecentPenalty": 0.15
+      },
+      "forced": {
+        "riskHorizonSec": 2,
+        "riskWeight": 0.35,
+        "edgePenalty": 0.2,
+        "prevSpeedWeight": 0.25,
+        "churnWindowSec": 8,
+        "churnReversalPenalty": 0.5
+      }
+    },
+    "throughputMetric": "summary.async.tokens and summary.async.rate on independent sessions with identical frames",
+    "extraComputeCaveat": "Cost-aware controller adds per-decision forecast/cost feature computation in the CPU simulator; this extra compute time is not charged to simulated GPU decode time or tokens.",
+    "noTuningOnFinal": true,
+    "churnProxy": "layer-ownership rapid reversal within 5s"
+  },
+  "verification": {
+    "seconds": 60,
+    "testPatterns": [
+      "random",
+      "kv_reset",
+      "app_churn",
+      "cycle_burst",
+      "telemetry_mix"
+    ],
+    "seeds": {
+      "first": 1200001,
+      "last": 1200400,
+      "count": 400
+    },
+    "priorTestSeeds": {
+      "first": 900001,
+      "last": 900400,
+      "count": 400
+    },
+    "traceCount": 2000,
+    "uniqueTraceHashes": 2000,
+    "priorTestTraceHashes": 2000,
+    "overlapWithPriorTest": 0,
+    "trainingTraceCount": 1200,
+    "uniqueTrainingTraceHashes": 1200,
+    "overlapWithTraining": 0,
+    "oldTrainingTraceHashes": 996,
+    "overlapWithOldTraining": 0,
+    "ok": true
+  },
+  "checks": {
+    "pairedComparisons": 4000,
+    "independentSessions": 16000,
+    "attemptsChecked": 3485,
+    "unsafeAttempts": 0,
+    "prefetchReasonMismatch": 0,
+    "attemptSummaryMismatch": 0,
+    "costForcedTicks": 34871,
+    "forcedSuppressed": 0,
+    "forcedInfeasible": 0,
+    "churnMovesMismatch": 0,
+    "maxInvariantError": 0,
+    "maxTimeAccountingError": 0,
+    "maxBaselineParityError": 0,
+    "maxRateError": 0,
+    "maxMovesParityError": 0,
+    "attemptsOk": true,
+    "ok": true
+  },
+  "decisionBreakdown": {
+    "ticks": 229293,
+    "hybridVoluntaryAccepted": 21435,
+    "hybridVoluntaryVetoed": 19729,
+    "forcedTicks": 34871,
+    "forcedTargetChanged": 31868,
+    "prefetchAttempts": 3485,
+    "prefetchLayers": 25972,
+    "prefetchGb": 22156.19030937608,
+    "forecastRiskTicks": 100748,
+    "riskTicks": 55540,
+    "predictionOutcomes": 611869,
+    "falseAlarms": 109956,
+    "falseAlarmRateSum": 656.28125,
+    "skipped": {
+      "disabled": 0,
+      "forced": 0,
+      "hybridActed": 21435,
+      "noPredictedRisk": 72239,
+      "weakRisk": 15255,
+      "falseAlarmGuard": 28485,
+      "cooldown": 1468,
+      "noMoveGap": 0,
+      "noSafeCandidate": 16406,
+      "slowSplit": 3397,
+      "unprofitable": 32252
+    },
+    "unionViolations": 0,
+    "falseAlarmRate": 0.16407
+  },
+  "throughput": {
+    "overall": {
+      "n": 4000,
+      "totalTokens": {
+        "base": 2121343.0979,
+        "old": 2122168.088,
+        "ret": 2122684.5174,
+        "cost": 2020579.6664
+      },
+      "throughput": {
+        "base": {
+          "rate": 8.83893,
+          "tokens": 530.3358
+        },
+        "old": {
+          "rate": 8.842367,
+          "tokens": 530.542
+        },
+        "ret": {
+          "rate": 8.844519,
+          "tokens": 530.6711
+        },
+        "cost": {
+          "rate": 8.419082,
+          "tokens": 505.1449
+        }
+      },
+      "costVsBase": {
+        "wins": 965,
+        "ties": 5,
+        "losses": 3030,
+        "meanPairedGainPct": -4.0305,
+        "totalTokenRatio": 0.9525,
+        "totalTokenGainPct": -4.75
+      },
+      "costVsOld": {
+        "wins": 973,
+        "ties": 5,
+        "losses": 3022,
+        "meanPairedGainPct": -4.0751,
+        "totalTokenRatio": 0.95213,
+        "totalTokenGainPct": -4.787
+      },
+      "costVsRet": {
+        "wins": 928,
+        "ties": 0,
+        "losses": 3072,
+        "meanPairedGainPct": -4.1218,
+        "totalTokenRatio": 0.951898,
+        "totalTokenGainPct": -4.8102
+      },
+      "movesStarted": {
+        "base": 84049,
+        "old": 85962,
+        "ret": 86812,
+        "cost": 59791,
+        "perRun": {
+          "base": 21.01225,
+          "old": 21.4905,
+          "ret": 21.703,
+          "cost": 14.94775
+        }
+      },
+      "gb": {
+        "total": {
+          "base": 273645.0623,
+          "old": 280721.827,
+          "ret": 283698.7385,
+          "cost": 340067.3657
+        },
+        "perRun": {
+          "base": 68.411266,
+          "old": 70.180457,
+          "ret": 70.924685,
+          "cost": 85.016841
+        }
+      },
+      "forced": {
+        "total": {
+          "base": 66274,
+          "old": 65427,
+          "ret": 64330,
+          "cost": 34871
+        },
+        "perRun": {
+          "base": 16.5685,
+          "old": 16.35675,
+          "ret": 16.0825,
+          "cost": 8.71775
+        }
+      },
+      "forcedGb": {
+        "total": {
+          "base": 173923.6989,
+          "old": 171274.4709,
+          "ret": 168508.7573,
+          "cost": 196655.2404
+        }
+      },
+      "fallbacks": {
+        "pressure": {
+          "base": 128,
+          "old": 166,
+          "ret": 172,
+          "cost": 422
+        },
+        "staging": {
+          "base": 6017,
+          "old": 6149,
+          "ret": 6091,
+          "cost": 5433
+        },
+        "short": {
+          "base": 0,
+          "old": 0,
+          "ret": 0,
+          "cost": 0
+        }
+      },
+      "churn": {
+        "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+        "reversalMoves": {
+          "total": {
+            "base": 28854,
+            "old": 30251,
+            "ret": 30910,
+            "cost": 28709
+          },
+          "perRun": {
+            "base": 7.2135,
+            "old": 7.56275,
+            "ret": 7.7275,
+            "cost": 7.17725
+          }
+        },
+        "reversalLayers": {
+          "total": {
+            "base": 92113,
+            "old": 97310,
+            "ret": 98674,
+            "cost": 123914
+          },
+          "perRun": {
+            "base": 23.02825,
+            "old": 24.3275,
+            "ret": 24.6685,
+            "cost": 30.9785
+          }
+        },
+        "movedLayers": {
+          "total": {
+            "base": 352431,
+            "old": 361665,
+            "ret": 364836,
+            "cost": 423198
+          },
+          "perRun": {
+            "base": 88.10775,
+            "old": 90.41625,
+            "ret": 91.209,
+            "cost": 105.7995
+          }
+        }
+      }
+    },
+    "byRig": {
+      "default": {
+        "n": 2000,
+        "totalTokens": {
+          "base": 1045786.3467,
+          "old": 1045123.9695,
+          "ret": 1045753.1297,
+          "cost": 1029468.2124
+        },
+        "throughput": {
+          "base": {
+            "rate": 8.714886,
+            "tokens": 522.8932
+          },
+          "old": {
+            "rate": 8.709366,
+            "tokens": 522.562
+          },
+          "ret": {
+            "rate": 8.714609,
+            "tokens": 522.8766
+          },
+          "cost": {
+            "rate": 8.578902,
+            "tokens": 514.7341
+          }
+        },
+        "costVsBase": {
+          "wins": 787,
+          "ties": 0,
+          "losses": 1213,
+          "meanPairedGainPct": -1.0171,
+          "totalTokenRatio": 0.984396,
+          "totalTokenGainPct": -1.5604
+        },
+        "costVsOld": {
+          "wins": 803,
+          "ties": 0,
+          "losses": 1197,
+          "meanPairedGainPct": -0.9611,
+          "totalTokenRatio": 0.98502,
+          "totalTokenGainPct": -1.498
+        },
+        "costVsRet": {
+          "wins": 765,
+          "ties": 0,
+          "losses": 1235,
+          "meanPairedGainPct": -1.0414,
+          "totalTokenRatio": 0.984428,
+          "totalTokenGainPct": -1.5572
+        },
+        "movesStarted": {
+          "base": 42934,
+          "old": 43880,
+          "ret": 44152,
+          "cost": 31659,
+          "perRun": {
+            "base": 21.467,
+            "old": 21.94,
+            "ret": 22.076,
+            "cost": 15.8295
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 110028.6949,
+            "old": 113004.5177,
+            "ret": 113479.7131,
+            "cost": 120646.8357
+          },
+          "perRun": {
+            "base": 55.014347,
+            "old": 56.502259,
+            "ret": 56.739857,
+            "cost": 60.323418
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 33856,
+            "old": 33385,
+            "ret": 32879,
+            "cost": 18872
+          },
+          "perRun": {
+            "base": 16.928,
+            "old": 16.6925,
+            "ret": 16.4395,
+            "cost": 9.436
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 74292.6934,
+            "old": 73255.7549,
+            "ret": 72047.8985,
+            "cost": 72636.3135
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 1,
+            "old": 1,
+            "ret": 1,
+            "cost": 0
+          },
+          "staging": {
+            "base": 1917,
+            "old": 2006,
+            "ret": 2008,
+            "cost": 1701
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 16617,
+              "old": 17485,
+              "ret": 17683,
+              "cost": 15880
+            },
+            "perRun": {
+              "base": 8.3085,
+              "old": 8.7425,
+              "ret": 8.8415,
+              "cost": 7.94
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 54236,
+              "old": 57349,
+              "ret": 57636,
+              "cost": 67055
+            },
+            "perRun": {
+              "base": 27.118,
+              "old": 28.6745,
+              "ret": 28.818,
+              "cost": 33.5275
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 202138,
+              "old": 207605,
+              "ret": 208478,
+              "cost": 221645
+            },
+            "perRun": {
+              "base": 101.069,
+              "old": 103.8025,
+              "ret": 104.239,
+              "cost": 110.8225
+            }
+          }
+        }
+      },
+      "mixed": {
+        "n": 2000,
+        "totalTokens": {
+          "base": 1075556.7512,
+          "old": 1077044.1185,
+          "ret": 1076931.3877,
+          "cost": 991111.454
+        },
+        "throughput": {
+          "base": {
+            "rate": 8.962973,
+            "tokens": 537.7784
+          },
+          "old": {
+            "rate": 8.975368,
+            "tokens": 538.5221
+          },
+          "ret": {
+            "rate": 8.974428,
+            "tokens": 538.4657
+          },
+          "cost": {
+            "rate": 8.259262,
+            "tokens": 495.5557
+          }
+        },
+        "costVsBase": {
+          "wins": 178,
+          "ties": 5,
+          "losses": 1817,
+          "meanPairedGainPct": -7.044,
+          "totalTokenRatio": 0.921487,
+          "totalTokenGainPct": -7.8513
+        },
+        "costVsOld": {
+          "wins": 170,
+          "ties": 5,
+          "losses": 1825,
+          "meanPairedGainPct": -7.1891,
+          "totalTokenRatio": 0.920214,
+          "totalTokenGainPct": -7.9786
+        },
+        "costVsRet": {
+          "wins": 163,
+          "ties": 0,
+          "losses": 1837,
+          "meanPairedGainPct": -7.2021,
+          "totalTokenRatio": 0.920311,
+          "totalTokenGainPct": -7.9689
+        },
+        "movesStarted": {
+          "base": 41115,
+          "old": 42082,
+          "ret": 42660,
+          "cost": 28132,
+          "perRun": {
+            "base": 20.5575,
+            "old": 21.041,
+            "ret": 21.33,
+            "cost": 14.066
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 163616.3674,
+            "old": 167717.3093,
+            "ret": 170219.0254,
+            "cost": 219420.5299
+          },
+          "perRun": {
+            "base": 81.808184,
+            "old": 83.858655,
+            "ret": 85.109513,
+            "cost": 109.710265
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 32418,
+            "old": 32042,
+            "ret": 31451,
+            "cost": 15999
+          },
+          "perRun": {
+            "base": 16.209,
+            "old": 16.021,
+            "ret": 15.7255,
+            "cost": 7.9995
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 99631.0055,
+            "old": 98018.7159,
+            "ret": 96460.8588,
+            "cost": 124018.9269
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 127,
+            "old": 165,
+            "ret": 171,
+            "cost": 422
+          },
+          "staging": {
+            "base": 4100,
+            "old": 4143,
+            "ret": 4083,
+            "cost": 3732
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 12237,
+              "old": 12766,
+              "ret": 13227,
+              "cost": 12829
+            },
+            "perRun": {
+              "base": 6.1185,
+              "old": 6.383,
+              "ret": 6.6135,
+              "cost": 6.4145
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 37877,
+              "old": 39961,
+              "ret": 41038,
+              "cost": 56859
+            },
+            "perRun": {
+              "base": 18.9385,
+              "old": 19.9805,
+              "ret": 20.519,
+              "cost": 28.4295
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 150293,
+              "old": 154060,
+              "ret": 156358,
+              "cost": 201553
+            },
+            "perRun": {
+              "base": 75.1465,
+              "old": 77.03,
+              "ret": 78.179,
+              "cost": 100.7765
+            }
+          }
+        }
+      }
+    },
+    "byPattern": {
+      "random": {
+        "n": 800,
+        "totalTokens": {
+          "base": 598272.4784,
+          "old": 598003.0444,
+          "ret": 597056.3348,
+          "cost": 538718.4533
+        },
+        "throughput": {
+          "base": {
+            "rate": 12.46401,
+            "tokens": 747.8406
+          },
+          "old": {
+            "rate": 12.458397,
+            "tokens": 747.5038
+          },
+          "ret": {
+            "rate": 12.438674,
+            "tokens": 746.3204
+          },
+          "cost": {
+            "rate": 11.223301,
+            "tokens": 673.3981
+          }
+        },
+        "costVsBase": {
+          "wins": 11,
+          "ties": 5,
+          "losses": 784,
+          "meanPairedGainPct": -10.0657,
+          "totalTokenRatio": 0.900457,
+          "totalTokenGainPct": -9.9543
+        },
+        "costVsOld": {
+          "wins": 11,
+          "ties": 5,
+          "losses": 784,
+          "meanPairedGainPct": -10.0246,
+          "totalTokenRatio": 0.900862,
+          "totalTokenGainPct": -9.9138
+        },
+        "costVsRet": {
+          "wins": 20,
+          "ties": 0,
+          "losses": 780,
+          "meanPairedGainPct": -9.8884,
+          "totalTokenRatio": 0.902291,
+          "totalTokenGainPct": -9.7709
+        },
+        "movesStarted": {
+          "base": 5356,
+          "old": 5519,
+          "ret": 6321,
+          "cost": 7500,
+          "perRun": {
+            "base": 6.695,
+            "old": 6.89875,
+            "ret": 7.90125,
+            "cost": 9.375
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 50932.4569,
+            "old": 51887.2024,
+            "ret": 55935.8891,
+            "cost": 96469.0237
+          },
+          "perRun": {
+            "base": 63.665571,
+            "old": 64.859003,
+            "ret": 69.919861,
+            "cost": 120.58628
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 2741,
+            "old": 2734,
+            "ret": 2746,
+            "cost": 2753
+          },
+          "perRun": {
+            "base": 3.42625,
+            "old": 3.4175,
+            "ret": 3.4325,
+            "cost": 3.44125
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 20496.0001,
+            "old": 20521.5834,
+            "ret": 20215.1286,
+            "cost": 44079.954
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 6,
+            "old": 6,
+            "ret": 1,
+            "cost": 18
+          },
+          "staging": {
+            "base": 432,
+            "old": 440,
+            "ret": 461,
+            "cost": 1314
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 1921,
+              "old": 2024,
+              "ret": 2508,
+              "cost": 4108
+            },
+            "perRun": {
+              "base": 2.40125,
+              "old": 2.53,
+              "ret": 3.135,
+              "cost": 5.135
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 18742,
+              "old": 19338,
+              "ret": 21761,
+              "cost": 43612
+            },
+            "perRun": {
+              "base": 23.4275,
+              "old": 24.1725,
+              "ret": 27.20125,
+              "cost": 54.515
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 69011,
+              "old": 70272,
+              "ret": 74797,
+              "cost": 122515
+            },
+            "perRun": {
+              "base": 86.26375,
+              "old": 87.84,
+              "ret": 93.49625,
+              "cost": 153.14375
+            }
+          }
+        }
+      },
+      "kv_reset": {
+        "n": 800,
+        "totalTokens": {
+          "base": 449056.8601,
+          "old": 448752.3388,
+          "ret": 449261.6776,
+          "cost": 442386.5358
+        },
+        "throughput": {
+          "base": {
+            "rate": 9.355351,
+            "tokens": 561.3211
+          },
+          "old": {
+            "rate": 9.349007,
+            "tokens": 560.9404
+          },
+          "ret": {
+            "rate": 9.359618,
+            "tokens": 561.5771
+          },
+          "cost": {
+            "rate": 9.216386,
+            "tokens": 552.9832
+          }
+        },
+        "costVsBase": {
+          "wins": 162,
+          "ties": 0,
+          "losses": 638,
+          "meanPairedGainPct": -1.4332,
+          "totalTokenRatio": 0.985146,
+          "totalTokenGainPct": -1.4854
+        },
+        "costVsOld": {
+          "wins": 173,
+          "ties": 0,
+          "losses": 627,
+          "meanPairedGainPct": -1.3589,
+          "totalTokenRatio": 0.985814,
+          "totalTokenGainPct": -1.4186
+        },
+        "costVsRet": {
+          "wins": 150,
+          "ties": 0,
+          "losses": 650,
+          "meanPairedGainPct": -1.4866,
+          "totalTokenRatio": 0.984697,
+          "totalTokenGainPct": -1.5303
+        },
+        "movesStarted": {
+          "base": 10469,
+          "old": 11076,
+          "ret": 10730,
+          "cost": 7675,
+          "perRun": {
+            "base": 13.08625,
+            "old": 13.845,
+            "ret": 13.4125,
+            "cost": 9.59375
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 24074.9347,
+            "old": 26084.5813,
+            "ret": 24929.5244,
+            "cost": 28167.7117
+          },
+          "perRun": {
+            "base": 30.093668,
+            "old": 32.605727,
+            "ret": 31.161905,
+            "cost": 35.20964
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 8396,
+            "old": 8136,
+            "ret": 7951,
+            "cost": 4409
+          },
+          "perRun": {
+            "base": 10.495,
+            "old": 10.17,
+            "ret": 9.93875,
+            "cost": 5.51125
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 16391.248,
+            "old": 15969.3964,
+            "ret": 15627.5605,
+            "cost": 17195.2155
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 3,
+            "old": 6,
+            "ret": 4,
+            "cost": 8
+          },
+          "staging": {
+            "base": 603,
+            "old": 644,
+            "ret": 603,
+            "cost": 646
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 2750,
+              "old": 3179,
+              "ret": 2990,
+              "cost": 3239
+            },
+            "perRun": {
+              "base": 3.4375,
+              "old": 3.97375,
+              "ret": 3.7375,
+              "cost": 4.04875
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 8144,
+              "old": 9773,
+              "ret": 8881,
+              "cost": 9251
+            },
+            "perRun": {
+              "base": 10.18,
+              "old": 12.21625,
+              "ret": 11.10125,
+              "cost": 11.56375
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 33993,
+              "old": 37069,
+              "ret": 35356,
+              "cost": 38655
+            },
+            "perRun": {
+              "base": 42.49125,
+              "old": 46.33625,
+              "ret": 44.195,
+              "cost": 48.31875
+            }
+          }
+        }
+      },
+      "app_churn": {
+        "n": 800,
+        "totalTokens": {
+          "base": 313602.503,
+          "old": 314056.1152,
+          "ret": 314030.3015,
+          "cost": 305372.8971
+        },
+        "throughput": {
+          "base": {
+            "rate": 6.533385,
+            "tokens": 392.0031
+          },
+          "old": {
+            "rate": 6.542836,
+            "tokens": 392.5701
+          },
+          "ret": {
+            "rate": 6.542298,
+            "tokens": 392.5379
+          },
+          "cost": {
+            "rate": 6.361935,
+            "tokens": 381.7161
+          }
+        },
+        "costVsBase": {
+          "wins": 236,
+          "ties": 0,
+          "losses": 564,
+          "meanPairedGainPct": -2.3515,
+          "totalTokenRatio": 0.973758,
+          "totalTokenGainPct": -2.6242
+        },
+        "costVsOld": {
+          "wins": 227,
+          "ties": 0,
+          "losses": 573,
+          "meanPairedGainPct": -2.4971,
+          "totalTokenRatio": 0.972351,
+          "totalTokenGainPct": -2.7649
+        },
+        "costVsRet": {
+          "wins": 222,
+          "ties": 0,
+          "losses": 578,
+          "meanPairedGainPct": -2.4937,
+          "totalTokenRatio": 0.972431,
+          "totalTokenGainPct": -2.7569
+        },
+        "movesStarted": {
+          "base": 19621,
+          "old": 19947,
+          "ret": 19915,
+          "cost": 13098,
+          "perRun": {
+            "base": 24.52625,
+            "old": 24.93375,
+            "ret": 24.89375,
+            "cost": 16.3725
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 50058.2716,
+            "old": 50780.5904,
+            "ret": 50627.6351,
+            "cost": 54034.5631
+          },
+          "perRun": {
+            "base": 62.572839,
+            "old": 63.475738,
+            "ret": 63.284544,
+            "cost": 67.543204
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 15392,
+            "old": 15311,
+            "ret": 15014,
+            "cost": 8184
+          },
+          "perRun": {
+            "base": 19.24,
+            "old": 19.13875,
+            "ret": 18.7675,
+            "cost": 10.23
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 34059.4816,
+            "old": 33641.4403,
+            "ret": 33170.5995,
+            "cost": 34425.2678
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 45,
+            "old": 48,
+            "ret": 53,
+            "cost": 91
+          },
+          "staging": {
+            "base": 1621,
+            "old": 1653,
+            "ret": 1635,
+            "cost": 1279
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 4775,
+              "old": 4965,
+              "ret": 4985,
+              "cost": 5021
+            },
+            "perRun": {
+              "base": 5.96875,
+              "old": 6.20625,
+              "ret": 6.23125,
+              "cost": 6.27625
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 10365,
+              "old": 10849,
+              "ret": 10837,
+              "cost": 13018
+            },
+            "perRun": {
+              "base": 12.95625,
+              "old": 13.56125,
+              "ret": 13.54625,
+              "cost": 16.2725
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 59639,
+              "old": 60441,
+              "ret": 60306,
+              "cost": 63330
+            },
+            "perRun": {
+              "base": 74.54875,
+              "old": 75.55125,
+              "ret": 75.3825,
+              "cost": 79.1625
+            }
+          }
+        }
+      },
+      "cycle_burst": {
+        "n": 800,
+        "totalTokens": {
+          "base": 424262.4035,
+          "old": 425379.3381,
+          "ret": 425848.6157,
+          "cost": 402737.1033
+        },
+        "throughput": {
+          "base": {
+            "rate": 8.8388,
+            "tokens": 530.328
+          },
+          "old": {
+            "rate": 8.86207,
+            "tokens": 531.7242
+          },
+          "ret": {
+            "rate": 8.871846,
+            "tokens": 532.3108
+          },
+          "cost": {
+            "rate": 8.390356,
+            "tokens": 503.4214
+          }
+        },
+        "costVsBase": {
+          "wins": 282,
+          "ties": 0,
+          "losses": 518,
+          "meanPairedGainPct": -5.1604,
+          "totalTokenRatio": 0.949264,
+          "totalTokenGainPct": -5.0736
+        },
+        "costVsOld": {
+          "wins": 282,
+          "ties": 0,
+          "losses": 518,
+          "meanPairedGainPct": -5.4004,
+          "totalTokenRatio": 0.946772,
+          "totalTokenGainPct": -5.3228
+        },
+        "costVsRet": {
+          "wins": 280,
+          "ties": 0,
+          "losses": 520,
+          "meanPairedGainPct": -5.5041,
+          "totalTokenRatio": 0.945728,
+          "totalTokenGainPct": -5.4272
+        },
+        "movesStarted": {
+          "base": 30854,
+          "old": 31217,
+          "ret": 31708,
+          "cost": 19483,
+          "perRun": {
+            "base": 38.5675,
+            "old": 39.02125,
+            "ret": 39.635,
+            "cost": 24.35375
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 97397.0972,
+            "old": 98438.3902,
+            "ret": 99712.1099,
+            "cost": 109456.0654
+          },
+          "perRun": {
+            "base": 121.746372,
+            "old": 123.047988,
+            "ret": 124.640137,
+            "cost": 136.820082
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 25473,
+            "old": 25203,
+            "ret": 24977,
+            "cost": 12194
+          },
+          "perRun": {
+            "base": 31.84125,
+            "old": 31.50375,
+            "ret": 31.22125,
+            "cost": 15.2425
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 69858.6248,
+            "old": 68733.5058,
+            "ret": 67663.3635,
+            "cost": 70202.0937
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 18,
+            "old": 24,
+            "ret": 33,
+            "cost": 201
+          },
+          "staging": {
+            "base": 1992,
+            "old": 2005,
+            "ret": 2027,
+            "cost": 1030
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 14079,
+              "old": 14346,
+              "ret": 14756,
+              "cost": 10875
+            },
+            "perRun": {
+              "base": 17.59875,
+              "old": 17.9325,
+              "ret": 18.445,
+              "cost": 13.59375
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 38248,
+              "old": 39117,
+              "ret": 39785,
+              "cost": 41698
+            },
+            "perRun": {
+              "base": 47.81,
+              "old": 48.89625,
+              "ret": 49.73125,
+              "cost": 52.1225
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 125302,
+              "old": 126562,
+              "ret": 128174,
+              "cost": 134060
+            },
+            "perRun": {
+              "base": 156.6275,
+              "old": 158.2025,
+              "ret": 160.2175,
+              "cost": 167.575
+            }
+          }
+        }
+      },
+      "telemetry_mix": {
+        "n": 800,
+        "totalTokens": {
+          "base": 336148.8528,
+          "old": 335977.2514,
+          "ret": 336487.5878,
+          "cost": 331364.677
+        },
+        "throughput": {
+          "base": {
+            "rate": 7.003101,
+            "tokens": 420.1861
+          },
+          "old": {
+            "rate": 6.999526,
+            "tokens": 419.9716
+          },
+          "ret": {
+            "rate": 7.010158,
+            "tokens": 420.6095
+          },
+          "cost": {
+            "rate": 6.903431,
+            "tokens": 414.2058
+          }
+        },
+        "costVsBase": {
+          "wins": 274,
+          "ties": 0,
+          "losses": 526,
+          "meanPairedGainPct": -1.1419,
+          "totalTokenRatio": 0.985768,
+          "totalTokenGainPct": -1.4232
+        },
+        "costVsOld": {
+          "wins": 280,
+          "ties": 0,
+          "losses": 520,
+          "meanPairedGainPct": -1.0946,
+          "totalTokenRatio": 0.986271,
+          "totalTokenGainPct": -1.3729
+        },
+        "costVsRet": {
+          "wins": 256,
+          "ties": 0,
+          "losses": 544,
+          "meanPairedGainPct": -1.2359,
+          "totalTokenRatio": 0.984775,
+          "totalTokenGainPct": -1.5225
+        },
+        "movesStarted": {
+          "base": 17749,
+          "old": 18203,
+          "ret": 18138,
+          "cost": 12035,
+          "perRun": {
+            "base": 22.18625,
+            "old": 22.75375,
+            "ret": 22.6725,
+            "cost": 15.04375
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 51182.302,
+            "old": 53531.0628,
+            "ret": 52493.58,
+            "cost": 51940.0019
+          },
+          "perRun": {
+            "base": 63.977877,
+            "old": 66.913828,
+            "ret": 65.616975,
+            "cost": 64.925002
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 14272,
+            "old": 14043,
+            "ret": 13642,
+            "cost": 7331
+          },
+          "perRun": {
+            "base": 17.84,
+            "old": 17.55375,
+            "ret": 17.0525,
+            "cost": 9.16375
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 33118.3443,
+            "old": 32408.545,
+            "ret": 31832.1052,
+            "cost": 30752.7094
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 56,
+            "old": 82,
+            "ret": 81,
+            "cost": 104
+          },
+          "staging": {
+            "base": 1369,
+            "old": 1407,
+            "ret": 1365,
+            "cost": 1164
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 5329,
+              "old": 5737,
+              "ret": 5671,
+              "cost": 5466
+            },
+            "perRun": {
+              "base": 6.66125,
+              "old": 7.17125,
+              "ret": 7.08875,
+              "cost": 6.8325
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 16614,
+              "old": 18233,
+              "ret": 17410,
+              "cost": 16335
+            },
+            "perRun": {
+              "base": 20.7675,
+              "old": 22.79125,
+              "ret": 21.7625,
+              "cost": 20.41875
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 64486,
+              "old": 67321,
+              "ret": 66203,
+              "cost": 64638
+            },
+            "perRun": {
+              "base": 80.6075,
+              "old": 84.15125,
+              "ret": 82.75375,
+              "cost": 80.7975
+            }
+          }
+        }
+      }
+    },
+    "byRigPattern": {
+      "default:random": {
+        "n": 400,
+        "totalTokens": {
+          "base": 299246.0763,
+          "old": 299023.5319,
+          "ret": 298715.6838,
+          "cost": 281733.7744
+        },
+        "throughput": {
+          "base": {
+            "rate": 12.468587,
+            "tokens": 748.1152
+          },
+          "old": {
+            "rate": 12.459314,
+            "tokens": 747.5588
+          },
+          "ret": {
+            "rate": 12.446487,
+            "tokens": 746.7892
+          },
+          "cost": {
+            "rate": 11.738907,
+            "tokens": 704.3344
+          }
+        },
+        "costVsBase": {
+          "wins": 2,
+          "ties": 0,
+          "losses": 398,
+          "meanPairedGainPct": -5.8952,
+          "totalTokenRatio": 0.941479,
+          "totalTokenGainPct": -5.8521
+        },
+        "costVsOld": {
+          "wins": 2,
+          "ties": 0,
+          "losses": 398,
+          "meanPairedGainPct": -5.8277,
+          "totalTokenRatio": 0.942179,
+          "totalTokenGainPct": -5.7821
+        },
+        "costVsRet": {
+          "wins": 4,
+          "ties": 0,
+          "losses": 396,
+          "meanPairedGainPct": -5.7271,
+          "totalTokenRatio": 0.94315,
+          "totalTokenGainPct": -5.685
+        },
+        "movesStarted": {
+          "base": 3228,
+          "old": 3335,
+          "ret": 3605,
+          "cost": 4296,
+          "perRun": {
+            "base": 8.07,
+            "old": 8.3375,
+            "ret": 9.0125,
+            "cost": 10.74
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 24196.3191,
+            "old": 24614.3604,
+            "ret": 25491.8117,
+            "cost": 36906.8438
+          },
+          "perRun": {
+            "base": 60.490798,
+            "old": 61.535901,
+            "ret": 63.729529,
+            "cost": 92.26711
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 1570,
+            "old": 1571,
+            "ret": 1565,
+            "cost": 1607
+          },
+          "perRun": {
+            "base": 3.925,
+            "old": 3.9275,
+            "ret": 3.9125,
+            "cost": 4.0175
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 10583.8484,
+            "old": 10599.6338,
+            "ret": 10540.3024,
+            "cost": 17834.797
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          },
+          "staging": {
+            "base": 302,
+            "old": 313,
+            "ret": 338,
+            "cost": 647
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 1285,
+              "old": 1348,
+              "ret": 1540,
+              "cost": 2500
+            },
+            "perRun": {
+              "base": 3.2125,
+              "old": 3.37,
+              "ret": 3.85,
+              "cost": 6.25
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 12357,
+              "old": 12693,
+              "ret": 13611,
+              "cost": 25465
+            },
+            "perRun": {
+              "base": 30.8925,
+              "old": 31.7325,
+              "ret": 34.0275,
+              "cost": 63.6625
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 44452,
+              "old": 45220,
+              "ret": 46832,
+              "cost": 67803
+            },
+            "perRun": {
+              "base": 111.13,
+              "old": 113.05,
+              "ret": 117.08,
+              "cost": 169.5075
+            }
+          }
+        }
+      },
+      "default:kv_reset": {
+        "n": 400,
+        "totalTokens": {
+          "base": 218624.3621,
+          "old": 218197.0947,
+          "ret": 218657.3784,
+          "cost": 216969.3307
+        },
+        "throughput": {
+          "base": {
+            "rate": 9.109348,
+            "tokens": 546.5609
+          },
+          "old": {
+            "rate": 9.091546,
+            "tokens": 545.4927
+          },
+          "ret": {
+            "rate": 9.110724,
+            "tokens": 546.6434
+          },
+          "cost": {
+            "rate": 9.040389,
+            "tokens": 542.4233
+          }
+        },
+        "costVsBase": {
+          "wins": 130,
+          "ties": 0,
+          "losses": 270,
+          "meanPairedGainPct": -0.6324,
+          "totalTokenRatio": 0.99243,
+          "totalTokenGainPct": -0.757
+        },
+        "costVsOld": {
+          "wins": 142,
+          "ties": 0,
+          "losses": 258,
+          "meanPairedGainPct": -0.4349,
+          "totalTokenRatio": 0.994373,
+          "totalTokenGainPct": -0.5627
+        },
+        "costVsRet": {
+          "wins": 126,
+          "ties": 0,
+          "losses": 274,
+          "meanPairedGainPct": -0.6528,
+          "totalTokenRatio": 0.99228,
+          "totalTokenGainPct": -0.772
+        },
+        "movesStarted": {
+          "base": 5764,
+          "old": 6186,
+          "ret": 5936,
+          "cost": 4407,
+          "perRun": {
+            "base": 14.41,
+            "old": 15.465,
+            "ret": 14.84,
+            "cost": 11.0175
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 12931.5206,
+            "old": 14270.5592,
+            "ret": 13560.7599,
+            "cost": 13914.0265
+          },
+          "perRun": {
+            "base": 32.328801,
+            "old": 35.676398,
+            "ret": 33.9019,
+            "cost": 34.785066
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 4485,
+            "old": 4326,
+            "ret": 4248,
+            "cost": 2389
+          },
+          "perRun": {
+            "base": 11.2125,
+            "old": 10.815,
+            "ret": 10.62,
+            "cost": 5.9725
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 8531.2001,
+            "old": 8265.0254,
+            "ret": 8130.0329,
+            "cost": 7823.0338
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          },
+          "staging": {
+            "base": 296,
+            "old": 338,
+            "ret": 301,
+            "cost": 216
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 1774,
+              "old": 2142,
+              "ret": 1992,
+              "cost": 2070
+            },
+            "perRun": {
+              "base": 4.435,
+              "old": 5.355,
+              "ret": 4.98,
+              "cost": 5.175
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 6332,
+              "old": 7730,
+              "ret": 7036,
+              "cost": 6427
+            },
+            "perRun": {
+              "base": 15.83,
+              "old": 19.325,
+              "ret": 17.59,
+              "cost": 16.0675
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 23757,
+              "old": 26217,
+              "ret": 24913,
+              "cost": 25562
+            },
+            "perRun": {
+              "base": 59.3925,
+              "old": 65.5425,
+              "ret": 62.2825,
+              "cost": 63.905
+            }
+          }
+        }
+      },
+      "default:app_churn": {
+        "n": 400,
+        "totalTokens": {
+          "base": 145984.7064,
+          "old": 145974.3289,
+          "ret": 146110.1095,
+          "cost": 145992.704
+        },
+        "throughput": {
+          "base": {
+            "rate": 6.082696,
+            "tokens": 364.9618
+          },
+          "old": {
+            "rate": 6.082264,
+            "tokens": 364.9358
+          },
+          "ret": {
+            "rate": 6.087921,
+            "tokens": 365.2753
+          },
+          "cost": {
+            "rate": 6.083029,
+            "tokens": 364.9818
+          }
+        },
+        "costVsBase": {
+          "wins": 194,
+          "ties": 0,
+          "losses": 206,
+          "meanPairedGainPct": 0.0635,
+          "totalTokenRatio": 1.000055,
+          "totalTokenGainPct": 0.0055
+        },
+        "costVsOld": {
+          "wins": 192,
+          "ties": 0,
+          "losses": 208,
+          "meanPairedGainPct": 0.0674,
+          "totalTokenRatio": 1.000126,
+          "totalTokenGainPct": 0.0126
+        },
+        "costVsRet": {
+          "wins": 183,
+          "ties": 0,
+          "losses": 217,
+          "meanPairedGainPct": -0.0255,
+          "totalTokenRatio": 0.999196,
+          "totalTokenGainPct": -0.0804
+        },
+        "movesStarted": {
+          "base": 8606,
+          "old": 8662,
+          "ret": 8714,
+          "cost": 6176,
+          "perRun": {
+            "base": 21.515,
+            "old": 21.655,
+            "ret": 21.785,
+            "cost": 15.44
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 14867.6833,
+            "old": 15018.4613,
+            "ret": 15024.4488,
+            "cost": 14909.5963
+          },
+          "perRun": {
+            "base": 37.169208,
+            "old": 37.546153,
+            "ret": 37.561122,
+            "cost": 37.273991
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 7007,
+            "old": 6964,
+            "ret": 6801,
+            "cost": 4117
+          },
+          "perRun": {
+            "base": 17.5175,
+            "old": 17.41,
+            "ret": 17.0025,
+            "cost": 10.2925
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 11834.7064,
+            "old": 11755.235,
+            "ret": 11492.3262,
+            "cost": 10790.6917
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          },
+          "staging": {
+            "base": 352,
+            "old": 356,
+            "ret": 358,
+            "cost": 268
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 2314,
+              "old": 2377,
+              "ret": 2398,
+              "cost": 2329
+            },
+            "perRun": {
+              "base": 5.785,
+              "old": 5.9425,
+              "ret": 5.995,
+              "cost": 5.8225
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 4617,
+              "old": 4761,
+              "ret": 4774,
+              "cost": 5180
+            },
+            "perRun": {
+              "base": 11.5425,
+              "old": 11.9025,
+              "ret": 11.935,
+              "cost": 12.95
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 27314,
+              "old": 27591,
+              "ret": 27602,
+              "cost": 27391
+            },
+            "perRun": {
+              "base": 68.285,
+              "old": 68.9775,
+              "ret": 69.005,
+              "cost": 68.4775
+            }
+          }
+        }
+      },
+      "default:cycle_burst": {
+        "n": 400,
+        "totalTokens": {
+          "base": 215586.7131,
+          "old": 215727.0211,
+          "ret": 215852.3847,
+          "cost": 218557.2878
+        },
+        "throughput": {
+          "base": {
+            "rate": 8.98278,
+            "tokens": 538.9668
+          },
+          "old": {
+            "rate": 8.988626,
+            "tokens": 539.3176
+          },
+          "ret": {
+            "rate": 8.993849,
+            "tokens": 539.631
+          },
+          "cost": {
+            "rate": 9.106554,
+            "tokens": 546.3932
+          }
+        },
+        "costVsBase": {
+          "wins": 280,
+          "ties": 0,
+          "losses": 120,
+          "meanPairedGainPct": 1.4443,
+          "totalTokenRatio": 1.013779,
+          "totalTokenGainPct": 1.3779
+        },
+        "costVsOld": {
+          "wins": 279,
+          "ties": 0,
+          "losses": 121,
+          "meanPairedGainPct": 1.3771,
+          "totalTokenRatio": 1.01312,
+          "totalTokenGainPct": 1.312
+        },
+        "costVsRet": {
+          "wins": 278,
+          "ties": 0,
+          "losses": 122,
+          "meanPairedGainPct": 1.3117,
+          "totalTokenRatio": 1.012531,
+          "totalTokenGainPct": 1.2531
+        },
+        "movesStarted": {
+          "base": 16300,
+          "old": 16455,
+          "ret": 16669,
+          "cost": 10457,
+          "perRun": {
+            "base": 40.75,
+            "old": 41.1375,
+            "ret": 41.6725,
+            "cost": 26.1425
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 39012.8359,
+            "old": 39343.2409,
+            "ret": 39824.4239,
+            "cost": 36488.2582
+          },
+          "perRun": {
+            "base": 97.53209,
+            "old": 98.358102,
+            "ret": 99.56106,
+            "cost": 91.220645
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 13438,
+            "old": 13313,
+            "ret": 13241,
+            "cost": 6832
+          },
+          "perRun": {
+            "base": 33.595,
+            "old": 33.2825,
+            "ret": 33.1025,
+            "cost": 17.08
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 29585.1331,
+            "old": 29128.4447,
+            "ret": 28711.492,
+            "cost": 24536.522
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 1,
+            "old": 1,
+            "ret": 1,
+            "cost": 0
+          },
+          "staging": {
+            "base": 503,
+            "old": 517,
+            "ret": 526,
+            "cost": 151
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 8266,
+              "old": 8402,
+              "ret": 8567,
+              "cost": 5962
+            },
+            "perRun": {
+              "base": 20.665,
+              "old": 21.005,
+              "ret": 21.4175,
+              "cost": 14.905
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 21905,
+              "old": 22385,
+              "ret": 22743,
+              "cost": 21148
+            },
+            "perRun": {
+              "base": 54.7625,
+              "old": 55.9625,
+              "ret": 56.8575,
+              "cost": 52.87
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 71672,
+              "old": 72279,
+              "ret": 73163,
+              "cost": 67034
+            },
+            "perRun": {
+              "base": 179.18,
+              "old": 180.6975,
+              "ret": 182.9075,
+              "cost": 167.585
+            }
+          }
+        }
+      },
+      "default:telemetry_mix": {
+        "n": 400,
+        "totalTokens": {
+          "base": 166344.4887,
+          "old": 166201.9929,
+          "ret": 166417.5734,
+          "cost": 166215.1155
+        },
+        "throughput": {
+          "base": {
+            "rate": 6.93102,
+            "tokens": 415.8612
+          },
+          "old": {
+            "rate": 6.925083,
+            "tokens": 415.505
+          },
+          "ret": {
+            "rate": 6.934066,
+            "tokens": 416.0439
+          },
+          "cost": {
+            "rate": 6.92563,
+            "tokens": 415.5378
+          }
+        },
+        "costVsBase": {
+          "wins": 181,
+          "ties": 0,
+          "losses": 219,
+          "meanPairedGainPct": -0.0658,
+          "totalTokenRatio": 0.999222,
+          "totalTokenGainPct": -0.0778
+        },
+        "costVsOld": {
+          "wins": 188,
+          "ties": 0,
+          "losses": 212,
+          "meanPairedGainPct": 0.0126,
+          "totalTokenRatio": 1.000079,
+          "totalTokenGainPct": 0.0079
+        },
+        "costVsRet": {
+          "wins": 174,
+          "ties": 0,
+          "losses": 226,
+          "meanPairedGainPct": -0.1132,
+          "totalTokenRatio": 0.998783,
+          "totalTokenGainPct": -0.1217
+        },
+        "movesStarted": {
+          "base": 9036,
+          "old": 9242,
+          "ret": 9228,
+          "cost": 6323,
+          "perRun": {
+            "base": 22.59,
+            "old": 23.105,
+            "ret": 23.07,
+            "cost": 15.8075
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 19020.336,
+            "old": 19757.8959,
+            "ret": 19578.2688,
+            "cost": 18428.1108
+          },
+          "perRun": {
+            "base": 47.55084,
+            "old": 49.39474,
+            "ret": 48.945672,
+            "cost": 46.070277
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 7356,
+            "old": 7211,
+            "ret": 7024,
+            "cost": 3927
+          },
+          "perRun": {
+            "base": 18.39,
+            "old": 18.0275,
+            "ret": 17.56,
+            "cost": 9.8175
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 13757.8054,
+            "old": 13507.416,
+            "ret": 13173.745,
+            "cost": 11651.269
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          },
+          "staging": {
+            "base": 464,
+            "old": 482,
+            "ret": 485,
+            "cost": 419
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 2978,
+              "old": 3216,
+              "ret": 3186,
+              "cost": 3019
+            },
+            "perRun": {
+              "base": 7.445,
+              "old": 8.04,
+              "ret": 7.965,
+              "cost": 7.5475
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 9025,
+              "old": 9780,
+              "ret": 9472,
+              "cost": 8835
+            },
+            "perRun": {
+              "base": 22.5625,
+              "old": 24.45,
+              "ret": 23.68,
+              "cost": 22.0875
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 34943,
+              "old": 36298,
+              "ret": 35968,
+              "cost": 33855
+            },
+            "perRun": {
+              "base": 87.3575,
+              "old": 90.745,
+              "ret": 89.92,
+              "cost": 84.6375
+            }
+          }
+        }
+      },
+      "mixed:random": {
+        "n": 400,
+        "totalTokens": {
+          "base": 299026.4021,
+          "old": 298979.5125,
+          "ret": 298340.651,
+          "cost": 256984.6789
+        },
+        "throughput": {
+          "base": {
+            "rate": 12.459433,
+            "tokens": 747.566
+          },
+          "old": {
+            "rate": 12.45748,
+            "tokens": 747.4488
+          },
+          "ret": {
+            "rate": 12.43086,
+            "tokens": 745.8516
+          },
+          "cost": {
+            "rate": 10.707695,
+            "tokens": 642.4617
+          }
+        },
+        "costVsBase": {
+          "wins": 9,
+          "ties": 5,
+          "losses": 386,
+          "meanPairedGainPct": -14.2362,
+          "totalTokenRatio": 0.859405,
+          "totalTokenGainPct": -14.0595
+        },
+        "costVsOld": {
+          "wins": 9,
+          "ties": 5,
+          "losses": 386,
+          "meanPairedGainPct": -14.2216,
+          "totalTokenRatio": 0.859539,
+          "totalTokenGainPct": -14.0461
+        },
+        "costVsRet": {
+          "wins": 16,
+          "ties": 0,
+          "losses": 384,
+          "meanPairedGainPct": -14.0496,
+          "totalTokenRatio": 0.86138,
+          "totalTokenGainPct": -13.862
+        },
+        "movesStarted": {
+          "base": 2128,
+          "old": 2184,
+          "ret": 2716,
+          "cost": 3204,
+          "perRun": {
+            "base": 5.32,
+            "old": 5.46,
+            "ret": 6.79,
+            "cost": 8.01
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 26736.1379,
+            "old": 27272.842,
+            "ret": 30444.0773,
+            "cost": 59562.1798
+          },
+          "perRun": {
+            "base": 66.840345,
+            "old": 68.182105,
+            "ret": 76.110193,
+            "cost": 148.90545
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 1171,
+            "old": 1163,
+            "ret": 1181,
+            "cost": 1146
+          },
+          "perRun": {
+            "base": 2.9275,
+            "old": 2.9075,
+            "ret": 2.9525,
+            "cost": 2.865
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 9912.1518,
+            "old": 9921.9496,
+            "ret": 9674.8262,
+            "cost": 26245.157
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 6,
+            "old": 6,
+            "ret": 1,
+            "cost": 18
+          },
+          "staging": {
+            "base": 130,
+            "old": 127,
+            "ret": 123,
+            "cost": 667
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 636,
+              "old": 676,
+              "ret": 968,
+              "cost": 1608
+            },
+            "perRun": {
+              "base": 1.59,
+              "old": 1.69,
+              "ret": 2.42,
+              "cost": 4.02
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 6385,
+              "old": 6645,
+              "ret": 8150,
+              "cost": 18147
+            },
+            "perRun": {
+              "base": 15.9625,
+              "old": 16.6125,
+              "ret": 20.375,
+              "cost": 45.3675
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 24559,
+              "old": 25052,
+              "ret": 27965,
+              "cost": 54712
+            },
+            "perRun": {
+              "base": 61.3975,
+              "old": 62.63,
+              "ret": 69.9125,
+              "cost": 136.78
+            }
+          }
+        }
+      },
+      "mixed:kv_reset": {
+        "n": 400,
+        "totalTokens": {
+          "base": 230432.498,
+          "old": 230555.2441,
+          "ret": 230604.2992,
+          "cost": 225417.2051
+        },
+        "throughput": {
+          "base": {
+            "rate": 9.601354,
+            "tokens": 576.0812
+          },
+          "old": {
+            "rate": 9.606469,
+            "tokens": 576.3881
+          },
+          "ret": {
+            "rate": 9.608512,
+            "tokens": 576.5107
+          },
+          "cost": {
+            "rate": 9.392384,
+            "tokens": 563.543
+          }
+        },
+        "costVsBase": {
+          "wins": 32,
+          "ties": 0,
+          "losses": 368,
+          "meanPairedGainPct": -2.234,
+          "totalTokenRatio": 0.978235,
+          "totalTokenGainPct": -2.1765
+        },
+        "costVsOld": {
+          "wins": 31,
+          "ties": 0,
+          "losses": 369,
+          "meanPairedGainPct": -2.2828,
+          "totalTokenRatio": 0.977714,
+          "totalTokenGainPct": -2.2286
+        },
+        "costVsRet": {
+          "wins": 24,
+          "ties": 0,
+          "losses": 376,
+          "meanPairedGainPct": -2.3205,
+          "totalTokenRatio": 0.977507,
+          "totalTokenGainPct": -2.2493
+        },
+        "movesStarted": {
+          "base": 4705,
+          "old": 4890,
+          "ret": 4794,
+          "cost": 3268,
+          "perRun": {
+            "base": 11.7625,
+            "old": 12.225,
+            "ret": 11.985,
+            "cost": 8.17
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 11143.4141,
+            "old": 11814.0221,
+            "ret": 11368.7645,
+            "cost": 14253.6851
+          },
+          "perRun": {
+            "base": 27.858535,
+            "old": 29.535055,
+            "ret": 28.421911,
+            "cost": 35.634213
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 3911,
+            "old": 3810,
+            "ret": 3703,
+            "cost": 2020
+          },
+          "perRun": {
+            "base": 9.7775,
+            "old": 9.525,
+            "ret": 9.2575,
+            "cost": 5.05
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 7860.0479,
+            "old": 7704.371,
+            "ret": 7497.5276,
+            "cost": 9372.1817
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 3,
+            "old": 6,
+            "ret": 4,
+            "cost": 8
+          },
+          "staging": {
+            "base": 307,
+            "old": 306,
+            "ret": 302,
+            "cost": 430
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 976,
+              "old": 1037,
+              "ret": 998,
+              "cost": 1169
+            },
+            "perRun": {
+              "base": 2.44,
+              "old": 2.5925,
+              "ret": 2.495,
+              "cost": 2.9225
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 1812,
+              "old": 2043,
+              "ret": 1845,
+              "cost": 2824
+            },
+            "perRun": {
+              "base": 4.53,
+              "old": 5.1075,
+              "ret": 4.6125,
+              "cost": 7.06
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 10236,
+              "old": 10852,
+              "ret": 10443,
+              "cost": 13093
+            },
+            "perRun": {
+              "base": 25.59,
+              "old": 27.13,
+              "ret": 26.1075,
+              "cost": 32.7325
+            }
+          }
+        }
+      },
+      "mixed:app_churn": {
+        "n": 400,
+        "totalTokens": {
+          "base": 167617.7966,
+          "old": 168081.7863,
+          "ret": 167920.192,
+          "cost": 159380.1931
+        },
+        "throughput": {
+          "base": {
+            "rate": 6.984075,
+            "tokens": 419.0445
+          },
+          "old": {
+            "rate": 7.003408,
+            "tokens": 420.2045
+          },
+          "ret": {
+            "rate": 6.996675,
+            "tokens": 419.8005
+          },
+          "cost": {
+            "rate": 6.640841,
+            "tokens": 398.4505
+          }
+        },
+        "costVsBase": {
+          "wins": 42,
+          "ties": 0,
+          "losses": 358,
+          "meanPairedGainPct": -4.7666,
+          "totalTokenRatio": 0.950855,
+          "totalTokenGainPct": -4.9145
+        },
+        "costVsOld": {
+          "wins": 35,
+          "ties": 0,
+          "losses": 365,
+          "meanPairedGainPct": -5.0615,
+          "totalTokenRatio": 0.94823,
+          "totalTokenGainPct": -5.177
+        },
+        "costVsRet": {
+          "wins": 39,
+          "ties": 0,
+          "losses": 361,
+          "meanPairedGainPct": -4.9619,
+          "totalTokenRatio": 0.949143,
+          "totalTokenGainPct": -5.0857
+        },
+        "movesStarted": {
+          "base": 11015,
+          "old": 11285,
+          "ret": 11201,
+          "cost": 6922,
+          "perRun": {
+            "base": 27.5375,
+            "old": 28.2125,
+            "ret": 28.0025,
+            "cost": 17.305
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 35190.5882,
+            "old": 35762.1291,
+            "ret": 35603.1863,
+            "cost": 39124.9668
+          },
+          "perRun": {
+            "base": 87.976471,
+            "old": 89.405323,
+            "ret": 89.007966,
+            "cost": 97.812417
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 8385,
+            "old": 8347,
+            "ret": 8213,
+            "cost": 4067
+          },
+          "perRun": {
+            "base": 20.9625,
+            "old": 20.8675,
+            "ret": 20.5325,
+            "cost": 10.1675
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 22224.7752,
+            "old": 21886.2053,
+            "ret": 21678.2733,
+            "cost": 23634.576
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 45,
+            "old": 48,
+            "ret": 53,
+            "cost": 91
+          },
+          "staging": {
+            "base": 1269,
+            "old": 1297,
+            "ret": 1277,
+            "cost": 1011
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 2461,
+              "old": 2588,
+              "ret": 2587,
+              "cost": 2692
+            },
+            "perRun": {
+              "base": 6.1525,
+              "old": 6.47,
+              "ret": 6.4675,
+              "cost": 6.73
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 5748,
+              "old": 6088,
+              "ret": 6063,
+              "cost": 7838
+            },
+            "perRun": {
+              "base": 14.37,
+              "old": 15.22,
+              "ret": 15.1575,
+              "cost": 19.595
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 32325,
+              "old": 32850,
+              "ret": 32704,
+              "cost": 35939
+            },
+            "perRun": {
+              "base": 80.8125,
+              "old": 82.125,
+              "ret": 81.76,
+              "cost": 89.8475
+            }
+          }
+        }
+      },
+      "mixed:cycle_burst": {
+        "n": 400,
+        "totalTokens": {
+          "base": 208675.6905,
+          "old": 209652.317,
+          "ret": 209996.2311,
+          "cost": 184179.8155
+        },
+        "throughput": {
+          "base": {
+            "rate": 8.69482,
+            "tokens": 521.6892
+          },
+          "old": {
+            "rate": 8.735513,
+            "tokens": 524.1308
+          },
+          "ret": {
+            "rate": 8.749843,
+            "tokens": 524.9906
+          },
+          "cost": {
+            "rate": 7.674159,
+            "tokens": 460.4495
+          }
+        },
+        "costVsBase": {
+          "wins": 2,
+          "ties": 0,
+          "losses": 398,
+          "meanPairedGainPct": -11.7651,
+          "totalTokenRatio": 0.882613,
+          "totalTokenGainPct": -11.7387
+        },
+        "costVsOld": {
+          "wins": 3,
+          "ties": 0,
+          "losses": 397,
+          "meanPairedGainPct": -12.178,
+          "totalTokenRatio": 0.878501,
+          "totalTokenGainPct": -12.1499
+        },
+        "costVsRet": {
+          "wins": 2,
+          "ties": 0,
+          "losses": 398,
+          "meanPairedGainPct": -12.32,
+          "totalTokenRatio": 0.877062,
+          "totalTokenGainPct": -12.2938
+        },
+        "movesStarted": {
+          "base": 14554,
+          "old": 14762,
+          "ret": 15039,
+          "cost": 9026,
+          "perRun": {
+            "base": 36.385,
+            "old": 36.905,
+            "ret": 37.5975,
+            "cost": 22.565
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 58384.2613,
+            "old": 59095.1493,
+            "ret": 59887.686,
+            "cost": 72967.8072
+          },
+          "perRun": {
+            "base": 145.960653,
+            "old": 147.737873,
+            "ret": 149.719215,
+            "cost": 182.419518
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 12035,
+            "old": 11890,
+            "ret": 11736,
+            "cost": 5362
+          },
+          "perRun": {
+            "base": 30.0875,
+            "old": 29.725,
+            "ret": 29.34,
+            "cost": 13.405
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 40273.4918,
+            "old": 39605.0611,
+            "ret": 38951.8715,
+            "cost": 45665.5717
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 17,
+            "old": 23,
+            "ret": 32,
+            "cost": 201
+          },
+          "staging": {
+            "base": 1489,
+            "old": 1488,
+            "ret": 1501,
+            "cost": 879
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 5813,
+              "old": 5944,
+              "ret": 6189,
+              "cost": 4913
+            },
+            "perRun": {
+              "base": 14.5325,
+              "old": 14.86,
+              "ret": 15.4725,
+              "cost": 12.2825
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 16343,
+              "old": 16732,
+              "ret": 17042,
+              "cost": 20550
+            },
+            "perRun": {
+              "base": 40.8575,
+              "old": 41.83,
+              "ret": 42.605,
+              "cost": 51.375
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 53630,
+              "old": 54283,
+              "ret": 55011,
+              "cost": 67026
+            },
+            "perRun": {
+              "base": 134.075,
+              "old": 135.7075,
+              "ret": 137.5275,
+              "cost": 167.565
+            }
+          }
+        }
+      },
+      "mixed:telemetry_mix": {
+        "n": 400,
+        "totalTokens": {
+          "base": 169804.3641,
+          "old": 169775.2585,
+          "ret": 170070.0145,
+          "cost": 165149.5614
+        },
+        "throughput": {
+          "base": {
+            "rate": 7.075182,
+            "tokens": 424.5109
+          },
+          "old": {
+            "rate": 7.073969,
+            "tokens": 424.4381
+          },
+          "ret": {
+            "rate": 7.086251,
+            "tokens": 425.175
+          },
+          "cost": {
+            "rate": 6.881232,
+            "tokens": 412.8739
+          }
+        },
+        "costVsBase": {
+          "wins": 93,
+          "ties": 0,
+          "losses": 307,
+          "meanPairedGainPct": -2.218,
+          "totalTokenRatio": 0.972587,
+          "totalTokenGainPct": -2.7413
+        },
+        "costVsOld": {
+          "wins": 92,
+          "ties": 0,
+          "losses": 308,
+          "meanPairedGainPct": -2.2017,
+          "totalTokenRatio": 0.972754,
+          "totalTokenGainPct": -2.7246
+        },
+        "costVsRet": {
+          "wins": 82,
+          "ties": 0,
+          "losses": 318,
+          "meanPairedGainPct": -2.3586,
+          "totalTokenRatio": 0.971068,
+          "totalTokenGainPct": -2.8932
+        },
+        "movesStarted": {
+          "base": 8713,
+          "old": 8961,
+          "ret": 8910,
+          "cost": 5712,
+          "perRun": {
+            "base": 21.7825,
+            "old": 22.4025,
+            "ret": 22.275,
+            "cost": 14.28
+          }
+        },
+        "gb": {
+          "total": {
+            "base": 32161.9659,
+            "old": 33773.1669,
+            "ret": 32915.3112,
+            "cost": 33511.891
+          },
+          "perRun": {
+            "base": 80.404915,
+            "old": 84.432917,
+            "ret": 82.288278,
+            "cost": 83.779728
+          }
+        },
+        "forced": {
+          "total": {
+            "base": 6916,
+            "old": 6832,
+            "ret": 6618,
+            "cost": 3404
+          },
+          "perRun": {
+            "base": 17.29,
+            "old": 17.08,
+            "ret": 16.545,
+            "cost": 8.51
+          }
+        },
+        "forcedGb": {
+          "total": {
+            "base": 19360.5389,
+            "old": 18901.1289,
+            "ret": 18658.3601,
+            "cost": 19101.4404
+          }
+        },
+        "fallbacks": {
+          "pressure": {
+            "base": 56,
+            "old": 82,
+            "ret": 81,
+            "cost": 104
+          },
+          "staging": {
+            "base": 905,
+            "old": 925,
+            "ret": 880,
+            "cost": 745
+          },
+          "short": {
+            "base": 0,
+            "old": 0,
+            "ret": 0,
+            "cost": 0
+          }
+        },
+        "churn": {
+          "definition": "layer-ownership rapid reversal: changed layer returns to its prior slot within 5s",
+          "reversalMoves": {
+            "total": {
+              "base": 2351,
+              "old": 2521,
+              "ret": 2485,
+              "cost": 2447
+            },
+            "perRun": {
+              "base": 5.8775,
+              "old": 6.3025,
+              "ret": 6.2125,
+              "cost": 6.1175
+            }
+          },
+          "reversalLayers": {
+            "total": {
+              "base": 7589,
+              "old": 8453,
+              "ret": 7938,
+              "cost": 7500
+            },
+            "perRun": {
+              "base": 18.9725,
+              "old": 21.1325,
+              "ret": 19.845,
+              "cost": 18.75
+            }
+          },
+          "movedLayers": {
+            "total": {
+              "base": 29543,
+              "old": 31023,
+              "ret": 30235,
+              "cost": 30783
+            },
+            "perRun": {
+              "base": 73.8575,
+              "old": 77.5575,
+              "ret": 75.5875,
+              "cost": 76.9575
+            }
+          }
+        }
+      }
+    }
+  }
+}

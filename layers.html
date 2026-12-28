@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layer search · GPU Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f7;color:#142d36;font:14px/1.55 Segoe UI,sans-serif;margin:auto;max-width:1320px;padding:25px 4%;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:305px minmax(0,1fr);gap:18px;align-items:start}
+section,form{background:white;padding:21px;border:1px solid #d9e3e8;border-radius:14px;margin-bottom:16px;overflow:auto}
+h1,h2,p{margin:0 0 10px}h1{font-size:32px;letter-spacing:-1px;margin-top:12px}h2{font-size:18px}
+p,small,label{color:#526776}label{display:block;font-size:13px;margin-bottom:11px}
+a{color:#126452}input,select,button{border:1px solid #cfdce2;padding:9px 10px;border-radius:7px;background:white;color:#173645;font:600 13px Segoe UI,sans-serif;width:100%;margin-top:4px}
+select,button{cursor:pointer}button{background:#106e5b;color:white;border:0;padding:12px}
+button:hover{background:#124b43}button:disabled{opacity:.5}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.badge{border-radius:15px;background:#def5ec;color:#09684d;padding:5px 12px;font-weight:600}
+.big{font-size:34px;letter-spacing:-1px;color:#087660}.bar{height:14px;display:flex;border-radius:5px;overflow:hidden;margin:5px 0 14px}
+.bar i{box-shadow:inset -1px 0 white}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}
+th,td{padding:8px;border-bottom:1px solid #e3ebee}th:first-child,td:first-child{text-align:left}
+th{color:#647683;font-size:12px}summary{cursor:pointer;font-weight:600}
+svg{display:block;min-width:450px;width:100%}svg text{font:12px Segoe UI;fill:#566d79}
+#download{width:auto;padding:6px 12px;background:#ecf8f4;color:#106e5b}
+@media(max-width:800px){main{grid-template-columns:1fr}#slots{display:grid;grid-template-columns:1fr 1fr;gap:7px}}
+</style>
+<header><a href="GPU Lab.html">← GPU Lab</a><span class="badge">Offline · Simulation</span></header>
+<h1>Layer search</h1><p>Can a scheduler discover a faster split? Compare a feedback search with every whole-layer distribution.</p>
+<main><form id="params">
+<label>Experiment<select id="preset"></select></label>
+<div id="slots"></div>
+<div class="pair">
+<label>Model<select id="model"><option>70</option><option>32</option><option>14</option><option>7</option></select></label>
+<label>Quantization<select id="quant"><option value="0">Q4_K_M</option><option value="1">Q5_K_M</option><option value="2">Q8_0</option></select></label>
+<label>Context tokens<input id="context" type="number" required min="1" max="32768"></label>
+<label>Reserve GB / GPU<input id="reserve" type="number" step="0.01" min="0" max="32" required></label>
+</div>
+<label>Mode<select id="policy"><option value="realistic">Realistic</option><option value="experimental">Experimental</option><option value="theoretical">Theoretical</option></select></label>
+<label>Timing<select id="timing"><option value="fit">Single-GPU calibration</option><option value="raw">55% nominal bandwidth</option></select></label>
+<button>Run layer search →</button>
+<p style="margin:13px 0 0"><small>GPU memory only · One sequence · Fixed slot order · 12 GB/s link. The 70B model is Llama 3.3. Smaller models are Qwen2.5.</small></p>
+</form><div>
+<div id="report" aria-live="polite"></div>
+<section><div class="row"><h2>Published comparison</h2><span class="badge">Original experiment only</span></div>
+<div id="reveal"></div></section>
+<section><details><summary>How to interpret this search</summary>
+<p>Each GPU takes one contiguous range of equal-cost layers. A zero leaves the slot idle. VRAM includes weights, FP16 KV and the reserve. The default is approximated by usable capacity. A local search moves layers between slots in successively smaller steps, retaining improvements. A separate enumeration checks the answer.</p>
+<p>Within timing ties, the search prefers more even counts and then earlier slots. Identical GPUs cost the same per layer. The precise division between them has little support from this model. Transfers, mixed backends and kernel speeds are estimates. No physical kernel or model runs here.</p>
+<p>Saved run · <a href="layer_predictions.json">Predictions</a> · <a href="layer_distributions.csv">Feasible trials</a> · <a href="layer_comparison.json">Scoring</a></p>
+</details></section>
+</div></main>
+<script id="core">/*CORE*/</script>
+<script>
+const bundle=/*INPUT*/
+const by=id=>document.getElementById(id)
+const palette=['#109678','#4878cb','#925cc2','#ce7331']
+const names=['Three cards · short context','Without calibration','More reserved VRAM','Longer context','Four cards · mixed vendors']
+const menus=Object.entries(bundle.profiles).sort((a,b)=>a[1].vendor.localeCompare(b[1].vendor)||a[1].name.localeCompare(b[1].name)).map(([k,p])=>'<option value="'+k+'">'+p.vendor+' '+p.name+' · '+p.vram_gb+' GB</option>').join('')
+by('slots').innerHTML=palette.map((c,i)=>'<label><b style="color:'+c+'">■</b> Slot '+(i+1)+'<select id="slot'+i+'"><option value="">Empty</option>'+menus+'</select></label>').join('')
+by('preset').innerHTML=bundle.jobs.map((x,i)=>'<option value="'+i+'">'+names[i]+'</option>').join('')+'<option value="custom" disabled>Custom</option>'
+const workerURL=URL.createObjectURL(new Blob([by('core').textContent,
+  ';onmessage=({data:d})=>{try{postMessage(layerExperiment(d.profiles,d.o,d.cards,true))}catch(e){postMessage({error:e.message})}}'],{type:'text/javascript'}))
+let worker
+function preset(){
+ const x=bundle.jobs[+by('preset').value]
+ palette.forEach((_,i)=>by('slot'+i).value=x.cards[i]||'')
+ for(const k of ['model','quant','context','reserve','policy'])by(k).value=x[k]??defaults[k]
+ by('timing').value=x.raw?'raw':'fit'
+ start()
+}
+function start(){
+ worker?.terminate()
+ const report=by('report')
+ const cards=palette.map((_,i)=>by('slot'+i).value).filter(Boolean)
+ const o={model:by('model').value,quant:+by('quant').value,context:+by('context').value,reserve:+by('reserve').value,policy:by('policy').value}
+ const profiles=JSON.parse(JSON.stringify(bundle.profiles))
+ if(by('timing').value==='raw')for(const p of Object.values(profiles)){delete p.cal_r;delete p.cal_overhead_ms}
+ report.innerHTML='<section>Checking distributions…</section>'
+ worker=new Worker(workerURL)
+ worker.onerror=()=>report.textContent='Could not start the local search worker.'
+ worker.onmessage=({data:r})=>{
+   worker.terminate()
+   if(r.error){report.textContent=r.error;return}
+   render(r)
+ }
+ worker.postMessage({o,cards,profiles})
+}
+function line(title,x){
+ return '<div class="row"><b>'+title+'</b><span>'+x.layers.join(' / ')+' layers · <b>'+x.rate.toFixed(3)+' t/s</b></span></div><div class="bar">'+x.layers.map((k,i)=>'<i style="flex:'+k+';background:'+palette[i]+'"></i>').join('')+'</div>'
+}
+function render(r){
+ const best=r.all||r.any
+ const counts=r.tested.toLocaleString()+' distributions · '+r.valid.toLocaleString()+' fit · '+(r.all?.valid||0).toLocaleString()+' use every card'
+ const header='<section><div class="row"><h2>'+r.cards.join(' + ')+'</h2><button id="download">Export feasible splits</button></div><p>'+counts+'</p>'
+ if(!best){by('report').innerHTML='<section>'+counts+'<p>Insufficient GPU memory. Reduce context or quantization, or add a GPU.</p></section>';return}
+ const trace=best.walk
+ let html=header+'<div class="row"><b class="big">'+(best.gain==null?'No baseline':(best.gain>=0?'+':'')+best.gain.toFixed(2)+'%')+'</b><span>'+ (r.all?'All cards active':'Idle cards allowed')+' vs capacity split</span></div>'
+ html+=(r.initial?line('Capacity',r.initial):'')+(r.all?line('All active',r.all.best):'')+line('Idle allowed',r.any.best)
+ html+='<small>Layer limits · '+r.caps.join(' / ')+' &nbsp; · &nbsp; '+best.ties+' equally fast split(s) in headline search</small></section>'
+ const points=new Map()
+ for(const x of r.rows)if(x.active===best.best.active&&!points.has(x.layers[0]))points.set(x.layers[0],x)
+ const rates=[...points.values()].map(x=>x.rate),lo=Math.min(...rates),hi=Math.max(...rates)
+ const first=Math.min(...points.keys()),last=Math.max(...points.keys())
+ const dots=[...points].sort((a,b)=>a[0]-b[0]).map(([k,x])=>[62+570*(k-first)/Math.max(1,last-first),160-130*(x.rate-lo)/Math.max(.000001,hi-lo),x])
+ html+='<section><h2>Best speed by first GPU layer count</h2><p>'+best.best.active+' active card(s) · Hover for distribution and tokens/s</p><svg viewBox="0 0 680 205"><path d="M54 20V170H650" fill="none" stroke="#ccd8db"/><text x="0" y="34">'+hi.toFixed(2)+'</text><text x="0" y="161">'+lo.toFixed(2)+'</text><text x="58" y="190">'+first+'</text><text x="625" y="190">'+last+'</text><text x="265" y="190">Layers on '+r.cards[0]+'</text><polyline fill="none" stroke="#109678" stroke-width="2" points="'+dots.map(([x,y])=>x+','+y).join(' ')+'"/>'+dots.map(([x,y,p])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+(p===best.best?'#ce7331':'#109678')+'"><title>'+p.layers.join('/')+' · '+p.rate.toFixed(3)+' t/s</title></circle>').join('')+'</svg></section>'
+ if(trace)html+='<section><h2>Adaptive search path</h2><p>'+trace.probed+' feasible probes · '+(best.verified?'Matched exhaustive optimum':'Local optimum only')+'</p><table><tr><th>Step</th><th>Layer counts</th><th>Tokens/s</th></tr>'+trace.path.map((x,i)=>'<tr><td>'+i+'</td><td>'+x.layers.join(' / ')+'</td><td>'+x.rate.toFixed(4)+'</td></tr>').join('')+'</table></section>'
+ by('report').innerHTML=html
+ by('download').onclick=()=>{
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob([[r.cards.join(',')+',tokens_per_second',...r.rows.map(x=>x.layers.join(',')+','+x.rate)].join('\n')],{type:'text/csv'}))
+   a.download='splits.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }
+}
+by('params').onsubmit=e=>{e.preventDefault();start()}
+by('params').onchange=e=>{if(e.target===by('preset'))preset();else{by('preset').value='custom';worker?.terminate();by('report').textContent='Inputs changed. Run the search to refresh.'}}
+preset()
+</script>
+<script>
+const comparison=/*SCORE*/
+by('reveal').innerHTML=comparison?'<p>RTX 3090 + two 3060s, 32B Q8 · <a href="'+comparison.source+'">Published run</a> '+comparison.observed_gain.toFixed(2)+'% · Saved prediction '+comparison.predicted_gain.toFixed(2)+'%.</p><p>The reported ratio '+comparison.reference_ratio+' maps approximately to '+comparison.approx_layers.join('/')+' whole layers. Actual layer counts were not logged. The search runs separately from scoring.</p>':'Run score_layers.py and rebuild to show the reference.'
+</script></html>

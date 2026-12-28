@@ -1,0 +1,961 @@
+{
+  "meta": {
+    "mode": "single-pass",
+    "seconds": 60,
+    "patterns": [
+      "migration",
+      "cascade",
+      "random",
+      "variable"
+    ],
+    "seeds": {
+      "first": 80001,
+      "last": 80500,
+      "count": 500
+    },
+    "rigs": {
+      "default": {
+        "cards": [
+          "3090",
+          "3060",
+          "3060"
+        ]
+      },
+      "mixed": {
+        "cards": [
+          "3090",
+          "RX6800",
+          "A770"
+        ]
+      }
+    },
+    "primaryVariant": "contention25",
+    "variants": {
+      "contention0": {
+        "overlap": true,
+        "contention": 0,
+        "syncMs": 10
+      },
+      "contention25": {
+        "overlap": true,
+        "contention": 0.25,
+        "syncMs": 10
+      },
+      "contention50": {
+        "overlap": true,
+        "contention": 0.5,
+        "syncMs": 10
+      },
+      "contention75": {
+        "overlap": true,
+        "contention": 0.75,
+        "syncMs": 10
+      },
+      "zeroOverlap": {
+        "overlap": false
+      }
+    },
+    "pairCount": 4000,
+    "comparisonsPerVariant": 4000,
+    "baseline": "frozen hybrid.createHybrid({gate}) blocking transfers via liveRig learned callback",
+    "noRetraining": true,
+    "syncMsNote": "setup and sync tail block; only middle transfer overlaps",
+    "verification": {
+      "seconds": 60,
+      "patterns": [
+        "migration",
+        "cascade",
+        "random",
+        "variable"
+      ],
+      "seeds": {
+        "first": 80001,
+        "last": 80500,
+        "count": 500
+      },
+      "traceCount": 2000,
+      "uniqueTraceHashes": 2000,
+      "overlapWithTraining": 0,
+      "overlapWithPreviousTests": 0,
+      "trainingHashesCompared": 996,
+      "previousTestHashesCompared": 2000,
+      "previousTestSeeds": {
+        "first": 50001,
+        "last": 50500,
+        "count": 500
+      },
+      "prefixSeconds": 60,
+      "ok": true
+    },
+    "variantComparisons": 20000
+  },
+  "primary": {
+    "overall": {
+      "n": 4000,
+      "throughputRatio": 1.022291,
+      "wins": 3633,
+      "ties": 367,
+      "losses": 0,
+      "baselineRate": 12.448867,
+      "asyncRate": 12.726366,
+      "overlapSeconds": 10850.8359,
+      "overlapSecPerRun": 2.712709,
+      "overlapTokens": 66599.7969,
+      "moves": {
+        "started": 22820,
+        "async": 11779,
+        "blocking": 11041
+      },
+      "movesPerRun": {
+        "started": 5.705,
+        "async": 2.9447,
+        "blocking": 2.7603
+      },
+      "fallbacks": {
+        "forced": 9270,
+        "staging": 1771,
+        "pressure": 129,
+        "short": 0
+      }
+    },
+    "byRig": {
+      "default": {
+        "n": 2000,
+        "throughputRatio": 1.018555,
+        "wins": 1935,
+        "ties": 65,
+        "losses": 0,
+        "baselineRate": 12.494236,
+        "asyncRate": 12.726062,
+        "overlapSeconds": 4189.2772,
+        "overlapSecPerRun": 2.094639,
+        "overlapTokens": 27819.0522,
+        "moves": {
+          "started": 13543,
+          "async": 7046,
+          "blocking": 6497
+        },
+        "movesPerRun": {
+          "started": 6.7715,
+          "async": 3.523,
+          "blocking": 3.2485
+        },
+        "fallbacks": {
+          "forced": 5362,
+          "staging": 1135,
+          "pressure": 37,
+          "short": 0
+        }
+      },
+      "mixed": {
+        "n": 2000,
+        "throughputRatio": 1.026055,
+        "wins": 1698,
+        "ties": 302,
+        "losses": 0,
+        "baselineRate": 12.403497,
+        "asyncRate": 12.72667,
+        "overlapSeconds": 6661.5587,
+        "overlapSecPerRun": 3.330779,
+        "overlapTokens": 38780.7447,
+        "moves": {
+          "started": 9277,
+          "async": 4733,
+          "blocking": 4544
+        },
+        "movesPerRun": {
+          "started": 4.6385,
+          "async": 2.3665,
+          "blocking": 2.272
+        },
+        "fallbacks": {
+          "forced": 3908,
+          "staging": 636,
+          "pressure": 92,
+          "short": 0
+        }
+      }
+    },
+    "byPattern": {
+      "migration": {
+        "n": 1000,
+        "throughputRatio": 1.024317,
+        "wins": 911,
+        "ties": 89,
+        "losses": 0,
+        "baselineRate": 11.803327,
+        "asyncRate": 12.090352,
+        "overlapSeconds": 2923.9201,
+        "overlapSecPerRun": 2.92392,
+        "overlapTokens": 17221.5352,
+        "moves": {
+          "started": 4686,
+          "async": 2938,
+          "blocking": 1748
+        },
+        "movesPerRun": {
+          "started": 4.686,
+          "async": 2.938,
+          "blocking": 1.748
+        },
+        "fallbacks": {
+          "forced": 1442,
+          "staging": 306,
+          "pressure": 31,
+          "short": 0
+        }
+      },
+      "cascade": {
+        "n": 1000,
+        "throughputRatio": 1.03276,
+        "wins": 968,
+        "ties": 32,
+        "losses": 0,
+        "baselineRate": 13.019076,
+        "asyncRate": 13.445575,
+        "overlapSeconds": 3930.143,
+        "overlapSecPerRun": 3.930143,
+        "overlapTokens": 25589.9498,
+        "moves": {
+          "started": 7273,
+          "async": 4327,
+          "blocking": 2946
+        },
+        "movesPerRun": {
+          "started": 7.273,
+          "async": 4.327,
+          "blocking": 2.946
+        },
+        "fallbacks": {
+          "forced": 2428,
+          "staging": 518,
+          "pressure": 69,
+          "short": 0
+        }
+      },
+      "random": {
+        "n": 1000,
+        "throughputRatio": 1.01809,
+        "wins": 925,
+        "ties": 75,
+        "losses": 0,
+        "baselineRate": 12.235128,
+        "asyncRate": 12.456459,
+        "overlapSeconds": 2321.4564,
+        "overlapSecPerRun": 2.321456,
+        "overlapTokens": 13279.8935,
+        "moves": {
+          "started": 6561,
+          "async": 2650,
+          "blocking": 3911
+        },
+        "movesPerRun": {
+          "started": 6.561,
+          "async": 2.65,
+          "blocking": 3.911
+        },
+        "fallbacks": {
+          "forced": 3308,
+          "staging": 603,
+          "pressure": 10,
+          "short": 0
+        }
+      },
+      "variable": {
+        "n": 1000,
+        "throughputRatio": 1.01375,
+        "wins": 829,
+        "ties": 171,
+        "losses": 0,
+        "baselineRate": 12.737937,
+        "asyncRate": 12.913077,
+        "overlapSeconds": 1675.3164,
+        "overlapSecPerRun": 1.675316,
+        "overlapTokens": 10508.4184,
+        "moves": {
+          "started": 4300,
+          "async": 1864,
+          "blocking": 2436
+        },
+        "movesPerRun": {
+          "started": 4.3,
+          "async": 1.864,
+          "blocking": 2.436
+        },
+        "fallbacks": {
+          "forced": 2092,
+          "staging": 344,
+          "pressure": 19,
+          "short": 0
+        }
+      }
+    },
+    "byRigPattern": {
+      "default:migration": {
+        "n": 500,
+        "throughputRatio": 1.017514,
+        "wins": 486,
+        "ties": 14,
+        "losses": 0,
+        "baselineRate": 12.038339,
+        "asyncRate": 12.249173,
+        "overlapSeconds": 1009.3927,
+        "overlapSecPerRun": 2.018785,
+        "overlapTokens": 6325.0135,
+        "moves": {
+          "started": 2757,
+          "async": 1680,
+          "blocking": 1077
+        },
+        "movesPerRun": {
+          "started": 5.514,
+          "async": 3.36,
+          "blocking": 2.154
+        },
+        "fallbacks": {
+          "forced": 862,
+          "staging": 215,
+          "pressure": 14,
+          "short": 0
+        }
+      },
+      "default:cascade": {
+        "n": 500,
+        "throughputRatio": 1.023781,
+        "wins": 497,
+        "ties": 3,
+        "losses": 0,
+        "baselineRate": 12.981389,
+        "asyncRate": 13.290097,
+        "overlapSeconds": 1468.9704,
+        "overlapSecPerRun": 2.937941,
+        "overlapTokens": 9261.2212,
+        "moves": {
+          "started": 4253,
+          "async": 2562,
+          "blocking": 1691
+        },
+        "movesPerRun": {
+          "started": 8.506,
+          "async": 5.124,
+          "blocking": 3.382
+        },
+        "fallbacks": {
+          "forced": 1403,
+          "staging": 288,
+          "pressure": 17,
+          "short": 0
+        }
+      },
+      "default:random": {
+        "n": 500,
+        "throughputRatio": 1.018879,
+        "wins": 492,
+        "ties": 8,
+        "losses": 0,
+        "baselineRate": 12.186166,
+        "asyncRate": 12.416229,
+        "overlapSeconds": 983.9311,
+        "overlapSecPerRun": 1.967862,
+        "overlapTokens": 6901.8789,
+        "moves": {
+          "started": 3980,
+          "async": 1672,
+          "blocking": 2308
+        },
+        "movesPerRun": {
+          "started": 7.96,
+          "async": 3.344,
+          "blocking": 4.616
+        },
+        "fallbacks": {
+          "forced": 1892,
+          "staging": 416,
+          "pressure": 2,
+          "short": 0
+        }
+      },
+      "default:variable": {
+        "n": 500,
+        "throughputRatio": 1.013914,
+        "wins": 460,
+        "ties": 40,
+        "losses": 0,
+        "baselineRate": 12.771051,
+        "asyncRate": 12.948749,
+        "overlapSeconds": 726.983,
+        "overlapSecPerRun": 1.453966,
+        "overlapTokens": 5330.9385,
+        "moves": {
+          "started": 2553,
+          "async": 1132,
+          "blocking": 1421
+        },
+        "movesPerRun": {
+          "started": 5.106,
+          "async": 2.264,
+          "blocking": 2.842
+        },
+        "fallbacks": {
+          "forced": 1205,
+          "staging": 216,
+          "pressure": 4,
+          "short": 0
+        }
+      },
+      "mixed:migration": {
+        "n": 500,
+        "throughputRatio": 1.031398,
+        "wins": 425,
+        "ties": 75,
+        "losses": 0,
+        "baselineRate": 11.568315,
+        "asyncRate": 11.931532,
+        "overlapSeconds": 1914.5274,
+        "overlapSecPerRun": 3.829055,
+        "overlapTokens": 10896.5217,
+        "moves": {
+          "started": 1929,
+          "async": 1258,
+          "blocking": 671
+        },
+        "movesPerRun": {
+          "started": 3.858,
+          "async": 2.516,
+          "blocking": 1.342
+        },
+        "fallbacks": {
+          "forced": 580,
+          "staging": 91,
+          "pressure": 17,
+          "short": 0
+        }
+      },
+      "mixed:cascade": {
+        "n": 500,
+        "throughputRatio": 1.041687,
+        "wins": 471,
+        "ties": 29,
+        "losses": 0,
+        "baselineRate": 13.056762,
+        "asyncRate": 13.601053,
+        "overlapSeconds": 2461.1726,
+        "overlapSecPerRun": 4.922345,
+        "overlapTokens": 16328.7285,
+        "moves": {
+          "started": 3020,
+          "async": 1765,
+          "blocking": 1255
+        },
+        "movesPerRun": {
+          "started": 6.04,
+          "async": 3.53,
+          "blocking": 2.51
+        },
+        "fallbacks": {
+          "forced": 1025,
+          "staging": 230,
+          "pressure": 52,
+          "short": 0
+        }
+      },
+      "mixed:random": {
+        "n": 500,
+        "throughputRatio": 1.017307,
+        "wins": 433,
+        "ties": 67,
+        "losses": 0,
+        "baselineRate": 12.284089,
+        "asyncRate": 12.49669,
+        "overlapSeconds": 1337.5253,
+        "overlapSecPerRun": 2.675051,
+        "overlapTokens": 6378.0146,
+        "moves": {
+          "started": 2581,
+          "async": 978,
+          "blocking": 1603
+        },
+        "movesPerRun": {
+          "started": 5.162,
+          "async": 1.956,
+          "blocking": 3.206
+        },
+        "fallbacks": {
+          "forced": 1416,
+          "staging": 187,
+          "pressure": 8,
+          "short": 0
+        }
+      },
+      "mixed:variable": {
+        "n": 500,
+        "throughputRatio": 1.013584,
+        "wins": 369,
+        "ties": 131,
+        "losses": 0,
+        "baselineRate": 12.704823,
+        "asyncRate": 12.877405,
+        "overlapSeconds": 948.3335,
+        "overlapSecPerRun": 1.896667,
+        "overlapTokens": 5177.4799,
+        "moves": {
+          "started": 1747,
+          "async": 732,
+          "blocking": 1015
+        },
+        "movesPerRun": {
+          "started": 3.494,
+          "async": 1.464,
+          "blocking": 2.03
+        },
+        "fallbacks": {
+          "forced": 887,
+          "staging": 128,
+          "pressure": 15,
+          "short": 0
+        }
+      }
+    }
+  },
+  "sensitivity": {
+    "overall": {
+      "contention0": {
+        "n": 4000,
+        "throughputRatio": 1.029721,
+        "wins": 3633,
+        "ties": 367,
+        "losses": 0,
+        "baselineRate": 12.448867,
+        "asyncRate": 12.818866,
+        "overlapSeconds": 10850.8359,
+        "overlapSecPerRun": 2.712709,
+        "overlapTokens": 88799.7291,
+        "moves": {
+          "started": 22820,
+          "async": 11779,
+          "blocking": 11041
+        },
+        "movesPerRun": {
+          "started": 5.705,
+          "async": 2.9447,
+          "blocking": 2.7603
+        },
+        "fallbacks": {
+          "forced": 9270,
+          "staging": 1771,
+          "pressure": 129,
+          "short": 0
+        }
+      },
+      "contention25": {
+        "n": 4000,
+        "throughputRatio": 1.022291,
+        "wins": 3633,
+        "ties": 367,
+        "losses": 0,
+        "baselineRate": 12.448867,
+        "asyncRate": 12.726366,
+        "overlapSeconds": 10850.8359,
+        "overlapSecPerRun": 2.712709,
+        "overlapTokens": 66599.7969,
+        "moves": {
+          "started": 22820,
+          "async": 11779,
+          "blocking": 11041
+        },
+        "movesPerRun": {
+          "started": 5.705,
+          "async": 2.9447,
+          "blocking": 2.7603
+        },
+        "fallbacks": {
+          "forced": 9270,
+          "staging": 1771,
+          "pressure": 129,
+          "short": 0
+        }
+      },
+      "contention50": {
+        "n": 4000,
+        "throughputRatio": 1.014861,
+        "wins": 3633,
+        "ties": 367,
+        "losses": 0,
+        "baselineRate": 12.448867,
+        "asyncRate": 12.633866,
+        "overlapSeconds": 10850.8359,
+        "overlapSecPerRun": 2.712709,
+        "overlapTokens": 44399.8646,
+        "moves": {
+          "started": 22820,
+          "async": 11779,
+          "blocking": 11041
+        },
+        "movesPerRun": {
+          "started": 5.705,
+          "async": 2.9447,
+          "blocking": 2.7603
+        },
+        "fallbacks": {
+          "forced": 9270,
+          "staging": 1771,
+          "pressure": 129,
+          "short": 0
+        }
+      },
+      "contention75": {
+        "n": 4000,
+        "throughputRatio": 1.00743,
+        "wins": 3633,
+        "ties": 367,
+        "losses": 0,
+        "baselineRate": 12.448867,
+        "asyncRate": 12.541366,
+        "overlapSeconds": 10850.8359,
+        "overlapSecPerRun": 2.712709,
+        "overlapTokens": 22199.9323,
+        "moves": {
+          "started": 22820,
+          "async": 11779,
+          "blocking": 11041
+        },
+        "movesPerRun": {
+          "started": 5.705,
+          "async": 2.9447,
+          "blocking": 2.7603
+        },
+        "fallbacks": {
+          "forced": 9270,
+          "staging": 1771,
+          "pressure": 129,
+          "short": 0
+        }
+      },
+      "zeroOverlap": {
+        "n": 4000,
+        "throughputRatio": 1,
+        "wins": 0,
+        "ties": 4000,
+        "losses": 0,
+        "baselineRate": 12.448867,
+        "asyncRate": 12.448867,
+        "overlapSeconds": 0,
+        "overlapSecPerRun": 0,
+        "overlapTokens": 0,
+        "moves": {
+          "started": 22820,
+          "async": 0,
+          "blocking": 22820
+        },
+        "movesPerRun": {
+          "started": 5.705,
+          "async": 0,
+          "blocking": 5.705
+        },
+        "fallbacks": {
+          "forced": 0,
+          "staging": 0,
+          "pressure": 0,
+          "short": 0
+        }
+      }
+    },
+    "byRig": {
+      "default": {
+        "contention0": {
+          "n": 2000,
+          "throughputRatio": 1.024739,
+          "wins": 1935,
+          "ties": 65,
+          "losses": 0,
+          "baselineRate": 12.494236,
+          "asyncRate": 12.803337,
+          "overlapSeconds": 4189.2772,
+          "overlapSecPerRun": 2.094639,
+          "overlapTokens": 37092.0695,
+          "moves": {
+            "started": 13543,
+            "async": 7046,
+            "blocking": 6497
+          },
+          "movesPerRun": {
+            "started": 6.7715,
+            "async": 3.523,
+            "blocking": 3.2485
+          },
+          "fallbacks": {
+            "forced": 5362,
+            "staging": 1135,
+            "pressure": 37,
+            "short": 0
+          }
+        },
+        "contention25": {
+          "n": 2000,
+          "throughputRatio": 1.018555,
+          "wins": 1935,
+          "ties": 65,
+          "losses": 0,
+          "baselineRate": 12.494236,
+          "asyncRate": 12.726062,
+          "overlapSeconds": 4189.2772,
+          "overlapSecPerRun": 2.094639,
+          "overlapTokens": 27819.0522,
+          "moves": {
+            "started": 13543,
+            "async": 7046,
+            "blocking": 6497
+          },
+          "movesPerRun": {
+            "started": 6.7715,
+            "async": 3.523,
+            "blocking": 3.2485
+          },
+          "fallbacks": {
+            "forced": 5362,
+            "staging": 1135,
+            "pressure": 37,
+            "short": 0
+          }
+        },
+        "contention50": {
+          "n": 2000,
+          "throughputRatio": 1.01237,
+          "wins": 1935,
+          "ties": 65,
+          "losses": 0,
+          "baselineRate": 12.494236,
+          "asyncRate": 12.648787,
+          "overlapSeconds": 4189.2772,
+          "overlapSecPerRun": 2.094639,
+          "overlapTokens": 18546.0348,
+          "moves": {
+            "started": 13543,
+            "async": 7046,
+            "blocking": 6497
+          },
+          "movesPerRun": {
+            "started": 6.7715,
+            "async": 3.523,
+            "blocking": 3.2485
+          },
+          "fallbacks": {
+            "forced": 5362,
+            "staging": 1135,
+            "pressure": 37,
+            "short": 0
+          }
+        },
+        "contention75": {
+          "n": 2000,
+          "throughputRatio": 1.006185,
+          "wins": 1935,
+          "ties": 65,
+          "losses": 0,
+          "baselineRate": 12.494236,
+          "asyncRate": 12.571512,
+          "overlapSeconds": 4189.2772,
+          "overlapSecPerRun": 2.094639,
+          "overlapTokens": 9273.0174,
+          "moves": {
+            "started": 13543,
+            "async": 7046,
+            "blocking": 6497
+          },
+          "movesPerRun": {
+            "started": 6.7715,
+            "async": 3.523,
+            "blocking": 3.2485
+          },
+          "fallbacks": {
+            "forced": 5362,
+            "staging": 1135,
+            "pressure": 37,
+            "short": 0
+          }
+        },
+        "zeroOverlap": {
+          "n": 2000,
+          "throughputRatio": 1,
+          "wins": 0,
+          "ties": 2000,
+          "losses": 0,
+          "baselineRate": 12.494236,
+          "asyncRate": 12.494236,
+          "overlapSeconds": 0,
+          "overlapSecPerRun": 0,
+          "overlapTokens": 0,
+          "moves": {
+            "started": 13543,
+            "async": 0,
+            "blocking": 13543
+          },
+          "movesPerRun": {
+            "started": 6.7715,
+            "async": 0,
+            "blocking": 6.7715
+          },
+          "fallbacks": {
+            "forced": 0,
+            "staging": 0,
+            "pressure": 0,
+            "short": 0
+          }
+        }
+      },
+      "mixed": {
+        "contention0": {
+          "n": 2000,
+          "throughputRatio": 1.03474,
+          "wins": 1698,
+          "ties": 302,
+          "losses": 0,
+          "baselineRate": 12.403497,
+          "asyncRate": 12.834394,
+          "overlapSeconds": 6661.5587,
+          "overlapSecPerRun": 3.330779,
+          "overlapTokens": 51707.6596,
+          "moves": {
+            "started": 9277,
+            "async": 4733,
+            "blocking": 4544
+          },
+          "movesPerRun": {
+            "started": 4.6385,
+            "async": 2.3665,
+            "blocking": 2.272
+          },
+          "fallbacks": {
+            "forced": 3908,
+            "staging": 636,
+            "pressure": 92,
+            "short": 0
+          }
+        },
+        "contention25": {
+          "n": 2000,
+          "throughputRatio": 1.026055,
+          "wins": 1698,
+          "ties": 302,
+          "losses": 0,
+          "baselineRate": 12.403497,
+          "asyncRate": 12.72667,
+          "overlapSeconds": 6661.5587,
+          "overlapSecPerRun": 3.330779,
+          "overlapTokens": 38780.7447,
+          "moves": {
+            "started": 9277,
+            "async": 4733,
+            "blocking": 4544
+          },
+          "movesPerRun": {
+            "started": 4.6385,
+            "async": 2.3665,
+            "blocking": 2.272
+          },
+          "fallbacks": {
+            "forced": 3908,
+            "staging": 636,
+            "pressure": 92,
+            "short": 0
+          }
+        },
+        "contention50": {
+          "n": 2000,
+          "throughputRatio": 1.01737,
+          "wins": 1698,
+          "ties": 302,
+          "losses": 0,
+          "baselineRate": 12.403497,
+          "asyncRate": 12.618946,
+          "overlapSeconds": 6661.5587,
+          "overlapSecPerRun": 3.330779,
+          "overlapTokens": 25853.8298,
+          "moves": {
+            "started": 9277,
+            "async": 4733,
+            "blocking": 4544
+          },
+          "movesPerRun": {
+            "started": 4.6385,
+            "async": 2.3665,
+            "blocking": 2.272
+          },
+          "fallbacks": {
+            "forced": 3908,
+            "staging": 636,
+            "pressure": 92,
+            "short": 0
+          }
+        },
+        "contention75": {
+          "n": 2000,
+          "throughputRatio": 1.008685,
+          "wins": 1698,
+          "ties": 302,
+          "losses": 0,
+          "baselineRate": 12.403497,
+          "asyncRate": 12.511221,
+          "overlapSeconds": 6661.5587,
+          "overlapSecPerRun": 3.330779,
+          "overlapTokens": 12926.9149,
+          "moves": {
+            "started": 9277,
+            "async": 4733,
+            "blocking": 4544
+          },
+          "movesPerRun": {
+            "started": 4.6385,
+            "async": 2.3665,
+            "blocking": 2.272
+          },
+          "fallbacks": {
+            "forced": 3908,
+            "staging": 636,
+            "pressure": 92,
+            "short": 0
+          }
+        },
+        "zeroOverlap": {
+          "n": 2000,
+          "throughputRatio": 1,
+          "wins": 0,
+          "ties": 2000,
+          "losses": 0,
+          "baselineRate": 12.403497,
+          "asyncRate": 12.403497,
+          "overlapSeconds": 0,
+          "overlapSecPerRun": 0,
+          "overlapTokens": 0,
+          "moves": {
+            "started": 9277,
+            "async": 0,
+            "blocking": 9277
+          },
+          "movesPerRun": {
+            "started": 4.6385,
+            "async": 0,
+            "blocking": 4.6385
+          },
+          "fallbacks": {
+            "forced": 0,
+            "staging": 0,
+            "pressure": 0,
+            "short": 0
+          }
+        }
+      }
+    }
+  },
+  "checks": {
+    "pairedComparisons": 4000,
+    "variantComparisons": 20000,
+    "maxInvariantError": 0,
+    "maxBaselineParityError": 0,
+    "maxTimeAccountingError": 0,
+    "moveCountMismatch": 0,
+    "zeroOverlapMaxTokenDiff": 0,
+    "pendingAtEndPrimary": 78,
+    "ok": true
+  }
+}

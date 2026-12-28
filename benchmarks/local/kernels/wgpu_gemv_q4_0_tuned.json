@@ -1,0 +1,112 @@
+{
+  "device": "ARC130V",
+  "adapter": {
+    "vendor": "Intel Corporation",
+    "architecture": "",
+    "device": "Intel(R) Arc(TM) 130V GPU (8GB)",
+    "description": "101.9150",
+    "stackgroup_min_size": "4",
+    "stackgroup_max_size": "128",
+    "vendor_id": "32902",
+    "device_id": "25760",
+    "adapter_type": "IntegratedGPU",
+    "backend_type": "Vulkan"
+  },
+  "requested_features": [
+    "timestamp-query",
+    "shader-f16"
+  ],
+  "timestamp_period_ns": 52.0833,
+  "timestamp_period_note": "wgpu-native raw 19.2 MHz GPU ticks (52.0833 ns/tick), checked against wall clock",
+  "warmup": 20,
+  "timed": 100,
+  "mapped_variants": 296,
+  "runnable_variants": 152,
+  "skipped": {
+    "dp4a_no_wgsl_int8_dot": 72,
+    "q4_k_m_not_in_wgsl_harness": 144,
+    "subgroups_naga_unsupported": 144
+  },
+  "subgroup_error": "Validation Error",
+  "failed_correctness": [],
+  "copy_ceiling": {
+    "shape": "11008x4096 Q4_0 weights",
+    "buffer_bytes": 25362432,
+    "ms": 0.5042444689500001,
+    "p10_ms": 0.40751536419,
+    "p90_ms": 0.54527048436,
+    "gbps_read_plus_write": 100.59577669860327,
+    "gbps_one_way": 50.29788834930164
+  },
+  "best_per_shape": [
+    {
+      "shape": "4096x4096",
+      "variant": {
+        "rows_per_block": 8,
+        "block_size": 128,
+        "split_k": 1,
+        "load_bytes": 16,
+        "subgroups": false,
+        "f16_math": false,
+        "stage_x": true
+      },
+      "ms": 0.09773431245,
+      "p10_ms": 0.09660931317,
+      "p90_ms": 0.10205201802000001,
+      "gbps": 96.89485465859028,
+      "max_abs_err": 4.265964514971188e-07,
+      "ms_run2": 0.10236972615,
+      "gbps_run2": 92.50734915636968,
+      "run_diff_pct": 4.742872368771657,
+      "roofline_ms": 0.1261398867798868,
+      "roofline_bw_eff_gbs": 75.075,
+      "error_pct": -22.51910561760241
+    },
+    {
+      "shape": "11008x4096",
+      "variant": {
+        "rows_per_block": 8,
+        "block_size": 128,
+        "split_k": 1,
+        "load_bytes": 16,
+        "subgroups": false,
+        "f16_math": false,
+        "stage_x": true
+      },
+      "ms": 0.27289045035000004,
+      "p10_ms": 0.27082795167,
+      "p90_ms": 0.27781753053,
+      "gbps": 93.16136921388608,
+      "max_abs_err": 4.954976471349681e-07,
+      "ms_run2": 0.2803644039,
+      "gbps_run2": 90.67787367567456,
+      "run_diff_pct": 2.738810955243809,
+      "roofline_ms": 0.338632673992674,
+      "roofline_bw_eff_gbs": 75.075,
+      "error_pct": -19.414022535845497
+    },
+    {
+      "shape": "4096x11008",
+      "variant": {
+        "rows_per_block": 8,
+        "block_size": 256,
+        "split_k": 1,
+        "load_bytes": 16,
+        "subgroups": false,
+        "f16_math": false,
+        "stage_x": true
+      },
+      "ms": 0.26893211955,
+      "p10_ms": 0.26523420525,
+      "p90_ms": 0.27387482472,
+      "gbps": 94.53258332451942,
+      "max_abs_err": 7.365671734760326e-07,
+      "ms_run2": 0.27093732660000003,
+      "gbps_run2": 93.83294771167937,
+      "run_diff_pct": 0.7456182821729495,
+      "roofline_ms": 0.338632673992674,
+      "roofline_bw_eff_gbs": 75.075,
+      "error_pct": -20.582938326908728
+    }
+  ]
+}

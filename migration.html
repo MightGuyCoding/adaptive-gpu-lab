@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Migration Lab · GPU Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#172e3d;font:14px/1.45 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+nav{background:#122c3b;color:white}nav div,main{max-width:1340px;margin:auto;padding:0 3%}nav div,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav div{height:54px}nav a{color:#d2f1eb;text-decoration:none}nav b{font-size:16px;margin-right:auto}main{padding-bottom:36px}
+header{margin:20px 0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.9px}h2{font-size:17px}h3{font-size:14px}
+small,p,.muted,label{color:#506676}small{font-size:12px}section,aside,details{background:white;border:1px solid #d9e2e7;border-radius:14px;padding:18px;min-width:0}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:grid;gap:14px;min-width:0}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+input,select,button{max-width:100%;min-width:0;padding:8px 10px;background:white;border:1px solid #cbd7de;color:#173449;border-radius:7px;font:600 13px/1.4 "Segoe UI",sans-serif}
+label{display:block;font-size:12px;font-weight:600;min-width:0}label select,label input{display:block;width:100%;margin-top:4px}
+button,select,summary,input[type=range]{cursor:pointer}button:hover{background:#eef5f7}button.primary{background:#086b5c;border-color:#086b5c;color:white}button:disabled{opacity:.5;cursor:default}
+.line{height:1px;background:#e5ebef}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #55b1bf;outline-offset:2px}
+.tag{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:#087263}.spread{justify-content:space-between}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0;border:none;background:none}
+.metrics div{border-radius:12px;border:1px solid #d9e2e7;background:white;padding:13px 15px;min-width:0}.metrics div:first-child{background:#123747;color:#fff;border-color:#123747}
+.metrics strong{font-size:clamp(20px,2vw,28px);letter-spacing:-.7px;display:block;line-height:1.4}
+.metrics span{font-size:12px;font-weight:600}.metrics div:first-child small{color:#c7e2e6}.pos{color:#06725d}.neg{color:#ab3b26}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.g0{background:#13786d}.g1{background:#5060bd}.g2{background:#a65720}
+.ownership{display:flex;height:25px;margin:6px 0 4px;border-radius:5px;overflow:hidden;color:white;font-weight:600;line-height:25px;text-align:center}
+.ownership span{background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(100% / var(--n) - 1px),#ffffff45 calc(100% / var(--n) - 1px),#ffffff45 calc(100% / var(--n)));font-size:12px}
+.track{min-height:78px;padding-top:7px}.track strong{font-size:13px}#cursor{flex:1;accent-color:#087564;padding:0;width:100%;min-width:100px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}svg text{font:12px "Segoe UI",sans-serif;fill:#5e7181}
+.key{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600}.key:before{content:"";width:18px;height:3px;background:#717eac}.key.green:before{background:#00836a}
+#slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#slots div{background:#f4f7f9;border-radius:8px;padding:10px}#slots b{display:block;font-size:13px}#slots small{display:block}
+.error{background:#fff0e6;padding:12px;border-radius:8px;color:#912d12;margin-bottom:12px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap}
+td,th{padding:8px 10px;border-bottom:1px solid #e4eaee}th{font-size:12px;color:#516676;font-weight:600}td:first-child,th:first-child{text-align:left}
+tr.active{background:#e7f7f3}tr:last-child td{border:none}summary{font-weight:650}details p{margin-top:8px}details{margin-top:14px}
+#results{margin-top:14px}#results p{margin:5px 0 12px}.control{font-size:12px}#play{min-width:77px}#export{font-weight:600}
+@media(max-width:970px){.layout{grid-template-columns:1fr}aside.stack{grid-template-columns:1fr 1fr 1fr}aside .line{display:none}aside h2,aside .wide{grid-column:1/-1}.metrics strong{font-size:23px}}
+@media(max-width:640px){aside.stack,.metrics{grid-template-columns:1fr 1fr}.split{gap:6px}aside .split{grid-column:1/-1}section,aside,details{padding:12px}.metrics div{padding:12px}
+#slots{grid-template-columns:1fr;gap:4px}#slots div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}nav div{height:auto;min-height:52px;padding-block:8px}
+.chart{min-width:540px}.row{gap:7px}#cursor{order:4;flex-basis:100%}}
+</style></head>
+<body>
+<nav><div><b>GPU Lab / Migration</b><a href="GPU%20Lab.html">Workbench</a><a href="Live%20Execution.html">Live execution</a></div></nav>
+<main>
+<header><div><h1>Layer migration replay</h1><p>Compare two schedulers on the same 60 seconds of simulated GPU activity.</p></div><button id="export">Export replay ↓</button></header>
+<div id="error" class="error" role="alert" hidden></div>
+<div class="layout">
+<aside class="stack">
+<h2>Experiment settings</h2>
+<label class="wide">Challenger<select id="mode"><optgroup label="Transfer size"><option value="adaptive">Adaptive sizing</option><option value="cap1">1 layer per move</option><option value="cap2">2 layers per move</option><option value="cap4">4 layers per move</option><option value="cap8">8 layers per move</option><option value="cap16">16 layers per move</option><option value="uncapped">Uncapped control</option></optgroup>
+<optgroup label="Cost-aware ablation"><option value="abl_111">All three decisions</option><option value="abl_100">Forced destination</option><option value="abl_010">Move veto</option><option value="abl_001">Prefetch</option><option value="abl_110">Destination + veto</option><option value="abl_101">Destination + prefetch</option><option value="abl_011">Veto + prefetch</option><option value="abl_000">All switches off</option></optgroup></select></label>
+<label>Workload<select id="pattern"><option value="telemetry_mix">Mixed activity</option><option value="kv_reset">KV cache resets</option><option value="app_churn">Application turnover</option><option value="cycle_burst">Cycles and bursts</option><option value="random">Random pressure</option></select></label>
+<label>Trace seed<input id="seed" type="number" min="1" max="2147483647" value="1500003" step="1"></label>
+<label>Weight format · both schedulers<select id="quant"><option value="2">Q8_0 · 34.82 GB</option><option value="1">Q5_K_M · 23.26 GB</option><option value="0">Q4_K_M · 19.85 GB</option></select></label>
+<div class="line"></div>
+<div class="row spread wide"><h3>GPU slots</h3><div><button class="control" id="defaultRig">NVIDIA</button> <button class="control" id="mixedRig">Mixed</button></div></div>
+<label><i class="dot g0"></i>Slot 1<select id="gpu0"></select></label><label><i class="dot g1"></i>Slot 2<select id="gpu1"></select></label><label><i class="dot g2"></i>Slot 3<select id="gpu2"></select></label>
+<div class="line"></div>
+<div class="split"><label>Link · GB/s<select id="link"><option>3</option><option>6</option><option selected>12</option><option>24</option></select></label>
+<label>Contention<select id="contention"><option value="0">0%</option><option selected value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option></select></label></div>
+<label>Extra challenger time per decision<input type="number" min="0" max="100" step="1" value="0" id="extraMs"></label>
+<small>Milliseconds above the shared 2 ms decision cost. Both run Qwen2.5 32B at a 64-token context. Smaller formats can change answer quality, which the simulator cannot score.</small>
+<button class="primary wide" id="run">Run comparison</button>
+</aside>
+<div class="stack">
+<section id="metrics" class="metrics" aria-live="polite"></section>
+<section class="stack">
+<div class="row spread"><h2>Decode throughput</h2><div class="row"><span class="key">Current hybrid</span><span id="candidateName" class="key green">Adaptive sizing</span></div></div>
+<div class="scroll"><div class="chart" id="chart"></div></div>
+<div class="row"><button class="primary" id="play">Play</button><button id="step" aria-label="Advance one second">+1 s</button><input aria-label="Replay second" id="cursor" type="range" min="1" max="60" value="60"><b id="second">60 / 60 s</b></div>
+<div><div class="row spread"><h2>Layer ownership</h2><small>64 layers · committed placements</small></div>
+<div id="slots"></div><div id="tracks"></div></div>
+</section>
+<section><h2>Full run totals</h2><div class="scroll" id="totals"></div><small>Totals cover the entire replay. Drag the timeline to inspect individual seconds.</small></section>
+</div>
+</div>
+<section id="results"><div class="row spread"><h2>Frozen benchmark</h2><select id="scope" aria-label="Benchmark rig"><option value="overall">Both rigs</option><option value="default">RTX 3090 + two RTX 3060s</option><option value="mixed">RTX 3090 + RX 6800 + A770</option></select></div>
+<p>2,000 unseen Q8 workloads per rig. These saved results stay fixed when you change the replay settings.</p>
+<div class="scroll" id="bench"></div>
+<details><summary>Ablation study · Which decisions helped?</summary><p>Each row compares a switch on and off across all four combinations of the other two switches. Pooling token totals gives equal time to each 60-second run.</p><div id="ablation" class="scroll"></div></details></section>
+<details><summary>How to read the simulation</summary>
+<p>GPU load and external VRAM demand are synthetic. Contention is the share of compute speed lost while copying. Setup and synchronization block decode. A safe transfer lets the previous placement continue computing until the new one is ready. The bars show committed placements at the end of each second.</p>
+<p>Fixed limits count layers that change GPU owners. A mandatory move can exceed its limit when no smaller move fits. Adaptive sizing scores smaller placements on the way to the hybrid target. It uses frozen default cost assumptions even if actual contention changes. The default timeline uses no extra decision time. KV synchronization and cross-vendor transfers are simplified. Throughput is a projection.</p>
+</details></main>
+<script>
+/*REPLAY_CORE*/
+</script>
+<script>
+(() => {
+'use strict'
+const {profiles,data,saved}=/*REPLAY_DATA*/
+const factories={/*REPLAY_MODULES*/}
+const modules={...data,'./run_live.js':{profiles,liveRig,liveFrame},'node:path':{join:(...a)=>a.join('/')},'node:fs':{},'node:crypto':{}}
+function load(name){
+  if(Object.hasOwn(modules,name))return modules[name]
+  if(!Object.hasOwn(factories,name))throw Error('Unsupported offline module '+name)
+  const mod={exports:{}}
+  factories[name](mod,load,'')
+  return modules[name]=mod.exports
+}
+const {replayFine}=load('./replay_fine.js')
+/*REPLAY_UI*/
+})()
+</script>
+</body></html>

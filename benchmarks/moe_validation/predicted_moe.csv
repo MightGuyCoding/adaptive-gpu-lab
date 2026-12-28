@@ -1,0 +1,95 @@
+source,row_index,hw_id,model,quant,N,depth,cards,size_gib,params_b,pred_tps,pred_tps_cpu50
+benchmarks/local_llm_advisor_single.csv,3,rtx-3060-12,Gemma 4 26B-A4B,Q4_K_M,15,0,3060,15.77,25.81,43.236825,52.314648
+benchmarks/local_llm_advisor_single.csv,4,rtx-3060-12,Gemma 4 26B-A4B,Q4_K_M,22,0,3060,15.77,25.81,34.765157,43.709696
+benchmarks/local_llm_advisor_single.csv,7,rtx-3060-12,Qwen3-Coder 30B-A3B,Q4_K_M,24,0,3060,17.28,30.53,43.698974,55.052539
+benchmarks/local_llm_advisor_single.csv,8,rtx-3060-12,Qwen3-Coder 30B-A3B,Q4_K_M,36,0,3060,17.28,30.53,33.350308,43.657291
+benchmarks/local_llm_advisor_single.csv,29,rtx-3060-12,Qwen3.6 35B-A3B,Q4_K_M,30,0,3060,20.6,35.95,43.299582,52.319463
+benchmarks/local_llm_advisor_single.csv,32,rtx-3060-12,gpt-oss 20B,Q4_K_M,6,0,3060,10.81,20.91,55.449952,65.820581
+benchmarks/local_llm_advisor_single.csv,33,rtx-3060-12,gpt-oss 20B,Q4_K_M,12,0,3060,10.81,20.91,37.615220,47.842186
+benchmarks/local_llm_advisor_single.csv,34,rtx-3060-12,gpt-oss 20B,Q4_K_M,18,0,3060,10.81,20.91,28.461092,37.578031
+benchmarks/local_llm_advisor_single.csv,45,rtx-3090,Gemma 4 26B-A4B,Q4_K_M,0,0,3090,15.77,25.81,192.450202,192.450202
+benchmarks/local_llm_advisor_single.csv,54,rtx-3090,Qwen3-Coder 30B-A3B,Q4_K_M,0,0,3090,17.28,30.53,240.676535,240.676535
+benchmarks/local_llm_advisor_single.csv,78,rtx-3090,Qwen3.6 35B-A3B,Q4_K_M,0,0,3090,20.6,35.95,191.445377,191.445377
+benchmarks/local_llm_advisor_single.csv,81,rtx-3090,gpt-oss 20B,Q4_K_M,0,0,3090,10.81,20.91,221.867206,221.867206
+benchmarks/local_llm_advisor_single.csv,84,rtx-3090,gpt-oss 20B,Q8_0,0,0,3090,11.27,20.91,216.077172,216.077172
+benchmarks/local_llm_advisor_single.csv,115,rtx-3090,Qwen3.6 35B-A3B,UD-Q4_K_XL,0,0,3090,21.27,35.51,187.289793,187.289793
+benchmarks/local_llm_advisor_single.csv,117,rtx-3090,Qwen3.6 35B-A3B,UD-Q4_K_XL,20,0,3090,21.27,35.51,70.999089,88.152488
+benchmarks/local_llm_advisor_single.csv,118,rtx-4060,Gemma 4 26B-A4B,Q4_K_M,22,0,4060,15.77,25.81,33.299183,41.417209
+benchmarks/local_llm_advisor_single.csv,121,rtx-4060,Qwen3-Coder 30B-A3B,Q4_K_M,36,0,4060,17.28,30.53,32.938645,42.954540
+benchmarks/local_llm_advisor_single.csv,136,rtx-4060,Qwen3.6 35B-A3B,Q4_K_M,30,0,4060,20.6,35.95,40.681793,48.544972
+benchmarks/local_llm_advisor_single.csv,139,rtx-4060,gpt-oss 20B,Q4_K_M,12,0,4060,10.81,20.91,36.542454,46.120139
+benchmarks/local_llm_advisor_single.csv,140,rtx-4060,gpt-oss 20B,Q4_K_M,18,0,4060,10.81,20.91,28.075524,36.908786
+benchmarks/local_llm_advisor_single.csv,149,rtx-4060ti-16,Gemma 4 26B-A4B,Q4_K_M,8,0,4060Ti,15.77,25.81,54.219907,61.338520
+benchmarks/local_llm_advisor_single.csv,150,rtx-4060ti-16,Gemma 4 26B-A4B,Q4_K_M,15,0,4060Ti,15.77,25.81,41.792616,50.215060
+benchmarks/local_llm_advisor_single.csv,151,rtx-4060ti-16,Gemma 4 26B-A4B,Q4_K_M,22,0,4060Ti,15.77,25.81,33.999805,42.506670
+benchmarks/local_llm_advisor_single.csv,156,rtx-4060ti-16,Qwen3-Coder 30B-A3B,Q4_K_M,12,0,4060Ti,17.28,30.53,62.019981,72.652492
+benchmarks/local_llm_advisor_single.csv,157,rtx-4060ti-16,Qwen3-Coder 30B-A3B,Q4_K_M,24,0,4060Ti,17.28,30.53,43.414921,54.602470
+benchmarks/local_llm_advisor_single.csv,158,rtx-4060ti-16,Qwen3-Coder 30B-A3B,Q4_K_M,36,0,4060Ti,17.28,30.53,33.396479,43.736445
+benchmarks/local_llm_advisor_single.csv,179,rtx-4060ti-16,Qwen3.6 35B-A3B,Q4_K_M,20,0,4060Ti,20.6,35.95,49.935306,57.565438
+benchmarks/local_llm_advisor_single.csv,180,rtx-4060ti-16,Qwen3.6 35B-A3B,Q4_K_M,30,0,4060Ti,20.6,35.95,41.819590,50.173920
+benchmarks/local_llm_advisor_single.csv,183,rtx-4060ti-16,gpt-oss 20B,Q4_K_M,0,0,4060Ti,10.81,20.91,97.885262,97.885262
+benchmarks/local_llm_advisor_single.csv,186,rtx-4060ti-16,gpt-oss 20B,Q8_0,0,0,4060Ti,11.27,20.91,94.700776,94.700776
+benchmarks/local_llm_advisor_single.csv,192,rtx-4070,Gemma 4 26B-A4B,Q4_K_M,15,0,4070,15.77,25.81,49.847922,62.314266
+benchmarks/local_llm_advisor_single.csv,193,rtx-4070,Gemma 4 26B-A4B,Q4_K_M,22,0,4070,15.77,25.81,38.654167,50.039485
+benchmarks/local_llm_advisor_single.csv,196,rtx-4070,Qwen3-Coder 30B-A3B,Q4_K_M,24,0,4070,17.28,30.53,48.641160,63.133887
+benchmarks/local_llm_advisor_single.csv,197,rtx-4070,Qwen3-Coder 30B-A3B,Q4_K_M,36,0,4070,17.28,30.53,35.870440,48.079099
+benchmarks/local_llm_advisor_single.csv,218,rtx-4070,Qwen3.6 35B-A3B,Q4_K_M,30,0,4070,20.6,35.95,49.982948,62.401491
+benchmarks/local_llm_advisor_single.csv,221,rtx-4070,gpt-oss 20B,Q4_K_M,6,0,4070,10.81,20.91,65.332674,80.225836
+benchmarks/local_llm_advisor_single.csv,222,rtx-4070,gpt-oss 20B,Q4_K_M,12,0,4070,10.81,20.91,41.459235,54.238319
+benchmarks/local_llm_advisor_single.csv,223,rtx-4070,gpt-oss 20B,Q4_K_M,18,0,4070,10.81,20.91,30.363869,40.967678
+benchmarks/local_llm_advisor_single.csv,232,rtx-4090,Gemma 4 26B-A4B,Q4_K_M,0,0,4090,15.77,25.81,227.845382,227.845382
+benchmarks/local_llm_advisor_single.csv,241,rtx-4090,Qwen3-Coder 30B-A3B,Q4_K_M,0,0,4090,17.28,30.53,288.455173,288.455173
+benchmarks/local_llm_advisor_single.csv,265,rtx-4090,Qwen3.6 35B-A3B,Q4_K_M,0,0,4090,20.6,35.95,226.598239,226.598239
+benchmarks/local_llm_advisor_single.csv,268,rtx-4090,gpt-oss 20B,Q4_K_M,0,0,4090,10.81,20.91,264.639063,264.639063
+benchmarks/local_llm_advisor_single.csv,271,rtx-4090,gpt-oss 20B,Q8_0,0,0,4090,11.27,20.91,257.353628,257.353628
+benchmarks/local_llm_advisor_single.csv,308,rtx-5060ti-16,Gemma 4 26B-A4B,Q4_K_M,8,0,5060Ti,15.77,25.81,64.762155,75.184151
+benchmarks/local_llm_advisor_single.csv,309,rtx-5060ti-16,Gemma 4 26B-A4B,Q4_K_M,15,0,5060Ti,15.77,25.81,47.177957,58.197013
+benchmarks/local_llm_advisor_single.csv,310,rtx-5060ti-16,Gemma 4 26B-A4B,Q4_K_M,22,0,5060Ti,15.77,25.81,37.103600,47.471323
+benchmarks/local_llm_advisor_single.csv,315,rtx-5060ti-16,Qwen3-Coder 30B-A3B,Q4_K_M,12,0,5060Ti,17.28,30.53,70.368203,84.379065
+benchmarks/local_llm_advisor_single.csv,316,rtx-5060ti-16,Qwen3-Coder 30B-A3B,Q4_K_M,24,0,5060Ti,17.28,30.53,46.593821,59.727497
+benchmarks/local_llm_advisor_single.csv,317,rtx-5060ti-16,Qwen3-Coder 30B-A3B,Q4_K_M,36,0,5060Ti,17.28,30.53,34.827208,46.223252
+benchmarks/local_llm_advisor_single.csv,338,rtx-5060ti-16,Qwen3.6 35B-A3B,Q4_K_M,20,0,5060Ti,20.6,35.95,58.581393,69.367899
+benchmarks/local_llm_advisor_single.csv,339,rtx-5060ti-16,Qwen3.6 35B-A3B,Q4_K_M,30,0,5060Ti,20.6,35.95,47.284441,58.251157
+benchmarks/local_llm_advisor_single.csv,342,rtx-5060ti-16,gpt-oss 20B,Q4_K_M,0,0,5060Ti,10.81,20.91,131.510592,131.510592
+benchmarks/local_llm_advisor_single.csv,345,rtx-5060ti-16,gpt-oss 20B,Q8_0,0,0,5060Ti,11.27,20.91,127.798908,127.798908
+benchmarks/local_llm_advisor_single.csv,348,rtx-5060ti-16,Qwen3.6 35B-A3B,UD-Q4_K_XL,13,0,5060Ti,20.81,34.66,69.754948,79.409401
+benchmarks/local_llm_advisor_single.csv,351,rtx-5060ti-16,Qwen3.6 35B-A3B,UD-Q4_K_XL,13,0,5060Ti,20.81,34.66,69.754948,79.409401
+benchmarks/local_llm_advisor_single.csv,352,rtx-5060ti-16,Qwen3.6 35B-A3B,UD-Q4_K_XL,14,0,5060Ti,21.27,35.51,66.573957,76.321937
+benchmarks/local_llm_advisor_single.csv,353,rtx-5060ti-16,Qwen3.6 35B-A3B,UD-Q4_K_XL,14,0,5060Ti,21.27,35.51,66.573957,76.321937
+benchmarks/local_llm_advisor_single.csv,357,rtx-5070,Gemma 4 26B-A4B,Q4_K_M,15,0,5070,15.77,25.81,52.826993,67.040353
+benchmarks/local_llm_advisor_single.csv,358,rtx-5070,Gemma 4 26B-A4B,Q4_K_M,22,0,5070,15.77,25.81,40.245471,52.738992
+benchmarks/local_llm_advisor_single.csv,361,rtx-5070,Qwen3-Coder 30B-A3B,Q4_K_M,24,0,5070,17.28,30.53,50.273083,65.910915
+benchmarks/local_llm_advisor_single.csv,362,rtx-5070,Qwen3-Coder 30B-A3B,Q4_K_M,36,0,5070,17.28,30.53,36.566677,49.338241
+benchmarks/local_llm_advisor_single.csv,383,rtx-5070,Qwen3.6 35B-A3B,Q4_K_M,30,0,5070,20.6,35.95,53.014953,67.199615
+benchmarks/local_llm_advisor_single.csv,386,rtx-5070,gpt-oss 20B,Q4_K_M,6,0,5070,10.81,20.91,69.506666,86.612746
+benchmarks/local_llm_advisor_single.csv,387,rtx-5070,gpt-oss 20B,Q4_K_M,12,0,5070,10.81,20.91,42.798422,56.553350
+benchmarks/local_llm_advisor_single.csv,388,rtx-5070,gpt-oss 20B,Q4_K_M,18,0,5070,10.81,20.91,30.918032,41.982952
+benchmarks/local_llm_advisor_single.csv,397,rtx-5070ti,Gemma 4 26B-A4B,Q4_K_M,8,0,5070Ti,15.77,25.81,84.410192,103.024071
+benchmarks/local_llm_advisor_single.csv,398,rtx-5070ti,Gemma 4 26B-A4B,Q4_K_M,15,0,5070Ti,15.77,25.81,56.042809,72.305663
+benchmarks/local_llm_advisor_single.csv,399,rtx-5070ti,Gemma 4 26B-A4B,Q4_K_M,22,0,5070Ti,15.77,25.81,41.946142,55.698263
+benchmarks/local_llm_advisor_single.csv,404,rtx-5070ti,Qwen3-Coder 30B-A3B,Q4_K_M,12,0,5070Ti,17.28,30.53,86.302121,108.371507
+benchmarks/local_llm_advisor_single.csv,405,rtx-5070ti,Qwen3-Coder 30B-A3B,Q4_K_M,24,0,5070Ti,17.28,30.53,52.240011,69.333466
+benchmarks/local_llm_advisor_single.csv,406,rtx-5070ti,Qwen3-Coder 30B-A3B,Q4_K_M,36,0,5070Ti,17.28,30.53,37.456508,50.972086
+benchmarks/local_llm_advisor_single.csv,427,rtx-5070ti,Qwen3.6 35B-A3B,Q4_K_M,20,0,5070Ti,20.6,35.95,73.977547,92.053582
+benchmarks/local_llm_advisor_single.csv,428,rtx-5070ti,Qwen3.6 35B-A3B,Q4_K_M,30,0,5070Ti,20.6,35.95,56.284134,72.540350
+benchmarks/local_llm_advisor_single.csv,431,rtx-5070ti,gpt-oss 20B,Q4_K_M,0,0,5070Ti,10.81,20.91,229.498311,229.498311
+benchmarks/local_llm_advisor_single.csv,434,rtx-5070ti,gpt-oss 20B,Q8_0,0,0,5070Ti,11.27,20.91,223.769603,223.769603
+benchmarks/local_llm_advisor_single.csv,443,rtx-5080,Gemma 4 26B-A4B,Q4_K_M,8,0,5080,15.77,25.81,85.927935,105.293995
+benchmarks/local_llm_advisor_single.csv,444,rtx-5080,Gemma 4 26B-A4B,Q4_K_M,15,0,5080,15.77,25.81,56.647580,73.315516
+benchmarks/local_llm_advisor_single.csv,445,rtx-5080,Gemma 4 26B-A4B,Q4_K_M,22,0,5080,15.77,25.81,42.250515,56.236209
+benchmarks/local_llm_advisor_single.csv,450,rtx-5080,Qwen3-Coder 30B-A3B,Q4_K_M,12,0,5080,17.28,30.53,87.310693,109.966630
+benchmarks/local_llm_advisor_single.csv,451,rtx-5080,Qwen3-Coder 30B-A3B,Q4_K_M,24,0,5080,17.28,30.53,52.542550,69.867395
+benchmarks/local_llm_advisor_single.csv,452,rtx-5080,Qwen3-Coder 30B-A3B,Q4_K_M,36,0,5080,17.28,30.53,37.578393,51.198065
+benchmarks/local_llm_advisor_single.csv,473,rtx-5080,Qwen3.6 35B-A3B,Q4_K_M,20,0,5080,20.6,35.95,75.122495,93.833142
+benchmarks/local_llm_advisor_single.csv,474,rtx-5080,Qwen3.6 35B-A3B,Q4_K_M,30,0,5080,20.6,35.95,56.901391,73.568912
+benchmarks/local_llm_advisor_single.csv,477,rtx-5080,gpt-oss 20B,Q4_K_M,0,0,5080,10.81,20.91,239.516040,239.516040
+benchmarks/local_llm_advisor_single.csv,480,rtx-5080,gpt-oss 20B,Q8_0,0,0,5080,11.27,20.91,233.746132,233.746132
+benchmarks/local_llm_advisor_single.csv,489,rtx-5090,Gemma 4 26B-A4B,Q4_K_M,0,0,5090,15.77,25.81,334.707413,334.707413
+benchmarks/local_llm_advisor_single.csv,492,rtx-5090,Gemma 4 26B-A4B,Q8_0,0,0,5090,25,25.81,247.471772,247.471772
+benchmarks/local_llm_advisor_single.csv,504,rtx-5090,Qwen3-Coder 30B-A3B,Q4_K_M,0,0,5090,17.28,30.53,407.177802,407.177802
+benchmarks/local_llm_advisor_single.csv,531,rtx-5090,Qwen3.6 35B-A3B,Q4_K_M,0,0,5090,20.6,35.95,333.154251,333.154251
+benchmarks/local_llm_advisor_single.csv,534,rtx-5090,gpt-oss 20B,Q4_K_M,0,0,5090,10.81,20.91,379.387540,379.387540
+benchmarks/local_llm_advisor_single.csv,537,rtx-5090,gpt-oss 20B,Q8_0,0,0,5090,11.27,20.91,370.712364,370.712364
+benchmarks/local_llm_advisor_multigpu.csv,0,2x-rtx-3090,Gemma 4 26B-A4B,Q8_0,0,0,3090+3090,25,25.81,137.574553,137.574553
+benchmarks/local_llm_advisor_multigpu.csv,12,2x-rtx-3090,Qwen3-Coder 30B-A3B,Q8_0,0,0,3090+3090,30.25,30.53,165.803959,165.803959
+benchmarks/local_llm_advisor_multigpu.csv,18,2x-rtx-3090,Qwen3.6 35B-A3B,Q8_0,0,0,3090+3090,34.36,35.95,131.337334,131.337334

@@ -1,0 +1,2 @@
+source,profile,cards,model,quant,weights_gb,pp_n,pp_tps,tg_n,tg128,layout,url,notes
+llamacpp-issue-27137,Vulkan,3060+A770,Qwen3.6 27B,Q4_K_M,17.523,512,97.37,128,7.88,default-split,https://github.com/ggml-org/llama.cpp/issues/27137,"llama-bench build c5a3bc39b (tag 9006), Linux Vulkan, RTX 3060 12 GB + Intel Arc A770 16 GB, Qwen_Qwen3.6-27B-Q4_K_M.gguf 16.32 GiB = 17.523 GB, -ngl 99, llama-bench defaults (FA off on tag 9006), later build 10433 reported 6577 MiB on Vulkan0/3060 + 9452 MiB on Vulkan1/A770, 65/65 layers on GPU; build 10433 FA-auto regression rows excluded"

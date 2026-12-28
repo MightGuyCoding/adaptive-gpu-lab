@@ -1,0 +1,18 @@
+{
+  "host_link": {"gbps":12, "latency_us":10},
+  "extra_profiles": {
+    "3090": {"name":"RTX 3090","vram_gb":24,"memory_gbps":936,"tflops":25},
+    "P100": {"name":"Tesla P100","vram_gb":16,"memory_gbps":732,"tflops":9}
+  },
+  "systems": {
+    "Original":["3060","V100","P40"],
+    "Swap P40":["3060","V100","3090"],
+    "Swap 3060":["P100","V100","P40"],
+    "Dual P40":["P40","P40"],
+    "Dual 3090":["3090","3090"],
+    "Dual 3060":["3060","3060"],
+    "Single 3090":["3090"],
+    "Add V100":["3060","V100","P40","V100"],
+    "Add 3090":["3060","V100","P40","3090"]
+  }
+}

@@ -1,0 +1,2048 @@
+{
+  "meta": {
+    "mode": "out-of-sample stress validation (frozen policies, no tuning)",
+    "synthetic": true,
+    "notRealHardware": true,
+    "seconds": 60,
+    "patterns": [
+      "random",
+      "kv_reset",
+      "app_churn",
+      "cycle_burst",
+      "telemetry_mix"
+    ],
+    "seeds": {
+      "first": 2000001,
+      "last": 2000100,
+      "count": 100
+    },
+    "configs": [
+      "default",
+      "mixed"
+    ],
+    "rigs": {
+      "default": {
+        "cards": [
+          "3090",
+          "3060",
+          "3060"
+        ]
+      },
+      "mixed": {
+        "cards": [
+          "3090",
+          "RX6800",
+          "A770"
+        ]
+      }
+    },
+    "policies": {
+      "baseline": "frozen hybrid.createHybrid({gate}) using hybrid_gate.json",
+      "challenger": "fine_migration.createAdaptiveFine({gate}) using frozen default cost model (cost_weights.json), no overrides"
+    },
+    "gateFile": "hybrid_gate.json",
+    "asyncHookDefaults": {
+      "overlap": true,
+      "contention": 0.25,
+      "syncMs": 10
+    },
+    "adaptiveCostOptionsDefault": {
+      "enabled": true,
+      "ablation": {
+        "forcedOverride": true,
+        "voluntaryVeto": true,
+        "prefetch": true
+      },
+      "costModel": {
+        "setupMs": 40,
+        "syncMs": 10,
+        "contention": 0.25
+      },
+      "prefetch": {
+        "cooldownSec": 3,
+        "minMoveGapSec": 1,
+        "minPredLossLayers": 1.5,
+        "minAdditionalLossLayers": 0.75,
+        "minSpeedRatio": 0.9,
+        "minSpeedRatioPrev": 0.85,
+        "riskBase": 0.55,
+        "riskSlope": 0.15,
+        "minRiskProb": 0.4,
+        "falseAlarmPenalty": 1,
+        "falseAlarmWindow": 32,
+        "falseAlarmMinPred": 1,
+        "falseAlarmActualRatio": 0.5,
+        "minAdvantageSec": 0.02,
+        "gbPenaltySecPerGb": 0.02,
+        "churnWindowSec": 8,
+        "churnReversalPenalty": 0.75,
+        "churnRecentPenalty": 0.15
+      },
+      "voluntary": {
+        "minAdvantageSec": 0.005,
+        "gbPenaltySecPerGb": 0.02,
+        "churnWindowSec": 8,
+        "churnReversalPenalty": 0.75,
+        "churnRecentPenalty": 0.15
+      },
+      "forced": {
+        "riskHorizonSec": 2,
+        "riskWeight": 0.35,
+        "edgePenalty": 0.2,
+        "prevSpeedWeight": 0.25,
+        "churnWindowSec": 8,
+        "churnReversalPenalty": 0.5
+      }
+    },
+    "adaptiveModelDefaultsUnchangedAcrossAllSettings": true,
+    "runner": "existing run_live.liveRig + async_migration.createAsyncHook factory per session",
+    "freshPolicyPerSession": true,
+    "rigsReusedAcrossSessions": true,
+    "framesReusedAcrossRigsAndSettings": true,
+    "baselineCaching": "baseline outcomes with identical effective settings cached within each episode and reused across overhead settings",
+    "metric": "async_migration tracker summary.tokens and summary.rate (never blocking learned tokens)",
+    "forcedDefinition": "async summary.fallbacks.forced (forced moves that had to block); forcedGb also recorded from VRAM ticks",
+    "settings": [
+      {
+        "name": "link3",
+        "group": "link",
+        "link": 3,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.25,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 2,
+        "extraAdaptiveOverheadMs": 0,
+        "oneChangeAtATime": "link=3 only"
+      },
+      {
+        "name": "link6",
+        "group": "link",
+        "link": 6,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.25,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 2,
+        "extraAdaptiveOverheadMs": 0,
+        "oneChangeAtATime": "link=6 only"
+      },
+      {
+        "name": "link12",
+        "group": "link",
+        "link": 12,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.25,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 2,
+        "extraAdaptiveOverheadMs": 0,
+        "oneChangeAtATime": "link=12 only"
+      },
+      {
+        "name": "link24",
+        "group": "link",
+        "link": 24,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.25,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 2,
+        "extraAdaptiveOverheadMs": 0,
+        "oneChangeAtATime": "link=24 only"
+      },
+      {
+        "name": "contention50",
+        "group": "contention",
+        "link": 12,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.5,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 2,
+        "extraAdaptiveOverheadMs": 0,
+        "oneChangeAtATime": "actual asyncHook contention=0.5 only; adaptive cost model left default"
+      },
+      {
+        "name": "contention75",
+        "group": "contention",
+        "link": 12,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.75,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 2,
+        "extraAdaptiveOverheadMs": 0,
+        "oneChangeAtATime": "actual asyncHook contention=0.75 only; adaptive cost model left default"
+      },
+      {
+        "name": "overhead2",
+        "group": "overhead",
+        "link": 12,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.25,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 4,
+        "extraAdaptiveOverheadMs": 2,
+        "oneChangeAtATime": "challenger decisionMs=4 ms (2+2) only; baseline stays 2 ms"
+      },
+      {
+        "name": "overhead5",
+        "group": "overhead",
+        "link": 12,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.25,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 7,
+        "extraAdaptiveOverheadMs": 5,
+        "oneChangeAtATime": "challenger decisionMs=7 ms (2+5) only; baseline stays 2 ms"
+      },
+      {
+        "name": "overhead10",
+        "group": "overhead",
+        "link": 12,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.25,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 12,
+        "extraAdaptiveOverheadMs": 10,
+        "oneChangeAtATime": "challenger decisionMs=12 ms (2+10) only; baseline stays 2 ms"
+      },
+      {
+        "name": "overhead20",
+        "group": "overhead",
+        "link": 12,
+        "asyncHookOptions": {
+          "overlap": true,
+          "contention": 0.25,
+          "syncMs": 10
+        },
+        "baselineDecisionMs": 2,
+        "challengerDecisionMs": 22,
+        "extraAdaptiveOverheadMs": 20,
+        "oneChangeAtATime": "challenger decisionMs=22 ms (2+20) only; baseline stays 2 ms"
+      }
+    ],
+    "workerThreads": 3,
+    "seedDisjointnessCheck": "new hashes vs same test patterns for seeds 1500001..1500402",
+    "limits": [
+      "Deterministic synthetic telemetry, not real hardware measurements",
+      "Frozen gate trained on 90 s episodes; evaluation uses 60 s new episodes",
+      "Adaptive cost model defaults are not retuned when actual async contention changes",
+      "Controller overhead is modeled as extra decisionMs deducted by live_engine on every active tick for challenger only",
+      "Only two 3-slot rigs and the five telemetry TEST_PATTERNS; no real workload traces"
+    ],
+    "expectedPairedComparisons": 10000,
+    "expectedIndependentSessions": 16000,
+    "expectedBaselineCacheHits": 4000,
+    "status": "complete",
+    "progress": {
+      "completedEpisodes": 500,
+      "totalEpisodes": 500,
+      "sessionsRun": 16000,
+      "baselineCacheHits": 4000,
+      "lastUpdate": "2026-12-19T11:33:25.463Z"
+    },
+    "ok": true
+  },
+  "verification": {
+    "newSeeds": {
+      "first": 2000001,
+      "last": 2000100,
+      "count": 100
+    },
+    "newPatterns": [
+      "random",
+      "kv_reset",
+      "app_churn",
+      "cycle_burst",
+      "telemetry_mix"
+    ],
+    "newTraceCount": 500,
+    "expectedNewTraceCount": 500,
+    "uniqueNewTraceHashes": 500,
+    "newHashesUnique": true,
+    "newHashDuplicates": 0,
+    "oldSeeds": {
+      "first": 1500001,
+      "last": 1500402,
+      "count": 402
+    },
+    "oldPatterns": [
+      "random",
+      "kv_reset",
+      "app_churn",
+      "cycle_burst",
+      "telemetry_mix"
+    ],
+    "oldTraceCount": 2010,
+    "uniqueOldTraceHashes": 2010,
+    "oldHashesUnique": true,
+    "oldHashesCompared": 2010,
+    "overlapWithOldSeeds": 0,
+    "disjointFromOldSeeds": true,
+    "ok": true,
+    "counts": {
+      "pairedComparisons": 10000,
+      "expectedPairedComparisons": 10000,
+      "completedEpisodes": 500,
+      "totalEpisodes": 500,
+      "independentSessionsExecuted": 16000,
+      "expectedIndependentSessions": 16000,
+      "baselineCacheHits": 4000,
+      "expectedBaselineCacheHits": 4000,
+      "sessionsMatch": true,
+      "baselineCacheMatch": true,
+      "ok": true
+    }
+  },
+  "checks": {
+    "sessionsChecked": 16000,
+    "invariantViolations": 0,
+    "maxInvariantError": 1e-12,
+    "maxTimeAccountingError": 0,
+    "maxBaselineParityError": 0,
+    "maxRateError": 0,
+    "maxMovesParityError": 0,
+    "maxGbParityError": 0,
+    "expectedSessionsChecked": 16000,
+    "ok": true
+  },
+  "results": {
+    "settings": {
+      "link3": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 461591.1472,
+            "challenger": 465263.3697,
+            "delta": 3672.2225
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 7.693186,
+            "challenger": 7.754389,
+            "delta": 0.061204,
+            "meanPerEpisode": {
+              "baseline": 7.693186,
+              "challenger": 7.754389,
+              "delta": 0.061204
+            }
+          },
+          "gain": {
+            "pct": 0.7956,
+            "ratio": 1.007956,
+            "meanPairedPct": 1.1295
+          },
+          "wins": 345,
+          "ties": 533,
+          "losses": 122,
+          "gb": {
+            "baseline": 28430.0762,
+            "challenger": 26962.5769,
+            "delta": -1467.4992
+          },
+          "moves": {
+            "baseline": 13091,
+            "challenger": 13374,
+            "delta": 283
+          },
+          "forced": {
+            "baseline": 12351,
+            "challenger": 12518,
+            "delta": 167
+          },
+          "forcedGb": {
+            "baseline": 23662.8809,
+            "challenger": 22950.9043,
+            "delta": -711.9766
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 230644.1235,
+              "challenger": 232326.4078,
+              "delta": 1682.2843
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 7.688137,
+              "challenger": 7.744214,
+              "delta": 0.056076,
+              "meanPerEpisode": {
+                "baseline": 7.688137,
+                "challenger": 7.744214,
+                "delta": 0.056076
+              }
+            },
+            "gain": {
+              "pct": 0.7294,
+              "ratio": 1.007294,
+              "meanPairedPct": 0.844
+            },
+            "wins": 246,
+            "ties": 150,
+            "losses": 104,
+            "gb": {
+              "baseline": 12478.0981,
+              "challenger": 11964.2557,
+              "delta": -513.8425
+            },
+            "moves": {
+              "baseline": 6921,
+              "challenger": 7141,
+              "delta": 220
+            },
+            "forced": {
+              "baseline": 6483,
+              "challenger": 6657,
+              "delta": 174
+            },
+            "forcedGb": {
+              "baseline": 9862.0739,
+              "challenger": 9438.5893,
+              "delta": -423.4846
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 230947.0238,
+              "challenger": 232936.9619,
+              "delta": 1989.9381
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 7.698234,
+              "challenger": 7.764565,
+              "delta": 0.066331,
+              "meanPerEpisode": {
+                "baseline": 7.698234,
+                "challenger": 7.764565,
+                "delta": 0.066331
+              }
+            },
+            "gain": {
+              "pct": 0.8616,
+              "ratio": 1.008616,
+              "meanPairedPct": 1.415
+            },
+            "wins": 99,
+            "ties": 383,
+            "losses": 18,
+            "gb": {
+              "baseline": 15951.978,
+              "challenger": 14998.3212,
+              "delta": -953.6568
+            },
+            "moves": {
+              "baseline": 6170,
+              "challenger": 6233,
+              "delta": 63
+            },
+            "forced": {
+              "baseline": 5868,
+              "challenger": 5861,
+              "delta": -7
+            },
+            "forcedGb": {
+              "baseline": 13800.807,
+              "challenger": 13512.315,
+              "delta": -288.4921
+            }
+          }
+        }
+      },
+      "link6": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 493946.9258,
+            "challenger": 501738.3667,
+            "delta": 7791.441
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 8.232449,
+            "challenger": 8.362306,
+            "delta": 0.129857,
+            "meanPerEpisode": {
+              "baseline": 8.232449,
+              "challenger": 8.362306,
+              "delta": 0.129857
+            }
+          },
+          "gain": {
+            "pct": 1.5774,
+            "ratio": 1.015774,
+            "meanPairedPct": 1.8938
+          },
+          "wins": 615,
+          "ties": 267,
+          "losses": 118,
+          "gb": {
+            "baseline": 47281.6716,
+            "challenger": 42743.637,
+            "delta": -4538.0346
+          },
+          "moves": {
+            "baseline": 17066,
+            "challenger": 17656,
+            "delta": 590
+          },
+          "forced": {
+            "baseline": 14911,
+            "challenger": 15207,
+            "delta": 296
+          },
+          "forcedGb": {
+            "baseline": 32058.5442,
+            "challenger": 29581.8671,
+            "delta": -2476.6771
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 246714.6268,
+              "challenger": 249603.498,
+              "delta": 2888.8712
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.223821,
+              "challenger": 8.320117,
+              "delta": 0.096296,
+              "meanPerEpisode": {
+                "baseline": 8.223821,
+                "challenger": 8.320117,
+                "delta": 0.096296
+              }
+            },
+            "gain": {
+              "pct": 1.1709,
+              "ratio": 1.011709,
+              "meanPairedPct": 1.1928
+            },
+            "wins": 329,
+            "ties": 95,
+            "losses": 76,
+            "gb": {
+              "baseline": 18575.0785,
+              "challenger": 17233.3182,
+              "delta": -1341.7602
+            },
+            "moves": {
+              "baseline": 8565,
+              "challenger": 8859,
+              "delta": 294
+            },
+            "forced": {
+              "baseline": 7503,
+              "challenger": 7829,
+              "delta": 326
+            },
+            "forcedGb": {
+              "baseline": 13221.6456,
+              "challenger": 12248.3931,
+              "delta": -973.2525
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 247232.299,
+              "challenger": 252134.8687,
+              "delta": 4902.5698
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.241077,
+              "challenger": 8.404496,
+              "delta": 0.163419,
+              "meanPerEpisode": {
+                "baseline": 8.241077,
+                "challenger": 8.404496,
+                "delta": 0.163419
+              }
+            },
+            "gain": {
+              "pct": 1.983,
+              "ratio": 1.01983,
+              "meanPairedPct": 2.5948
+            },
+            "wins": 286,
+            "ties": 172,
+            "losses": 42,
+            "gb": {
+              "baseline": 28706.5931,
+              "challenger": 25510.3188,
+              "delta": -3196.2743
+            },
+            "moves": {
+              "baseline": 8501,
+              "challenger": 8797,
+              "delta": 296
+            },
+            "forced": {
+              "baseline": 7408,
+              "challenger": 7378,
+              "delta": -30
+            },
+            "forcedGb": {
+              "baseline": 18836.8986,
+              "challenger": 17333.474,
+              "delta": -1503.4247
+            }
+          }
+        }
+      },
+      "link12": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 528039.0421,
+            "challenger": 533786.2852,
+            "delta": 5747.243
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 8.800651,
+            "challenger": 8.896438,
+            "delta": 0.095787,
+            "meanPerEpisode": {
+              "baseline": 8.800651,
+              "challenger": 8.896438,
+              "delta": 0.095787
+            }
+          },
+          "gain": {
+            "pct": 1.0884,
+            "ratio": 1.010884,
+            "meanPairedPct": 1.2383
+          },
+          "wins": 705,
+          "ties": 205,
+          "losses": 90,
+          "gb": {
+            "baseline": 67068.4167,
+            "challenger": 61957.7526,
+            "delta": -5110.6641
+          },
+          "moves": {
+            "baseline": 20551,
+            "challenger": 21096,
+            "delta": 545
+          },
+          "forced": {
+            "baseline": 16343,
+            "challenger": 16999,
+            "delta": 656
+          },
+          "forcedGb": {
+            "baseline": 42817.1208,
+            "challenger": 39854.3618,
+            "delta": -2962.759
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 258917.4705,
+              "challenger": 261334.3875,
+              "delta": 2416.917
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.630582,
+              "challenger": 8.711146,
+              "delta": 0.080564,
+              "meanPerEpisode": {
+                "baseline": 8.630582,
+                "challenger": 8.711146,
+                "delta": 0.080564
+              }
+            },
+            "gain": {
+              "pct": 0.9335,
+              "ratio": 1.009335,
+              "meanPairedPct": 0.9958
+            },
+            "wins": 354,
+            "ties": 93,
+            "losses": 53,
+            "gb": {
+              "baseline": 27044.2256,
+              "challenger": 24884.8897,
+              "delta": -2159.3359
+            },
+            "moves": {
+              "baseline": 10349,
+              "challenger": 10603,
+              "delta": 254
+            },
+            "forced": {
+              "baseline": 8265,
+              "challenger": 8620,
+              "delta": 355
+            },
+            "forcedGb": {
+              "baseline": 18392.1854,
+              "challenger": 17160.3787,
+              "delta": -1231.8067
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 269121.5716,
+              "challenger": 272451.8976,
+              "delta": 3330.326
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.970719,
+              "challenger": 9.08173,
+              "delta": 0.111011,
+              "meanPerEpisode": {
+                "baseline": 8.970719,
+                "challenger": 9.08173,
+                "delta": 0.111011
+              }
+            },
+            "gain": {
+              "pct": 1.2375,
+              "ratio": 1.012375,
+              "meanPairedPct": 1.4808
+            },
+            "wins": 351,
+            "ties": 112,
+            "losses": 37,
+            "gb": {
+              "baseline": 40024.1911,
+              "challenger": 37072.8629,
+              "delta": -2951.3282
+            },
+            "moves": {
+              "baseline": 10202,
+              "challenger": 10493,
+              "delta": 291
+            },
+            "forced": {
+              "baseline": 8078,
+              "challenger": 8379,
+              "delta": 301
+            },
+            "forcedGb": {
+              "baseline": 24424.9354,
+              "challenger": 22693.9831,
+              "delta": -1730.9524
+            }
+          }
+        }
+      },
+      "link24": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 550116.2944,
+            "challenger": 553612.5058,
+            "delta": 3496.2113
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 9.168605,
+            "challenger": 9.226875,
+            "delta": 0.05827,
+            "meanPerEpisode": {
+              "baseline": 9.168605,
+              "challenger": 9.226875,
+              "delta": 0.05827
+            }
+          },
+          "gain": {
+            "pct": 0.6355,
+            "ratio": 1.006355,
+            "meanPairedPct": 0.7427
+          },
+          "wins": 706,
+          "ties": 211,
+          "losses": 83,
+          "gb": {
+            "baseline": 87359.2064,
+            "challenger": 79882.3631,
+            "delta": -7476.8433
+          },
+          "moves": {
+            "baseline": 22740,
+            "challenger": 22965,
+            "delta": 225
+          },
+          "forced": {
+            "baseline": 16585,
+            "challenger": 17333,
+            "delta": 748
+          },
+          "forcedGb": {
+            "baseline": 53130.9842,
+            "challenger": 49475.8442,
+            "delta": -3655.14
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 267930.7794,
+              "challenger": 269492.5989,
+              "delta": 1561.8195
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.931026,
+              "challenger": 8.983087,
+              "delta": 0.052061,
+              "meanPerEpisode": {
+                "baseline": 8.931026,
+                "challenger": 8.983087,
+                "delta": 0.052061
+              }
+            },
+            "gain": {
+              "pct": 0.5829,
+              "ratio": 1.005829,
+              "meanPairedPct": 0.6154
+            },
+            "wins": 365,
+            "ties": 93,
+            "losses": 42,
+            "gb": {
+              "baseline": 34149.2952,
+              "challenger": 31445.0904,
+              "delta": -2704.2048
+            },
+            "moves": {
+              "baseline": 11413,
+              "challenger": 11491,
+              "delta": 78
+            },
+            "forced": {
+              "baseline": 8513,
+              "challenger": 8823,
+              "delta": 310
+            },
+            "forcedGb": {
+              "baseline": 22613.9673,
+              "challenger": 21123.0621,
+              "delta": -1490.9052
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 282185.515,
+              "challenger": 284119.9068,
+              "delta": 1934.3918
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 9.406184,
+              "challenger": 9.470664,
+              "delta": 0.06448,
+              "meanPerEpisode": {
+                "baseline": 9.406184,
+                "challenger": 9.470664,
+                "delta": 0.06448
+              }
+            },
+            "gain": {
+              "pct": 0.6855,
+              "ratio": 1.006855,
+              "meanPairedPct": 0.8699
+            },
+            "wins": 341,
+            "ties": 118,
+            "losses": 41,
+            "gb": {
+              "baseline": 53209.9112,
+              "challenger": 48437.2728,
+              "delta": -4772.6385
+            },
+            "moves": {
+              "baseline": 11327,
+              "challenger": 11474,
+              "delta": 147
+            },
+            "forced": {
+              "baseline": 8072,
+              "challenger": 8510,
+              "delta": 438
+            },
+            "forcedGb": {
+              "baseline": 30517.0168,
+              "challenger": 28352.7821,
+              "delta": -2164.2348
+            }
+          }
+        }
+      },
+      "contention50": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 526059.5561,
+            "challenger": 531066.9109,
+            "delta": 5007.3548
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 8.767659,
+            "challenger": 8.851115,
+            "delta": 0.083456,
+            "meanPerEpisode": {
+              "baseline": 8.767659,
+              "challenger": 8.851115,
+              "delta": 0.083456
+            }
+          },
+          "gain": {
+            "pct": 0.9519,
+            "ratio": 1.009519,
+            "meanPairedPct": 1.0939
+          },
+          "wins": 696,
+          "ties": 205,
+          "losses": 99,
+          "gb": {
+            "baseline": 67068.4167,
+            "challenger": 61957.7526,
+            "delta": -5110.6641
+          },
+          "moves": {
+            "baseline": 20551,
+            "challenger": 21096,
+            "delta": 545
+          },
+          "forced": {
+            "baseline": 16343,
+            "challenger": 16999,
+            "delta": 656
+          },
+          "forcedGb": {
+            "baseline": 42817.1208,
+            "challenger": 39854.3618,
+            "delta": -2962.759
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 257840.3914,
+              "challenger": 260072.9616,
+              "delta": 2232.5702
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.59468,
+              "challenger": 8.669099,
+              "delta": 0.074419,
+              "meanPerEpisode": {
+                "baseline": 8.59468,
+                "challenger": 8.669099,
+                "delta": 0.074419
+              }
+            },
+            "gain": {
+              "pct": 0.8659,
+              "ratio": 1.008659,
+              "meanPairedPct": 0.9288
+            },
+            "wins": 351,
+            "ties": 93,
+            "losses": 56,
+            "gb": {
+              "baseline": 27044.2256,
+              "challenger": 24884.8897,
+              "delta": -2159.3359
+            },
+            "moves": {
+              "baseline": 10349,
+              "challenger": 10603,
+              "delta": 254
+            },
+            "forced": {
+              "baseline": 8265,
+              "challenger": 8620,
+              "delta": 355
+            },
+            "forcedGb": {
+              "baseline": 18392.1854,
+              "challenger": 17160.3787,
+              "delta": -1231.8067
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 268219.1647,
+              "challenger": 270993.9493,
+              "delta": 2774.7846
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.940639,
+              "challenger": 9.033132,
+              "delta": 0.092493,
+              "meanPerEpisode": {
+                "baseline": 8.940639,
+                "challenger": 9.033132,
+                "delta": 0.092493
+              }
+            },
+            "gain": {
+              "pct": 1.0345,
+              "ratio": 1.010345,
+              "meanPairedPct": 1.259
+            },
+            "wins": 345,
+            "ties": 112,
+            "losses": 43,
+            "gb": {
+              "baseline": 40024.1911,
+              "challenger": 37072.8629,
+              "delta": -2951.3282
+            },
+            "moves": {
+              "baseline": 10202,
+              "challenger": 10493,
+              "delta": 291
+            },
+            "forced": {
+              "baseline": 8078,
+              "challenger": 8379,
+              "delta": 301
+            },
+            "forcedGb": {
+              "baseline": 24424.9354,
+              "challenger": 22693.9831,
+              "delta": -1730.9524
+            }
+          }
+        }
+      },
+      "contention75": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 524080.0701,
+            "challenger": 528347.5367,
+            "delta": 4267.4666
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 8.734668,
+            "challenger": 8.805792,
+            "delta": 0.071124,
+            "meanPerEpisode": {
+              "baseline": 8.734668,
+              "challenger": 8.805792,
+              "delta": 0.071124
+            }
+          },
+          "gain": {
+            "pct": 0.8143,
+            "ratio": 1.008143,
+            "meanPairedPct": 0.9485
+          },
+          "wins": 670,
+          "ties": 205,
+          "losses": 125,
+          "gb": {
+            "baseline": 67068.4167,
+            "challenger": 61957.7526,
+            "delta": -5110.6641
+          },
+          "moves": {
+            "baseline": 20551,
+            "challenger": 21096,
+            "delta": 545
+          },
+          "forced": {
+            "baseline": 16343,
+            "challenger": 16999,
+            "delta": 656
+          },
+          "forcedGb": {
+            "baseline": 42817.1208,
+            "challenger": 39854.3618,
+            "delta": -2962.759
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 256763.3123,
+              "challenger": 258811.5357,
+              "delta": 2048.2233
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.558777,
+              "challenger": 8.627051,
+              "delta": 0.068274,
+              "meanPerEpisode": {
+                "baseline": 8.558777,
+                "challenger": 8.627051,
+                "delta": 0.068274
+              }
+            },
+            "gain": {
+              "pct": 0.7977,
+              "ratio": 1.007977,
+              "meanPairedPct": 0.8613
+            },
+            "wins": 344,
+            "ties": 93,
+            "losses": 63,
+            "gb": {
+              "baseline": 27044.2256,
+              "challenger": 24884.8897,
+              "delta": -2159.3359
+            },
+            "moves": {
+              "baseline": 10349,
+              "challenger": 10603,
+              "delta": 254
+            },
+            "forced": {
+              "baseline": 8265,
+              "challenger": 8620,
+              "delta": 355
+            },
+            "forcedGb": {
+              "baseline": 18392.1854,
+              "challenger": 17160.3787,
+              "delta": -1231.8067
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 267316.7578,
+              "challenger": 269536.001,
+              "delta": 2219.2433
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.910559,
+              "challenger": 8.984533,
+              "delta": 0.073975,
+              "meanPerEpisode": {
+                "baseline": 8.910559,
+                "challenger": 8.984533,
+                "delta": 0.073975
+              }
+            },
+            "gain": {
+              "pct": 0.8302,
+              "ratio": 1.008302,
+              "meanPairedPct": 1.0358
+            },
+            "wins": 326,
+            "ties": 112,
+            "losses": 62,
+            "gb": {
+              "baseline": 40024.1911,
+              "challenger": 37072.8629,
+              "delta": -2951.3282
+            },
+            "moves": {
+              "baseline": 10202,
+              "challenger": 10493,
+              "delta": 291
+            },
+            "forced": {
+              "baseline": 8078,
+              "challenger": 8379,
+              "delta": 301
+            },
+            "forcedGb": {
+              "baseline": 24424.9354,
+              "challenger": 22693.9831,
+              "delta": -1730.9524
+            }
+          }
+        }
+      },
+      "overhead2": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 528039.0421,
+            "challenger": 532615.4787,
+            "delta": 4576.4365
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 8.800651,
+            "challenger": 8.876925,
+            "delta": 0.076274,
+            "meanPerEpisode": {
+              "baseline": 8.800651,
+              "challenger": 8.876925,
+              "delta": 0.076274
+            }
+          },
+          "gain": {
+            "pct": 0.8667,
+            "ratio": 1.008667,
+            "meanPairedPct": 1.0146
+          },
+          "wins": 624,
+          "ties": 0,
+          "losses": 376,
+          "gb": {
+            "baseline": 67068.4167,
+            "challenger": 61957.7526,
+            "delta": -5110.6641
+          },
+          "moves": {
+            "baseline": 20551,
+            "challenger": 21096,
+            "delta": 545
+          },
+          "forced": {
+            "baseline": 16343,
+            "challenger": 16999,
+            "delta": 656
+          },
+          "forcedGb": {
+            "baseline": 42817.1208,
+            "challenger": 39854.3618,
+            "delta": -2962.759
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 258917.4705,
+              "challenger": 260765.1559,
+              "delta": 1847.6854
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.630582,
+              "challenger": 8.692172,
+              "delta": 0.06159,
+              "meanPerEpisode": {
+                "baseline": 8.630582,
+                "challenger": 8.692172,
+                "delta": 0.06159
+              }
+            },
+            "gain": {
+              "pct": 0.7136,
+              "ratio": 1.007136,
+              "meanPairedPct": 0.7747
+            },
+            "wins": 284,
+            "ties": 0,
+            "losses": 216,
+            "gb": {
+              "baseline": 27044.2256,
+              "challenger": 24884.8897,
+              "delta": -2159.3359
+            },
+            "moves": {
+              "baseline": 10349,
+              "challenger": 10603,
+              "delta": 254
+            },
+            "forced": {
+              "baseline": 8265,
+              "challenger": 8620,
+              "delta": 355
+            },
+            "forcedGb": {
+              "baseline": 18392.1854,
+              "challenger": 17160.3787,
+              "delta": -1231.8067
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 269121.5716,
+              "challenger": 271850.3227,
+              "delta": 2728.7511
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.970719,
+              "challenger": 9.061677,
+              "delta": 0.090958,
+              "meanPerEpisode": {
+                "baseline": 8.970719,
+                "challenger": 9.061677,
+                "delta": 0.090958
+              }
+            },
+            "gain": {
+              "pct": 1.0139,
+              "ratio": 1.010139,
+              "meanPairedPct": 1.2545
+            },
+            "wins": 340,
+            "ties": 0,
+            "losses": 160,
+            "gb": {
+              "baseline": 40024.1911,
+              "challenger": 37072.8629,
+              "delta": -2951.3282
+            },
+            "moves": {
+              "baseline": 10202,
+              "challenger": 10493,
+              "delta": 291
+            },
+            "forced": {
+              "baseline": 8078,
+              "challenger": 8379,
+              "delta": 301
+            },
+            "forcedGb": {
+              "baseline": 24424.9354,
+              "challenger": 22693.9831,
+              "delta": -1730.9524
+            }
+          }
+        }
+      },
+      "overhead5": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 528039.0421,
+            "challenger": 530859.287,
+            "delta": 2820.2449
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 8.800651,
+            "challenger": 8.847655,
+            "delta": 0.047004,
+            "meanPerEpisode": {
+              "baseline": 8.800651,
+              "challenger": 8.847655,
+              "delta": 0.047004
+            }
+          },
+          "gain": {
+            "pct": 0.5341,
+            "ratio": 1.005341,
+            "meanPairedPct": 0.6791
+          },
+          "wins": 524,
+          "ties": 0,
+          "losses": 476,
+          "gb": {
+            "baseline": 67068.4167,
+            "challenger": 61957.7526,
+            "delta": -5110.6641
+          },
+          "moves": {
+            "baseline": 20551,
+            "challenger": 21096,
+            "delta": 545
+          },
+          "forced": {
+            "baseline": 16343,
+            "challenger": 16999,
+            "delta": 656
+          },
+          "forcedGb": {
+            "baseline": 42817.1208,
+            "challenger": 39854.3618,
+            "delta": -2962.759
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 258917.4705,
+              "challenger": 259911.3085,
+              "delta": 993.838
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.630582,
+              "challenger": 8.66371,
+              "delta": 0.033128,
+              "meanPerEpisode": {
+                "baseline": 8.630582,
+                "challenger": 8.66371,
+                "delta": 0.033128
+              }
+            },
+            "gain": {
+              "pct": 0.3838,
+              "ratio": 1.003838,
+              "meanPairedPct": 0.4432
+            },
+            "wins": 231,
+            "ties": 0,
+            "losses": 269,
+            "gb": {
+              "baseline": 27044.2256,
+              "challenger": 24884.8897,
+              "delta": -2159.3359
+            },
+            "moves": {
+              "baseline": 10349,
+              "challenger": 10603,
+              "delta": 254
+            },
+            "forced": {
+              "baseline": 8265,
+              "challenger": 8620,
+              "delta": 355
+            },
+            "forcedGb": {
+              "baseline": 18392.1854,
+              "challenger": 17160.3787,
+              "delta": -1231.8067
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 269121.5716,
+              "challenger": 270947.9785,
+              "delta": 1826.4069
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.970719,
+              "challenger": 9.031599,
+              "delta": 0.06088,
+              "meanPerEpisode": {
+                "baseline": 8.970719,
+                "challenger": 9.031599,
+                "delta": 0.06088
+              }
+            },
+            "gain": {
+              "pct": 0.6787,
+              "ratio": 1.006787,
+              "meanPairedPct": 0.915
+            },
+            "wins": 293,
+            "ties": 0,
+            "losses": 207,
+            "gb": {
+              "baseline": 40024.1911,
+              "challenger": 37072.8629,
+              "delta": -2951.3282
+            },
+            "moves": {
+              "baseline": 10202,
+              "challenger": 10493,
+              "delta": 291
+            },
+            "forced": {
+              "baseline": 8078,
+              "challenger": 8379,
+              "delta": 301
+            },
+            "forcedGb": {
+              "baseline": 24424.9354,
+              "challenger": 22693.9831,
+              "delta": -1730.9524
+            }
+          }
+        }
+      },
+      "overhead10": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 528039.0421,
+            "challenger": 527935.8241,
+            "delta": -103.218
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 8.800651,
+            "challenger": 8.79893,
+            "delta": -0.00172,
+            "meanPerEpisode": {
+              "baseline": 8.800651,
+              "challenger": 8.79893,
+              "delta": -0.00172
+            }
+          },
+          "gain": {
+            "pct": -0.0195,
+            "ratio": 0.999805,
+            "meanPairedPct": 0.1205
+          },
+          "wins": 380,
+          "ties": 0,
+          "losses": 620,
+          "gb": {
+            "baseline": 67068.4167,
+            "challenger": 61955.5753,
+            "delta": -5112.8414
+          },
+          "moves": {
+            "baseline": 20551,
+            "challenger": 21095,
+            "delta": 544
+          },
+          "forced": {
+            "baseline": 16343,
+            "challenger": 16999,
+            "delta": 656
+          },
+          "forcedGb": {
+            "baseline": 42817.1208,
+            "challenger": 39854.3618,
+            "delta": -2962.759
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 258917.4705,
+              "challenger": 258488.3115,
+              "delta": -429.1591
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.630582,
+              "challenger": 8.616277,
+              "delta": -0.014305,
+              "meanPerEpisode": {
+                "baseline": 8.630582,
+                "challenger": 8.616277,
+                "delta": -0.014305
+              }
+            },
+            "gain": {
+              "pct": -0.1658,
+              "ratio": 0.998342,
+              "meanPairedPct": -0.1094
+            },
+            "wins": 154,
+            "ties": 0,
+            "losses": 346,
+            "gb": {
+              "baseline": 27044.2256,
+              "challenger": 24884.8897,
+              "delta": -2159.3359
+            },
+            "moves": {
+              "baseline": 10349,
+              "challenger": 10603,
+              "delta": 254
+            },
+            "forced": {
+              "baseline": 8265,
+              "challenger": 8620,
+              "delta": 355
+            },
+            "forcedGb": {
+              "baseline": 18392.1854,
+              "challenger": 17160.3787,
+              "delta": -1231.8067
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 269121.5716,
+              "challenger": 269447.5127,
+              "delta": 325.9411
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.970719,
+              "challenger": 8.981584,
+              "delta": 0.010865,
+              "meanPerEpisode": {
+                "baseline": 8.970719,
+                "challenger": 8.981584,
+                "delta": 0.010865
+              }
+            },
+            "gain": {
+              "pct": 0.1211,
+              "ratio": 1.001211,
+              "meanPairedPct": 0.3504
+            },
+            "wins": 226,
+            "ties": 0,
+            "losses": 274,
+            "gb": {
+              "baseline": 40024.1911,
+              "challenger": 37070.6856,
+              "delta": -2953.5055
+            },
+            "moves": {
+              "baseline": 10202,
+              "challenger": 10492,
+              "delta": 290
+            },
+            "forced": {
+              "baseline": 8078,
+              "challenger": 8379,
+              "delta": 301
+            },
+            "forcedGb": {
+              "baseline": 24424.9354,
+              "challenger": 22693.9831,
+              "delta": -1730.9524
+            }
+          }
+        }
+      },
+      "overhead20": {
+        "overall": {
+          "n": 1000,
+          "simulatedSeconds": {
+            "baseline": 60000,
+            "challenger": 60000,
+            "delta": 0
+          },
+          "totalAsyncTokens": {
+            "baseline": 528039.0421,
+            "challenger": 522082.7896,
+            "delta": -5956.2525
+          },
+          "asyncTokensPerSecond": {
+            "baseline": 8.800651,
+            "challenger": 8.70138,
+            "delta": -0.099271,
+            "meanPerEpisode": {
+              "baseline": 8.800651,
+              "challenger": 8.70138,
+              "delta": -0.099271
+            }
+          },
+          "gain": {
+            "pct": -1.128,
+            "ratio": 0.98872,
+            "meanPairedPct": -0.9977
+          },
+          "wins": 187,
+          "ties": 0,
+          "losses": 813,
+          "gb": {
+            "baseline": 67068.4167,
+            "challenger": 61955.5753,
+            "delta": -5112.8414
+          },
+          "moves": {
+            "baseline": 20551,
+            "challenger": 21095,
+            "delta": 544
+          },
+          "forced": {
+            "baseline": 16343,
+            "challenger": 16999,
+            "delta": 656
+          },
+          "forcedGb": {
+            "baseline": 42817.1208,
+            "challenger": 39854.3618,
+            "delta": -2962.759
+          }
+        },
+        "byRig": {
+          "default": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 258917.4705,
+              "challenger": 255642.3328,
+              "delta": -3275.1377
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.630582,
+              "challenger": 8.521411,
+              "delta": -0.109171,
+              "meanPerEpisode": {
+                "baseline": 8.630582,
+                "challenger": 8.521411,
+                "delta": -0.109171
+              }
+            },
+            "gain": {
+              "pct": -1.2649,
+              "ratio": 0.987351,
+              "meanPairedPct": -1.2145
+            },
+            "wins": 81,
+            "ties": 0,
+            "losses": 419,
+            "gb": {
+              "baseline": 27044.2256,
+              "challenger": 24884.8897,
+              "delta": -2159.3359
+            },
+            "moves": {
+              "baseline": 10349,
+              "challenger": 10603,
+              "delta": 254
+            },
+            "forced": {
+              "baseline": 8265,
+              "challenger": 8620,
+              "delta": 355
+            },
+            "forcedGb": {
+              "baseline": 18392.1854,
+              "challenger": 17160.3787,
+              "delta": -1231.8067
+            }
+          },
+          "mixed": {
+            "n": 500,
+            "simulatedSeconds": {
+              "baseline": 30000,
+              "challenger": 30000,
+              "delta": 0
+            },
+            "totalAsyncTokens": {
+              "baseline": 269121.5716,
+              "challenger": 266440.4568,
+              "delta": -2681.1148
+            },
+            "asyncTokensPerSecond": {
+              "baseline": 8.970719,
+              "challenger": 8.881349,
+              "delta": -0.08937,
+              "meanPerEpisode": {
+                "baseline": 8.970719,
+                "challenger": 8.881349,
+                "delta": -0.08937
+              }
+            },
+            "gain": {
+              "pct": -0.9962,
+              "ratio": 0.990038,
+              "meanPairedPct": -0.7809
+            },
+            "wins": 106,
+            "ties": 0,
+            "losses": 394,
+            "gb": {
+              "baseline": 40024.1911,
+              "challenger": 37070.6856,
+              "delta": -2953.5055
+            },
+            "moves": {
+              "baseline": 10202,
+              "challenger": 10492,
+              "delta": 290
+            },
+            "forced": {
+              "baseline": 8078,
+              "challenger": 8379,
+              "delta": 301
+            },
+            "forcedGb": {
+              "baseline": 24424.9354,
+              "challenger": 22693.9831,
+              "delta": -1730.9524
+            }
+          }
+        }
+      }
+    },
+    "breakEvenOverhead": null
+  },
+  "breakEvenOverhead": {
+    "metric": "extra controller overhead ms added to challenger decisionMs (baseline fixed at 2 ms), link 12 GB/s",
+    "basis": "paired total async token gain vs frozen hybrid baseline; linear interpolation between adjacent tested overheads",
+    "overall": {
+      "exists": true,
+      "points": [
+        {
+          "extraMs": 0,
+          "setting": "link12",
+          "gainPct": 1.0884
+        },
+        {
+          "extraMs": 2,
+          "setting": "overhead2",
+          "gainPct": 0.8667
+        },
+        {
+          "extraMs": 5,
+          "setting": "overhead5",
+          "gainPct": 0.5341
+        },
+        {
+          "extraMs": 10,
+          "setting": "overhead10",
+          "gainPct": -0.0195
+        },
+        {
+          "extraMs": 20,
+          "setting": "overhead20",
+          "gainPct": -1.128
+        }
+      ],
+      "bracket": {
+        "low": {
+          "extraMs": 5,
+          "setting": "overhead5",
+          "gainPct": 0.5341
+        },
+        "high": {
+          "extraMs": 10,
+          "setting": "overhead10",
+          "gainPct": -0.0195
+        }
+      },
+      "interpolatedMs": 9.82388,
+      "direction": "positiveToNegative",
+      "reason": "signChangeBetweenAdjacentTestedPoints"
+    },
+    "byRig": {
+      "default": {
+        "exists": true,
+        "points": [
+          {
+            "extraMs": 0,
+            "setting": "link12",
+            "gainPct": 0.9335
+          },
+          {
+            "extraMs": 2,
+            "setting": "overhead2",
+            "gainPct": 0.7136
+          },
+          {
+            "extraMs": 5,
+            "setting": "overhead5",
+            "gainPct": 0.3838
+          },
+          {
+            "extraMs": 10,
+            "setting": "overhead10",
+            "gainPct": -0.1658
+          },
+          {
+            "extraMs": 20,
+            "setting": "overhead20",
+            "gainPct": -1.2649
+          }
+        ],
+        "bracket": {
+          "low": {
+            "extraMs": 5,
+            "setting": "overhead5",
+            "gainPct": 0.3838
+          },
+          "high": {
+            "extraMs": 10,
+            "setting": "overhead10",
+            "gainPct": -0.1658
+          }
+        },
+        "interpolatedMs": 8.49163,
+        "direction": "positiveToNegative",
+        "reason": "signChangeBetweenAdjacentTestedPoints"
+      },
+      "mixed": {
+        "exists": true,
+        "points": [
+          {
+            "extraMs": 0,
+            "setting": "link12",
+            "gainPct": 1.2375
+          },
+          {
+            "extraMs": 2,
+            "setting": "overhead2",
+            "gainPct": 1.0139
+          },
+          {
+            "extraMs": 5,
+            "setting": "overhead5",
+            "gainPct": 0.6787
+          },
+          {
+            "extraMs": 10,
+            "setting": "overhead10",
+            "gainPct": 0.1211
+          },
+          {
+            "extraMs": 20,
+            "setting": "overhead20",
+            "gainPct": -0.9962
+          }
+        ],
+        "bracket": {
+          "low": {
+            "extraMs": 10,
+            "setting": "overhead10",
+            "gainPct": 0.1211
+          },
+          "high": {
+            "extraMs": 20,
+            "setting": "overhead20",
+            "gainPct": -0.9962
+          }
+        },
+        "interpolatedMs": 11.083863,
+        "direction": "positiveToNegative",
+        "reason": "signChangeBetweenAdjacentTestedPoints"
+      }
+    }
+  }
+}

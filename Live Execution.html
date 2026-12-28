@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live execution · GPU Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1420px;padding:22px 3%;background:#f3f6f7;color:#182e39;font:14px/1.5 Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
+a{color:#106b58;font-weight:600}h1,h2,p{margin:0 0 10px}h1{letter-spacing:-1px;font-size:30px}h2{font-size:18px}p,label,small{color:#536977}small{font-size:12px}
+section{padding:19px;border-radius:15px;background:white;border:1px solid #dce5e9;margin-bottom:16px;overflow:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:16px}.pill{background:#dff4ed;color:#11624d;font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:18px}
+button,input,select{font:600 13px Segoe UI,sans-serif;color:#1a3742;border-radius:7px;border:1px solid #d6e1e4;background:white;padding:8px;min-width:0;cursor:pointer}
+button{padding:9px 14px}button:hover{background:#ecf7f5}button:disabled{opacity:.5}#play{color:white;background:#0b715b}
+input[type=range]{padding:0;width:100%;accent-color:#117863;margin:6px 0 10px}select{max-width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label>*{width:100%;display:block;margin-top:3px}
+.stat{font-size:27px;font-weight:650;letter-spacing:-.7px}.track{height:26px;display:flex;border-radius:6px;overflow:hidden;margin:10px 0}
+.track span{color:white;font-weight:700;text-align:center;overflow:hidden;line-height:26px;white-space:nowrap}
+.card{border-top:1px solid #e4eaee;padding-top:10px;margin-top:9px}.card select{max-width:72%}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:right;white-space:nowrap}
+td,th{padding:8px;border-bottom:1px solid #e1eaeb}th{color:#627381;font-size:12px}td:first-child,th:first-child{text-align:left}
+tr:last-child td{border:0}.emph{background:#e9f8f3}svg{width:100%;min-width:470px;display:block}svg text{font:12px Segoe UI;fill:#667b86}
+#log{max-height:225px;overflow:auto}.notice{background:#eff4f7;padding:10px;border-radius:8px;font-size:13px;margin:10px 0}
+summary{font-weight:600;cursor:pointer}progress{width:100%;accent-color:#106b58}
+@media(max-width:950px){main{display:block}.stat{font-size:22px}body{padding:15px}section{padding:14px}}
+</style>
+<header><a href="GPU Lab.html">← GPU Lab</a><a href="Migration%20Lab.html">Layer migration replay ↗</a><span class="pill">Simulation · No physical GPU required</span></header>
+<h1>Live execution</h1>
+<p>Replay a changing workload or inject pressure while the simulation runs. Every scheduler sees the same conditions, one second at a time.</p>
+<section>
+<div class="row"><select id="scenario" aria-label="Scenario"><option value="combined">Load + VRAM pressure</option><option value="steady">Steady / manual</option><option value="bursts">Short spikes</option><option value="sustained">Sustained load</option><option value="pressure">Memory pressure</option><option value="variable">Variable durations</option><option value="random">Five-second epochs</option></select>
+<div class="row"><button id="play">▶ Run</button><button id="step">+1 s</button><button id="finish">Finish</button><button id="reset">Reset</button><select aria-label="Playback speed" id="speed"><option>1</option><option selected>5</option><option>15</option></select>×</div>
+<b id="clock"></b></div><progress id="progress" value="0" max="90"></progress>
+</section>
+<main><div>
+<section>
+<div class="row"><div><small>Adaptive average · tok/s</small><div class="stat" id="avg"></div></div><div><small>vs repair-only</small><div class="stat" id="gain"></div></div><div><small>Moves</small><div class="stat" id="moves"></div></div><div><small>Copy + setup</small><div class="stat" id="pause"></div></div></div>
+<div class="notice" id="status" aria-live="polite"></div>
+<div class="row"><b>Adaptive placement</b><span id="counts"></span></div><div class="track" id="split"></div>
+<div id="legend" class="row"></div>
+<div id="plot"></div><div id="policies"></div><div id="score"></div>
+<p class="notice">Fixed keeps the original split and waits when it cannot fit. Repair-only moves when forced by VRAM. Greedy picks the fastest current split. Adaptive considers move cost and recent load.</p>
+</section>
+<section><div class="row"><h2>Adaptive decisions</h2><button id="export">Download trace</button></div><div id="log"></div></section>
+<section><h2>Reference runs</h2><p>Saved 90-second simulations on one 3090 and two 3060s with 32B Q8, 64-token context and a 12 GB/s link. Link rows vary GB/s. Mixed replays the variable traces on a 3090, RX 6800 and Arc A770 with experimental host staging. Changes to the controls affect the live run above.</p><div id="summary"></div>
+<details><summary>Assumptions and limits</summary><p>Each simulated second uses a snapshot of load and available memory. Load reduces bandwidth and compute together. Weights and KV move in contiguous blocks over a serialized link. Mixed backends pay two hops. A move takes 40 ms setup plus copying. Decisions cost an assumed 2 ms. Partial tokens are counted as work equivalents.</p>
+<p>Pressure is an advance allocation request. A blocked scheduler pauses without losing state. Transfers finish before another decision. No disk reloads, cache growth, prompt processing, or overlapping transfers. GPU costs come from the calibrated planner. Pressure and movement costs are unverified.</p></details>
+</section></div>
+<aside><section><div class="row"><h2>Inject pressure</h2><button id="clear">Clear</button></div>
+<p>Sliders add to the trace at the next tick. Busy time caps at 99%. Changing a GPU starts a new run.</p>
+<div id="devices"></div>
+</section><section><h2>Run settings</h2><p>Changes restart the simulation.</p><div class="grid" id="controls">
+<label>Model<select id="model"><option>7</option><option>14</option><option selected>32</option><option>70</option></select></label>
+<label>Quantization<select id="quant"><option value="0">Q4_K_M</option><option value="1">Q5_K_M</option><option value="2" selected>Q8_0</option></select></label>
+<label>Context<select id="context"><option>64</option><option>2048</option><option>4096</option><option>8192</option><option>16384</option></select></label>
+<label>Link GB/s<select id="link"><option>3</option><option>6</option><option selected>12</option><option>24</option></select></label>
+<label>Forecast base<select id="horizon"><option>2</option><option selected>6</option><option>12</option><option>24</option></select></label>
+<label>Random seed<input type="number" id="seed" min="1" max="99999" value="101"></label>
+</div><p class="notice" id="info"></p><small>Experimental mode · 2–4 GPUs · One sequence · No CPU layer spill</small></section></aside></main>
+<script>// Browser counterpart of fabric.py and memory.py. Units are MB and ms.
+function compatible(cards,profiles,policy){
+  if(policy!=='realistic')return true
+  const ds=cards.map(k=>profiles[k])
+  if(ds.some(d=>d.backend==='Legacy'||d.backend!==ds[0].backend))return false
+  if(ds.some(d=>d.architecture==='Blackwell')&&ds.some(d=>['Pascal','Volta'].includes(d.architecture)))return false
+  return !cards.includes('MI210')||cards.every(k=>k==='MI210')
+}
+
+function simulate({cards,base,profiles,batches,rate,shared,host,policy,mixedOnly,warmOnly}) {
+  if(!compatible(cards,profiles,policy))return null
+  const w=base.workload, layers=w.groups.flatMap(g=>Array(g.count).fill(g))
+  const n=layers.length, m=cards.length, B=w.buffers
+  const ids=cards.map((k,i)=>k+(cards.indexOf(k)<i?'#'+(1+cards.slice(0,i).filter(x=>x===k).length):''))
+  const links=ids.map((a,i)=>ids.map((b,j)=>{
+    const override=base.overrides.find(l=>l.src===a&&l.dst===b)
+    const src=profiles[cards[i]],dst=profiles[cards[j]]
+    if(policy==='experimental'&&(src.vendor!==dst.vendor||src.backend!==dst.backend))
+      return 2*(w.activation_mb/Math.min(rate,host.gbps/(shared?m:1),override?.gbps??Infinity)+host.latency_us/1000)
+    return w.activation_mb/Math.min(rate,override?.gbps??Infinity)+(override||base.link).latency_us/1000
+  }))
+  const copy=layers.map(g=>g.weights_mb?g.weights_mb/(shared?host.gbps/m:host.gbps)+host.latency_us/1000:0)
+  const stages=cards.map((k,i)=>{
+    const d=profiles[k], costs=layers.map(g=>Math.max(g.traffic_mb/d.memory_gbps,g.gflops/d.tflops))
+    return layers.map((_,a)=>{
+      let fixed=1000*base.reserve_gb+B*w.activation_mb, scratch=0, total=0, largest=0, time=0
+      const list=[]
+      for(let j=a;j<n;j++){
+        const g=layers[j]
+        fixed+=g.cache_mb
+        scratch=Math.max(scratch,g.scratch_mb)
+        total+=g.weights_mb
+        largest=Math.max(largest,g.weights_mb)
+        time+=costs[j]
+        const room=1000*d.vram_gb-fixed-scratch
+        if(room<largest) break
+        let slots=0, used=total, boundary=j+1
+        if(total>room){
+          slots=room>=2*largest?2:1
+          used=slots*largest
+          boundary=a
+          while(used+layers[boundary].weights_mb<=room) used+=layers[boundary++].weights_mb
+        }
+        list.push({i,a,end:j+1,time,slots,boundary,mb:fixed+scratch+used,costs})
+      }
+      return list
+    })
+  })
+  const plan=[], compute=new Float64Array(m), wire=new Float64Array(m), free=new Float64Array(m*B)
+  const dma=new Float64Array(m), release=new Float64Array(m*2)
+  // mode 0 resident, 1 predicted, 2 on demand
+  function run(mode,events){
+    compute.fill(0);wire.fill(0);free.fill(0);dma.fill(0);release.fill(0)
+    for(let b=0;b<batches;b++){
+      let t=free[b%B]
+      for(let p=0;p<plan.length;p++){
+        const s=plan[p], slot=p*B+b%B
+        t=Math.max(t,compute[p])
+        const begin=t
+        if(!mode || (b && !s.slots)) t+=s.time
+        else for(let j=s.a;j<s.end;j++){
+          if(!b || j>=s.boundary){
+            const rolling=j>=s.boundary
+            const idx=rolling?2*p+(b*(s.end-s.boundary)+j-s.boundary)%s.slots:0
+            const start=Math.max(dma[p],rolling?release[idx]:0,mode===2?t:0)
+            dma[p]=start+copy[j]
+            if(events)events.push([s.i,start,dma[p],b,'Load'])
+            t=Math.max(t,dma[p])
+            if(rolling)release[idx]=t+s.costs[j]
+          }
+          if(events)events.push([s.i,t,t+s.costs[j],b,'Compute'])
+          t+=s.costs[j]
+        }
+        if(events&&(!mode||(b&&!s.slots)))events.push([s.i,begin,t,b,'Compute'])
+        compute[p]=t
+        if(p+1<plan.length){
+          const start=Math.max(t,wire[p],free[slot+B])
+          t=wire[p]=start+links[s.i][plan[p+1].i]
+          if(events)events.push([s.i,start,t,b,'Send'])
+        }
+        free[slot]=t
+      }
+    }
+    return compute[plan.length-1]
+  }
+  let best=Infinity, winner, count=0
+  function search(a,mask,stream){
+    for(let i=0;i<m;i++){
+      if(mask&(1<<i)) continue
+      for(const s of stages[i][a]){
+        if(!stream&&s.slots)break
+        plan.push(s)
+        if(s.end===n){
+          if(mixedOnly&&!plan.some(x=>profiles[cards[x.i]].vendor!==profiles[cards[plan[0].i]].vendor)){
+            plan.pop()
+            continue
+          }
+          count++
+          const ms=run(stream?1:0)
+          if(ms<best){best=ms;winner=plan.slice()}
+        }else if(plan.length<m)search(s.end,mask|(1<<i),stream)
+        plan.pop()
+      }
+    }
+  }
+  search(0,0,false)
+  const warm=winner?best:null
+  if(warmOnly&&!winner)return null
+  if(!winner)search(0,0,true)
+  if(!winner)return null
+  plan.push(...winner)
+  const events=[], coldEvents=[]
+  if(warm)run(0,events)
+  const cold=run(1,coldEvents), demand=run(2)
+  return {cards,ids,warm,cold,demand,count,events,coldEvents,plan:winner.map(({costs,...s})=>s)}
+}
+
+// Screen large searches before running the full placement simulator.
+function optimize(opts,progress){
+  const {prices,budget,max,metric,profiles,policy,base,batches}=opts
+  const keys=Object.keys(prices), combos=[], w=base.workload
+  const mb=w.groups.reduce((t,g)=>t+g.count*(g.weights_mb+g.cache_mb),0)
+  const overhead=base.reserve_gb*1000+w.buffers*w.activation_mb+Math.min(...w.groups.map(g=>g.scratch_mb))
+  const speed={},capacity={}
+  for(const k of keys){
+    const d=profiles[k]
+    capacity[k]=1000*d.vram_gb-overhead
+    speed[k]=1/w.groups.reduce((t,g)=>t+g.count*Math.max(g.traffic_mb/d.memory_gbps,g.gflops/d.tflops),0)
+  }
+  let tested=0
+  function enumerate(cards,start,price,room,throughput){
+    if(cards.length){
+      const mixed=cards.some(k=>profiles[k].vendor!==profiles[cards[0]].vendor)
+      if(!opts.mixedOnly||mixed){
+        tested++
+        if(metric==='cold'||room>=mb){
+          const n=cards.length
+          const transfer=(n-1)*w.activation_mb/opts.rate*(mixed&&policy==='experimental'?2:1)
+          const loading=metric==='cold'?(mb+Math.max(0,mb-room)*(batches-1))/(opts.host.gbps*(opts.shared?1:n)):0
+          const score=(batches+n-1)/throughput+transfer+loading
+          combos.push({cards,price,score})
+        }
+      }
+    }
+    if(cards.length===max)return
+    for(let i=start;i<keys.length;i++){
+      const k=keys[i],next=price+prices[k]
+      if(next>budget)continue
+      const build=[...cards,k]
+      if(compatible(build,profiles,policy))enumerate(build,i,next,room+capacity[k],throughput+speed[k])
+    }
+  }
+  enumerate([],0,0,0,0)
+  // Preserve vendor and card-count diversity in addition to high throughput.
+  const limit=opts.exact||(metric==='warm'&&combos.length<=500)?Infinity:80
+  let shortlist=combos
+  if(combos.length>limit){
+    combos.sort((a,b)=>a.score-b.score)
+    const keep=new Set(combos.slice(0,limit)), seen=new Set()
+    for(const c of combos){
+      const group=c.cards.length+Array.from(new Set(c.cards.map(k=>profiles[k].vendor))).sort().join()
+      if(!seen.has(group)){seen.add(group);keep.add(c)}
+    }
+    shortlist=[...keep]
+  }
+  const rows=[]
+  for(const [i,c] of shortlist.entries()){
+    const r=simulate({...opts,...c,warmOnly:metric==='warm'})
+    if(r && r[metric]!=null)rows.push({...c,ms:r[metric]})
+    if(i%5===0||i+1===shortlist.length)progress(i+1,shortlist.length)
+  }
+  rows.sort((a,b)=>a.ms-b.ms||a.price-b.price)
+  return {rows:rows.slice(0,80),tested,eligible:rows.length,simulated:shortlist.length,partial:shortlist.length<combos.length}
+}
+
+// Dense single-sequence decode, or a synthetic serial denoising pass.
+// Decimal GB, milliseconds. Values are hypotheses, never hardware measurements.
+const models={
+  '70':{name:'Llama 3.3 70B',layers:80,hidden:8192,kv:8,gb:[42.52,49.95,74.98]},
+  '32':{name:'Qwen2.5 32B',layers:64,hidden:5120,kv:8,gb:[19.85,23.26,34.82]},
+  '14':{name:'Qwen2.5 14B',layers:48,hidden:5120,kv:8,gb:[8.99,10.51,15.7]},
+  '7':{name:'Qwen2.5 7B',layers:28,hidden:3584,kv:4,gb:[4.68,5.44,8.1]},
+  // MoE models: gb = [Q4_K_M, Q5_K_M estimate, Q8_0] decimal GB from the llama-bench Q4_K_M/Q8_0
+  // file sizes; params and moe fractions are from benchmarks/moe_models.json (config + params_b rows).
+  'qwen3-coder-30b-a3b':{name:'Qwen3-Coder 30B-A3B',layers:48,hidden:2048,kv:4,params:30.53,
+    gb:[18.554,21.708,32.481],moe:{activeFrac:0.10975794562725191,expertFrac:0.9495915246642647}},
+  'qwen3.6-35b-a3b':{name:'Qwen3.6 35B-A3B',layers:40,hidden:2048,kv:2,params:35.95,
+    gb:[22.119,25.879,36.894],moe:{activeFrac:0.13197157830319903,expertFrac:0.8960293385257301}},
+  'gemma-4-26b-a4b':{name:'Gemma 4 26B-A4B',layers:30,hidden:2816,kv:8,params:25.81,
+    gb:[16.933,19.812,26.844],moe:{activeFrac:0.17045287872917464,expertFrac:0.8848502626888803}},
+  'gpt-oss-20b':{name:'gpt-oss 20B',layers:24,hidden:2880,kv:8,params:20.91,
+    gb:[11.607,13.58,12.101],moe:{activeFrac:0.20031035868005742,expertFrac:0.913931018651363}},
+  image:{name:'Image · synthetic',layers:32,passes:20,weights:10,workspace:3,activation:32,flops:8000},
+  video:{name:'Video · synthetic',layers:48,passes:30,weights:24,workspace:6,activation:128,flops:96000}
+}
+const defaults={model:'70',quant:0,context:4096,budget:2500,frontier:4000,prompt:512,reserve:1.25,batch:1,platform:350,slots:4,ram:16,
+  cpuBW:35,cpuMoe:0,link:12,eff:55,watts:200,baseW:120,hours:4,kwh:0.18,target:5,policy:'realistic',offload:true}
+function workload(o){
+  const m=models[o.model]
+  // Concurrent sequences (batch) multiply KV cache memory/traffic and per-step FLOPs; weights are shared.
+  // Synthetic jobs are single batch.
+  const B=m.passes?1:Math.max(1,Math.floor(o.batch??1))
+  const weights=m.passes?m.weights:m.gb[o.quant]
+  // Calibration models may state KV MB per token directly and their parameter count.
+  const cache=B*(m.passes?0:(m.kvMb!==undefined?m.kvMb*o.context/1000:2*2*128*m.kv*m.layers*o.context/1e9))
+  const params=m.params??Number(o.model)
+  if(!m.moe){
+    const total=weights+cache
+    const flops=B*(m.flops||2*params+4*m.layers*m.hidden*o.context/1e9)
+    // Language-model headroom is learned from training runs only.
+    return {...m,weights,cache,total,per:total/m.layers,flops,params,batch:B,passes:m.passes||1,
+      activation:m.activation||m.hidden*2/1e6,reserve:m.workspace||(o.reserve??defaults.reserve)}
+  }
+  // Mixture-of-experts: all experts stay in memory (total); per-token reads only shared weights plus
+  // the k active experts. cpuMoe = llama.cpp --n-cpu-moe N keeps the expert weights of N of L layers
+  // in system RAM and adds a serial CPU bandwidth cost; cpuBW (35 GB/s default) is an ASSUMPTION.
+  const L=m.layers
+  const N=Math.max(0,Math.min(L,Math.floor(Number(o.cpuMoe??defaults.cpuMoe)||0)))
+  const frac=N/L
+  const activeExpertFrac=m.moe.activeFrac-(1-m.moe.expertFrac) // expertFrac * k / E
+  const total=weights*(1-m.moe.expertFrac*frac)+cache
+  const read=weights*(m.moe.activeFrac-activeExpertFrac*frac)+cache
+  const activeParams=params*m.moe.activeFrac
+  const flops=B*(2*activeParams+4*L*m.hidden*o.context/1e9)
+  const cpuMoeMs=weights*activeExpertFrac*frac*1000/(o.cpuBW??defaults.cpuBW)
+  // Language-model headroom is learned from training runs only.
+  return {...m,weights,cache,total,read,cpuMoeMs,per:total/L,flops,params,activeParams,batch:B,passes:m.passes||1,
+    activation:m.activation||m.hidden*2/1e6,reserve:m.workspace||(o.reserve??defaults.reserve)}
+}
+const GIB=1.073741824 // vendor VRAM labels are binary GiB; weights and KV below are decimal GB
+function workstation(o,profiles,prices){
+  const w=workload(o), devices={}
+  for(const [id,d] of Object.entries(profiles)){
+    // cal_r, cal_overhead_ms and cal_tflops come from calibration.json via build_lab.py; absent for uncalibrated cards.
+    devices[id]={id,vendor:d.vendor,backend:d.backend,cap:Math.floor((d.vram_gb*GIB-w.reserve)/w.per),
+      ms:Math.max((w.read??w.total)*1000/(d.memory_gbps*(d.cal_r??o.eff/100)),w.flops/d.tflops)/w.layers,
+      tflops:d.cal_tflops??d.tflops,beta:d.cal_tflops_beta??0,alpha:d.cal_length_alpha??0,overhead:d.cal_overhead_ms??0}
+  }
+  const cpu={id:'CPU',cap:o.offload?Math.floor((o.ram-6)/w.per):0,
+    ms:Math.max((w.read??w.total)*1000/o.cpuBW,w.flops/0.5)/w.layers,tflops:0.5,beta:0,alpha:0}
+  function evaluate(cards,strategy='adaptive'){
+    if(!cards.length||!compatible(cards,profiles,o.policy))return null
+    const ds=cards.map(k=>devices[k])
+    if(ds.some(d=>!d||d.cap<1))return null
+    const room=ds.reduce((a,d)=>a+d.cap,0)
+    const cpuLayers=Math.max(0,w.layers-room)
+    if(cpuLayers>cpu.cap)return null
+    const need=w.layers-cpuLayers
+    const counts=ds.map(()=>0)
+    if(strategy==='adaptive'){
+      // For identical layers, fill the lowest time per layer first.
+      const order=ds.map((_,i)=>i).sort((i,j)=>ds[i].ms-ds[j].ms)
+      let left=need
+      for(const i of order){counts[i]=Math.min(left,ds[i].cap);left-=counts[i]}
+    }else if(strategy==='equal'){
+      for(let i=0;i<ds.length;i++){
+        counts[i]=Math.floor(need/ds.length)+(i<need%ds.length?1:0)
+        if(counts[i]>ds[i].cap)return null
+      }
+    }else{
+      // Benchmark replays may specify explicit relative weights in device order.
+      const shares=Array.isArray(strategy)?strategy:ds.map(d=>d.cap)
+      if(shares.length!==ds.length||shares.some(x=>!Number.isFinite(x)||x<=0))return null
+      const sum=shares.reduce((a,b)=>a+b,0)
+      const order=ds.map((d,i)=>{
+        const share=need*shares[i]/sum
+        counts[i]=Math.floor(share)
+        return {i,remainder:share-counts[i]}
+      }).sort((a,b)=>b.remainder-a.remainder)
+      const left=need-counts.reduce((a,b)=>a+b,0)
+      for(let i=0;i<left;i++)counts[order[i].i]++
+      if(counts.some((n,i)=>n>ds[i].cap))return null
+    }
+    const parts=ds.map((d,i)=>({...d,index:i,n:counts[i]})).filter(d=>d.n)
+    if(cpuLayers)parts.push({...cpu,n:cpuLayers})
+    let linkMs=0
+    for(let i=1;i<parts.length;i++){
+      const a=parts[i-1],b=parts[i]
+      const staged=b.id!=='CPU'&&o.policy==='experimental'&&(a.vendor!==b.vendor||a.backend!==b.backend)
+      linkMs+=(staged?2:1)*(w.activation/o.link+0.01)
+    }
+    // The fitted fixed overhead is paid once per token/pass, not once per card in the path.
+    const overhead=Math.max(0,...parts.map(p=>p.overhead||0))
+    const time=w.passes*(parts.reduce((a,d)=>a+d.ms*d.n,0)+linkMs+overhead+(w.cpuMoeMs||0))
+    const cost=o.platform+cards.reduce((a,k)=>a+prices[k],0)
+    const power=o.baseW+o.watts*cards.length
+    // Prompt processing (one pass over P prompt tokens): linear term plus quadratic attention term,
+    // shared across GPU and CPU parts by layer fraction. CPU layers use the assumed 0.5 effective TFLOPS.
+    // Synthetic jobs (multiple passes) show no TTFT.
+    const P=o.prompt??512
+    const prefillMs=(w.passes===1&&w.batch===1&&Number.isFinite(w.params)&&parts.every(d=>Number.isFinite(d.tflops)))?
+      parts.reduce((a,d)=>{
+        const sizeScale=Math.pow(Math.max(1,w.params/7),-(d.beta||0))
+        const lengthScale=Math.pow(Math.max(1,P/512),-(d.alpha||0))
+        return a+(2*w.params*P+4*w.layers*w.hidden*P*P/1e9)*(d.n/w.layers)/(d.tflops*sizeScale*lengthScale)
+      },0):null
+    return {cards,parts,time,rate:1000*w.batch/time,perStream:1000/time,cost,power,monthly:power/1000*o.hours*30*o.kwh,
+      cpuLayers,linkMs:w.passes*linkMs,overheadMs:w.passes*overhead,cpuMoeMs:w.passes*(w.cpuMoeMs||0),
+      ttftMs:prefillMs,ppRate:prefillMs?P*1000/prefillMs:null}
+  }
+  function search(seeds=[],onlySeeds=false){
+    let tested=0,fit=0,first=0,leaders=[],stretch=null
+    const visited=new Set()
+    function check(cards){
+      const key=cards.join('+')
+      if(visited.has(key))return
+      visited.add(key)
+      tested++
+      const run=evaluate(cards)
+      if(!run)return
+      fit++
+      if(!first&&run.rate>=o.target)first=tested
+      if(leaders.length<15||run.time<=leaders.at(-1).time){
+        leaders.push(run)
+        leaders.sort((a,b)=>a.time-b.time||a.cost-b.cost)
+        leaders.length=Math.min(leaders.length,15)
+      }
+    }
+    const keys=Object.keys(prices).filter(k=>devices[k]&&prices[k]>0).sort((a,b)=>prices[a]-prices[b]||a.localeCompare(b))
+    for(const prev of seeds){
+      if(!Array.isArray(prev)||!prev.length||prev.length>o.slots||!prev.every(k=>keys.includes(k)))continue
+      const cards=prev.slice().sort((a,b)=>keys.indexOf(a)-keys.indexOf(b))
+      if(compatible(cards,profiles,o.policy)&&cards.reduce((a,k)=>a+prices[k],o.platform)<=o.budget)check(cards)
+    }
+    const reused=tested
+    function visit(cards,start,cost){
+      if(cards.length===o.slots)return
+      for(let i=start;i<keys.length;i++){
+        const k=keys[i],price=cost+prices[k]
+        if(price>o.budget+100)break
+        const next=[...cards,k]
+        if(!compatible(next,profiles,o.policy))continue
+        if(price<=o.budget)check(next)
+        else if(!stretch||price<=stretch.cost){
+          const x=evaluate(next)
+          if(x&&x.rate>=o.target&&(!stretch||price<stretch.cost||x.time<stretch.time))stretch=x
+        }
+        visit(next,i,price)
+      }
+    }
+    if(!onlySeeds)visit([],0,o.platform)
+    return {tested,fit,first,reused,leaders,stretch:first?null:stretch}
+  }
+  // Value ladder up to an explored total cost, independent of the budget cap: cheapest build for each
+  // at least 5% gain in rate, plus the cheapest build anywhere in the range that reaches the target.
+  function curve(limit=o.frontier){
+    const keys=Object.keys(prices).filter(k=>devices[k]&&prices[k]>0).sort((a,b)=>prices[a]-prices[b]||a.localeCompare(b))
+    let tested=0; const runs=[]
+    function visit(cards,start,cost){
+      if(cards.length===o.slots)return
+      for(let i=start;i<keys.length;i++){
+        const k=keys[i],price=cost+prices[k]
+        if(price>limit)break
+        const next=[...cards,k]
+        if(!compatible(next,profiles,o.policy))continue
+        tested++
+        const x=evaluate(next)
+        if(x)runs.push(x)
+        visit(next,i,price)
+      }
+    }
+    visit([],0,o.platform)
+    runs.sort((a,b)=>a.cost-b.cost||a.time-b.time)
+    const ladder=[]; let best=0
+    for(const x of runs){
+      if(!ladder.length||x.rate>=best*1.05){
+        ladder.push({cards:x.cards,cost:x.cost,rate:x.rate,cpuLayers:x.cpuLayers,cost_per_rate:x.cost/x.rate,
+          ttftMs:x.ttftMs,ppRate:x.ppRate,power:x.power})
+        best=x.rate
+      }
+    }
+    let hit=null
+    for(const x of runs)if(x.rate>=o.target&&(!hit||x.cost<hit.cost||(x.cost===hit.cost&&x.time<hit.time)))hit=x
+    return {tested,limit,ladder:ladder.slice(0,15),
+      targetHit:hit?{cards:hit.cards,cost:hit.cost,rate:hit.rate,cpuLayers:hit.cpuLayers,ttftMs:hit.ttftMs,ppRate:hit.ppRate}:null}
+  }
+  return {w,evaluate,search,curve}
+}
+// Ready layer-split llama-server command for a planner result: -ngl is the GPU layer count,
+// and -ts lists the per-card layer counts in run.parts order.
+function llamaCommand(run,o){
+  const total=models[o.model]&&Number.isFinite(models[o.model].layers)?models[o.model].layers:null
+  const cpu=run.cpuLayers||0
+  const gpuLayers=total!==null?Math.max(0,total-cpu):run.parts.filter(p=>p.id!=='CPU').reduce((a,p)=>a+p.n,0)
+  const gpuParts=run.parts.filter(p=>p.id!=='CPU')
+  const ts=gpuParts.map(p=>p.n).join(',')
+  const devs=gpuParts.map((p,j)=>{
+    const b=String(p.backend||'').toLowerCase()
+    const prefix=b==='cuda'?'CUDA':(b==='rocm'||b==='hip')?'ROCm':b==='sycl'?'SYCL':'Vulkan'
+    return prefix+(Number.isInteger(p.index)?p.index:j)
+  })
+  return 'llama-server -m MODEL.gguf -ngl '+gpuLayers+' -sm layer -ts '+ts+
+    (devs.length?' --device '+devs.join(','):'')
+}
+
+// Pure search over ordered, contiguous, whole-layer placements. No file or network access.
+function layerExperiment(profiles, settings, cards, collect=false) {
+  if (!Array.isArray(cards) || !cards.length || cards.length>4 ||
+      cards.some(k=>!Object.hasOwn(profiles,k))) throw Error('Choose one to four known GPUs')
+  const o={...defaults,...settings,offload:false,batch:1}
+  if (!compatible(cards,profiles,o.policy)) throw Error('The selected mode excludes this combination.')
+  const prices=Object.fromEntries(cards.map(k=>[k,0]))
+  const lab=workstation(o,profiles,prices), w=lab.w
+  if (w.passes!==1 || !(w.total>0) || !(o.reserve>=0) || !(o.context>=0) || !(o.link>0))
+    throw Error('Invalid decode scenario')
+  const n=cards.length, caps=cards.map(k=>Math.max(0,Math.floor((profiles[k].vram_gb*GIB-w.reserve)/w.per)))
+  const baseline=lab.evaluate(cards,'capacity')
+  const cache=new Map()
+  const key=a=>a.join('/')
+  function score(a){
+    if(a.some((x,i)=>x<0||x>caps[i]))return null
+    const id=key(a)
+    if(cache.has(id))return cache.get(id)
+    // Remove idle slots rather than silently assigning their layers to host RAM.
+    const active=cards.filter((_,i)=>a[i]>0), counts=a.filter(x=>x>0)
+    const r=lab.evaluate(active,counts)
+    if(!r || r.cpuLayers || r.parts.some((p,i)=>p.n!==counts[i]))throw Error('Layer assignment mismatch')
+    const row={layers:a.slice(),rate:r.rate,ms:r.time,active:active.length,
+      balance:a.reduce((sum,x)=>sum+x*x,0)}
+    cache.set(id,row)
+    return row
+  }
+  // Within numerical ties, balance counts, then prefer earlier slots.
+  function compare(a,b){
+    if(Math.abs(a.ms-b.ms)>1e-9)return a.ms-b.ms
+    if(a.balance!==b.balance)return a.balance-b.balance
+    for(let i=0;i<n;i++)if(a.layers[i]!==b.layers[i])return b.layers[i]-a.layers[i]
+    return 0
+  }
+  const initial=baseline?score(cards.map((_,i)=>baseline.parts.find(p=>p.index===i)?.n||0)):null
+  // Feedback phase: try transfers of decreasing size. Each round moves only
+  // to a strictly better candidate. No exhaustive results exist at this point.
+  function climb(keepAll){
+    let current=initial
+    if(!current || (keepAll && current.active<n))return null
+    const path=[current],visited=new Set([key(current.layers)])
+    for(let step=2**Math.floor(Math.log2(w.layers));step>=1;step/=2){
+      while(true){
+        let next=current
+        for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+          if(i===j || current.layers[i]<step+Number(keepAll))continue
+          const trial=current.layers.slice()
+          trial[i]-=step
+          trial[j]+=step
+          const candidate=score(trial)
+          if(!candidate)continue
+          visited.add(key(trial))
+          if(compare(candidate,next)<0)next=candidate
+        }
+        if(next===current)break
+        current=next
+        path.push(current)
+      }
+    }
+    return {path,probed:visited.size,best:current}
+  }
+  const adaptive=climb(true),flexible=climb(false)
+  let tested=0
+  const feasible=[],a=Array(n).fill(0)
+  function enumerate(i,left){
+    if(i===n-1){
+      a[i]=left
+      tested++
+      const row=score(a)
+      if(row)feasible.push(row)
+      return
+    }
+    for(let k=0;k<=left;k++){a[i]=k;enumerate(i+1,left-k)}
+  }
+  enumerate(0,w.layers)
+  feasible.sort(compare)
+  function summary(rows,walk){
+    const best=rows[0]
+    if(!best)return null
+    return {best,valid:rows.length,ties:rows.filter(x=>Math.abs(x.ms-best.ms)<=1e-9).length,
+      gain:initial?100*(best.rate/initial.rate-1):null,walk,
+      verified:walk?Math.abs(best.ms-walk.best.ms)<=1e-9:false}
+  }
+  return {cards,settings:o,layers:w.layers,totalGB:w.total,caps,tested,valid:feasible.length,
+    initial,all:summary(feasible.filter(x=>x.active===n),adaptive),any:summary(feasible,flexible),
+    rows:collect?feasible:undefined}
+}
+
+// Causal decode simulation. All intervals are one second of simulated wall time.
+// Weights and KV are resident at t=0. A pending copy blocks subsequent intervals.
+const liveDefaults={cards:['3090','3060','3060'],model:'32',quant:2,context:64,
+  policy:'experimental',link:12,horizon:6,setupMs:40,decisionMs:2}
+const livePolicies=['fixed','repair','greedy','live']
+
+function moveCost(from,to,perGB,hops,link,setupMs){
+  if(from===to)return {layers:0,gb:0,seconds:0}
+  let i=0,j=0,a=from[0],b=to[0],layers=0,traffic=0
+  // Overlap actual contiguous layer intervals, including changes across middle slots.
+  while(i<from.length&&j<to.length){
+    const n=Math.min(a,b)
+    if(i!==j){layers+=n;traffic+=n*hops[i][j]}
+    a-=n;b-=n
+    if(!a)a=from[++i]
+    if(!b)b=to[++j]
+  }
+  return {layers,gb:traffic*perGB,seconds:layers?setupMs/1000+traffic*perGB/link:0}
+}
+
+function liveRig(profiles,settings={}){
+  const o={...liveDefaults,...settings},cards=o.cards
+  if(!(o.horizon>=1&&o.link>0&&o.setupMs>=0&&o.decisionMs>=0&&o.decisionMs<1000))
+    throw Error('Invalid timing settings')
+  const learned=typeof o.learned==='function'?{decide:o.learned}:o.learned
+  if(learned&&typeof learned.decide!=='function')throw Error('learned option requires decide(context)')
+  const asyncHookFactory=typeof o.asyncHook==='function'?o.asyncHook:null
+  const search=layerExperiment(profiles,o,cards,true)
+  if(!search.any)throw Error('Model cannot fit even at idle. Add memory or reduce model size.')
+  const ds=cards.map(k=>profiles[k]),w=workload(search.settings)
+  const hops=ds.map(a=>ds.map(b=>o.policy==='experimental'&&
+    (a.vendor!==b.vendor||a.backend!==b.backend)?2:1))
+  const work=ds.map(d=>Math.max(w.total*1000/(d.memory_gbps*(d.cal_r??search.settings.eff/100)),
+    w.flops/d.tflops)/w.layers)
+  const initial=search.any.best
+  const moves=(a,b)=>moveCost(a.layers,b.layers,w.per,hops,o.link,o.setupMs)
+  const baseCaps=ds.map(d=>Math.max(0,Math.floor((d.vram_gb*GIB-w.reserve)/w.per)))
+  function session(){
+    let clock=0,previous=null,stable=0,lastCaps=null
+    const asyncHook=asyncHookFactory?asyncHookFactory({cards,options:o,w,work,moves,baseCaps,initial}):null
+    const policyNames=learned?[...livePolicies,'learned']:livePolicies
+    const states=Object.fromEntries(policyNames.map(k=>[k,{plan:initial,tokens:0,
+      pending:0,pause:0,stalled:0,gb:0,moves:0,checks:0}]))
+    const learnHistory=learned?[]:null,learnedMemory=learned?{}:null
+    function tick(frame){
+      if(!Array.isArray(frame)||frame.length!==cards.length||frame.some(([busy,gb])=>
+         !Number.isFinite(busy)||busy<0||busy>=100||!Number.isFinite(gb)||gb<0))
+        throw Error('Each slot needs a load below 100% and nonnegative occupied GB.')
+      const caps=ds.map((d,i)=>Math.max(0,Math.floor((d.vram_gb*GIB-w.reserve-frame[i][1])/w.per)))
+      const extra=frame.map(([load],i)=>work[i]*load/(100-load))
+      const unchanged=previous&&extra.every((x,i)=>x===previous[i]&&caps[i]===lastCaps[i])
+      stable=unchanged?stable+1:1
+      const horizon=Math.min(4*o.horizon,o.horizon+Math.max(0,stable-2))
+      const fits=p=>p.layers.every((n,i)=>n<=caps[i])
+      function speed(p,penalty=extra){
+        let ms=p.ms
+        for(let i=0;i<cards.length;i++)ms+=p.layers[i]*penalty[i]
+        return 1000/ms
+      }
+      const available=search.rows.filter(fits)
+      let fastest=null,peak=0
+      for(const p of available){
+        const s=speed(p)
+        if(s>peak+1e-9){peak=s;fastest=p}
+      }
+      const result={second:++clock,caps,frame:frame.map(x=>x.slice()),feasible:available.length,horizon}
+      if(learned){
+        learnHistory.push({second:result.second,frame:frame.map(x=>x.slice()),caps:caps.slice(),stable,horizon})
+        if(learnHistory.length>48)learnHistory.shift()
+      }
+      for(const k of livePolicies){
+        const state=states[k]
+        let duration=1,reason='hold',moved=0,gb=0,blocked=0,wait=0,check=0
+        function drain(){
+          const t=Math.min(duration,state.pending)
+          duration-=t;state.pending-=t;blocked+=t
+        }
+        drain()
+        if(duration<=0)reason='copying'
+        else if(!fastest || (k==='fixed'&&!fits(state.plan))){
+          reason='paused';wait=duration;duration=0
+        }else{
+          const forced=!fits(state.plan)
+          let next=state.plan
+          if(k==='greedy'||forced||(k==='live'&&previous)){
+            check=Math.min(duration,o.decisionMs/1000)
+            duration-=check
+            if(k!=='live')next=fastest
+            else{
+              // Require benefit under both current and previous load. A forced
+              // move cannot wait for confirmation. Never inspect a future frame.
+              const current=speed(state.plan)
+              let best=forced?-Infinity:0
+              for(const p of available){
+                if(p===state.plan)continue
+                const cost=moves(state.plan,p).seconds
+                const rate=speed(p)
+                let gain=rate*(horizon-cost)-current*horizon
+                if(!forced&&previous)gain=Math.min(gain,
+                  speed(p,previous)*(horizon-cost)-speed(state.plan,previous)*horizon)
+                if(gain>best+1e-8){best=gain;next=p}
+              }
+            }
+          }
+          if(next!==state.plan){
+            const cost=moves(state.plan,next)
+            state.plan=next
+            state.moves++;state.gb+=cost.gb;gb=cost.gb;moved=cost.layers
+            state.pending+=cost.seconds
+            reason=forced?'VRAM':k==='live'?'payback':'fastest'
+            drain()
+          }
+        }
+        if(duration>0&&!fits(state.plan))throw Error('Decode attempted on an infeasible split')
+        const tokens=duration*speed(state.plan)
+        state.tokens+=tokens;state.pause+=blocked;state.stalled+=wait;state.checks+=check
+        result[k]={layers:state.plan.layers.slice(),reason,moved,gb,blocked,wait,check,tokens,
+          total:state.tokens,remaining:state.pending,moves:state.moves}
+      }
+      if(learned){
+        const state=states.learned
+        const startPlan=state.plan,startPending=state.pending
+        let duration=1,reason='hold',moved=0,gb=0,blocked=0,wait=0,check=0,asyncDecision=null
+        function drain(){
+          const t=Math.min(duration,state.pending)
+          duration-=t;state.pending-=t;blocked+=t
+        }
+        drain()
+        if(duration<=0)reason='copying'
+        else if(!fastest){reason='paused';wait=duration;duration=0}
+        else{
+          const forced=!fits(state.plan)
+          let next=state.plan,pick=null
+          check=Math.min(duration,o.decisionMs/1000)
+          duration-=check
+          const context={second:result.second,caps:caps.slice(),baseCaps:baseCaps.slice(),
+            frame:frame.map(x=>x.slice()),previous:previous?previous.slice():null,
+            extra:extra.slice(),stable,horizon,forced,decisionMs:o.decisionMs,check,
+            freeSeconds:duration,
+            current:{plan:state.plan,layers:state.plan.layers,ms:state.plan.ms,
+              speed:speed(state.plan),speedPrev:previous?speed(state.plan,previous):null,
+              remaining:state.pending},
+            available,speedNow:p=>speed(p),speedPrev:p=>previous?speed(p,previous):null,
+            moveCost:p=>moves(state.plan,p),history:learnHistory.slice()}
+          pick=learned.decide(context,learnedMemory)
+          if(pick!==undefined&&pick!==null){
+            const chosen=typeof pick==='number'?available[pick]:(pick.plan??pick)
+            if(!available.includes(chosen))throw Error('Learned policy chose an infeasible split')
+            next=chosen
+          }
+          const decisionPlan=state.plan
+          let decisionCost=null
+          if(next!==state.plan){
+            const cost=moves(state.plan,next)
+            state.plan=next
+            state.moves++;state.gb+=cost.gb;gb=cost.gb;moved=cost.layers
+            state.pending+=cost.seconds
+            reason=forced?'VRAM':(pick&&pick.reason)||'learned'
+            drain()
+          }
+          if(asyncHook){
+            decisionCost=next!==decisionPlan?moves(decisionPlan,next):null
+            asyncDecision={offset:Math.min(1,startPending)+check,oldPlan:decisionPlan,
+              nextPlan:next,moved:next!==decisionPlan,forced,check,cost:decisionCost}
+          }
+        }
+        if(duration>0&&!fits(state.plan))throw Error('Decode attempted on an infeasible split')
+        const tokens=duration*speed(state.plan)
+        state.tokens+=tokens;state.pause+=blocked;state.stalled+=wait;state.checks+=check
+        result.learned={layers:state.plan.layers.slice(),reason,moved,gb,blocked,wait,check,tokens,
+          total:state.tokens,remaining:state.pending,moves:state.moves}
+        if(asyncHook)result.async=asyncHook.tick({
+          second:result.second,frame:frame.map(x=>x.slice()),caps:caps.slice(),
+          baseCaps:baseCaps.slice(),extra:extra.slice(),fastest:!!fastest,
+          planAtStart:startPlan,pendingAtStart:startPending,plan:state.plan,
+          pendingAfter:state.pending,decision:asyncDecision,paused:reason==='paused',
+          reason,wait,blocked,check,tokens
+        })
+      }
+      previous=extra
+      lastCaps=caps
+      return result
+    }
+    function summary(){
+      const out={}
+      for(const [k,{plan,...s}] of Object.entries(states))
+        out[k]={...s,rate:clock?s.tokens/clock:0}
+      if(asyncHook)out.async=asyncHook.summary()
+      return out
+    }
+    return {tick,summary}
+  }
+  return {session,initial,caps:search.caps,feasible:search.valid,w,work,options:o}
+}
+
+function liveFrame(name,t,n,seed=1){
+  const f=Array.from({length:n},()=>[0,0])
+  if(name==='sustained'&&t>=10&&t<65)f[0][0]=82
+  if(name==='bursts'&&t%5===2)f[0][0]=88
+  if(name==='pressure'&&t>=15&&t<60)f[0][1]=6
+  if(name==='combined'){
+    if(t>=10&&t<42)f[0][0]=82
+    if(t>=24&&t<56)f[1%n][1]=5
+    if(t>=50&&t<72)f[0][1]=6
+    if(t>=62&&t<80)f[n-1][0]=75
+  }
+  if(name==='random'){
+    // Independent, deterministic five-second epochs, one busy slot plus a memory claimant.
+    let x=(Math.imul(seed,2654435761)^Math.imul(1+Math.floor(t/5),1597334677))>>>0
+    const rand=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}
+    f[Math.floor(rand()*n)][0]=Math.floor(95*rand())
+    if(rand()<.65)f[Math.floor(rand()*n)][1]=Math.ceil(6*rand())
+  }
+  if(name==='variable'){
+    // Replay a deterministic renewal process. Durations are invisible to tick().
+    let x=Math.imul(seed,747796405)>>>0,end=0
+    const rand=()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296}
+    while(end<=t){
+      end+=1+Math.floor(14*rand())
+      const slot=Math.floor(n*rand()),load=Math.floor(rand()*92),mem=Math.floor(n*rand())
+      const gb=rand()<.5?Math.ceil(7*rand()):0
+      if(end>t){f[slot][0]=load;f[mem][1]=gb}
+    }
+  }
+  return f
+}
+</script>
+<script>
+const {profiles,groups}={"profiles": {"P40": {"id": "P40", "name": "Tesla P40", "vendor": "NVIDIA", "architecture": "Pascal", "vram_gb": 24, "memory_gbps": 346, "tflops": 8, "usd": 317, "source": "TESLA_P40", "backend": "CUDA", "cal_r": 0.581598236192512, "cal_overhead_ms": 0.0, "cal_tflops": 14.839, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 5}, "P100": {"id": "P100", "name": "Tesla P100 PCIe", "vendor": "NVIDIA", "architecture": "Pascal", "vram_gb": 16, "memory_gbps": 732, "tflops": 9, "usd": 219, "source": "TESLA_P100_16GB", "backend": "CUDA", "cal_r": 0.30896652236706457, "cal_overhead_ms": 0.005963305982234601, "cal_tflops": 11.159, "cal_tflops_beta": 0.271, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 8}, "V100": {"id": "V100", "name": "Tesla V100 PCIe", "vendor": "NVIDIA", "architecture": "Volta", "vram_gb": 16, "memory_gbps": 900, "tflops": 14, "usd": 382, "source": "TESLA_V100_16GB", "backend": "CUDA", "cal_r": 0.6517637595377778, "cal_overhead_ms": 0.0, "cal_tflops": 45.803, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 2}, "V100-32": {"id": "V100-32", "name": "V100 PCIe 32GB", "vendor": "NVIDIA", "architecture": "Volta", "vram_gb": 32, "memory_gbps": 900, "tflops": 14, "usd": 920, "source": "SC", "backend": "CUDA", "cal_r": 0.7438698611201188, "cal_overhead_ms": 2.019664251926911, "cal_tflops": 42.173, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 7}, "1660S": {"id": "1660S", "name": "GTX 1660 Super", "vendor": "NVIDIA", "architecture": "Turing", "vram_gb": 6, "memory_gbps": 336, "tflops": 4, "usd": 134, "source": "PC", "backend": "CUDA", "cal_r": 0.5596891199999999, "cal_overhead_ms": 0.0, "cal_tflops": 7.945, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "2060": {"id": "2060", "name": "RTX 2060", "vendor": "NVIDIA", "architecture": "Turing", "vram_gb": 6, "memory_gbps": 336, "tflops": 5, "usd": 182, "source": "PC", "backend": "CUDA", "cal_r": 0.5596891199999999, "cal_overhead_ms": 0.0, "cal_tflops": 7.945, "cal_length_alpha": 0.1343, "cal_class": "alias", "cal_rows": 1}, "2060S": {"id": "2060S", "name": "RTX 2060 Super", "vendor": "NVIDIA", "architecture": "Turing", "vram_gb": 8, "memory_gbps": 448, "tflops": 6, "usd": 212, "source": "PC", "backend": "CUDA", "cal_r": 0.5266133187128571, "cal_overhead_ms": 0.0, "cal_tflops": 21.493, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "2070": {"id": "2070", "name": "RTX 2070", "vendor": "NVIDIA", "architecture": "Turing", "vram_gb": 8, "memory_gbps": 448, "tflops": 6, "usd": 225, "source": "PC", "backend": "CUDA", "cal_r": 0.5266133187128571, "cal_overhead_ms": 0.0, "cal_tflops": 21.493, "cal_length_alpha": 0.1343, "cal_class": "alias", "cal_rows": 1}, "2080": {"id": "2080", "name": "RTX 2080", "vendor": "NVIDIA", "architecture": "Turing", "vram_gb": 8, "memory_gbps": 448, "tflops": 8, "usd": 277, "source": "PC", "backend": "CUDA", "cal_r": 0.5266133187128571, "cal_overhead_ms": 0.0, "cal_tflops": 21.493, "cal_length_alpha": 0.1343, "cal_class": "alias", "cal_rows": 1}, "2080Ti": {"id": "2080Ti", "name": "RTX 2080 Ti", "vendor": "NVIDIA", "architecture": "Turing", "vram_gb": 11, "memory_gbps": 616, "tflops": 10, "usd": 394, "source": "PC", "backend": "CUDA", "cal_r": 0.6839715777568831, "cal_overhead_ms": 0.0, "cal_tflops": 42.712, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "3060": {"id": "3060", "name": "RTX 3060 12GB", "vendor": "NVIDIA", "architecture": "Ampere", "vram_gb": 12, "memory_gbps": 360, "tflops": 10, "usd": 376, "source": "PC", "backend": "CUDA", "cal_r": 1.0, "cal_overhead_ms": 2.9902023841293324, "cal_tflops": 33.092, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 8}, "3060Ti": {"id": "3060Ti", "name": "RTX 3060 Ti", "vendor": "NVIDIA", "architecture": "Ampere", "vram_gb": 8, "memory_gbps": 448, "tflops": 12, "usd": 323, "source": "PC", "backend": "CUDA", "cal_r": 0.663100375142857, "cal_overhead_ms": 0.0, "cal_tflops": 36.353, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 4}, "3070": {"id": "3070", "name": "RTX 3070", "vendor": "NVIDIA", "architecture": "Ampere", "vram_gb": 8, "memory_gbps": 448, "tflops": 14, "usd": 348, "source": "PC", "backend": "CUDA", "cal_r": 0.7289713566085715, "cal_overhead_ms": 0.0, "cal_tflops": 41.147, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "3080": {"id": "3080", "name": "RTX 3080 10GB", "vendor": "NVIDIA", "architecture": "Ampere", "vram_gb": 10, "memory_gbps": 760, "tflops": 20, "usd": 521, "source": "PC", "backend": "CUDA", "cal_r": 0.7106811026399998, "cal_overhead_ms": 0.0, "cal_tflops": 76.55, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "3080Ti": {"id": "3080Ti", "name": "RTX 3080 Ti", "vendor": "NVIDIA", "architecture": "Ampere", "vram_gb": 12, "memory_gbps": 912, "tflops": 23, "usd": 659, "source": "PC", "backend": "CUDA", "cal_r": 0.7191446146399999, "cal_overhead_ms": 0.0, "cal_tflops": 81.482, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "3090": {"id": "3090", "name": "RTX 3090", "vendor": "NVIDIA", "architecture": "Ampere", "vram_gb": 24, "memory_gbps": 936, "tflops": 25, "usd": 1681, "source": "PC", "backend": "CUDA", "cal_r": 0.8751976590080938, "cal_overhead_ms": 1.6536142895665868, "cal_tflops": 84.723, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 14}, "4060": {"id": "4060", "name": "RTX 4060", "vendor": "NVIDIA", "architecture": "Ada", "vram_gb": 8, "memory_gbps": 272, "tflops": 10, "usd": 389, "source": "PC", "backend": "CUDA", "cal_r": 1.0, "cal_overhead_ms": 2.265692296476149, "cal_tflops": 43.619, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 4}, "4060Ti": {"id": "4060Ti", "name": "RTX 4060 Ti 16GB", "vendor": "NVIDIA", "architecture": "Ada", "vram_gb": 16, "memory_gbps": 288, "tflops": 15, "usd": 687, "source": "PC", "backend": "CUDA", "cal_r": 1.0, "cal_overhead_ms": 2.099323333169409, "cal_tflops": 55.755, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 10}, "4070": {"id": "4070", "name": "RTX 4070", "vendor": "NVIDIA", "architecture": "Ada", "vram_gb": 12, "memory_gbps": 504, "tflops": 21, "usd": 694, "source": "PC", "backend": "CUDA", "cal_r": 1.0, "cal_overhead_ms": 1.8543501643786817, "cal_tflops": 75.622, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 7}, "4070S": {"id": "4070S", "name": "RTX 4070 Super", "vendor": "NVIDIA", "architecture": "Ada", "vram_gb": 12, "memory_gbps": 504, "tflops": 25, "usd": 775, "source": "PC", "backend": "CUDA", "cal_r": 1.0, "cal_overhead_ms": 1.8543501643786817, "cal_tflops": 75.622, "cal_length_alpha": 0.1343, "cal_class": "alias", "cal_rows": 7}, "4070TiS": {"id": "4070TiS", "name": "4070 Ti Super", "vendor": "NVIDIA", "architecture": "Ada", "vram_gb": 16, "memory_gbps": 672, "tflops": 30, "usd": 1091, "source": "PC", "backend": "CUDA", "cal_r": 0.7629704933857141, "cal_overhead_ms": 0.0, "cal_tflops": 104.627, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "4080": {"id": "4080", "name": "RTX 4080", "vendor": "NVIDIA", "architecture": "Ada", "vram_gb": 16, "memory_gbps": 717, "tflops": 34, "usd": 1238, "source": "PC", "backend": "CUDA", "cal_r": 0.749630009211152, "cal_overhead_ms": 0.5331030708126594, "cal_tflops": 126.53, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 4}, "4090": {"id": "4090", "name": "RTX 4090", "vendor": "NVIDIA", "architecture": "Ada", "vram_gb": 24, "memory_gbps": 1008, "tflops": 58, "usd": 3342, "source": "PC", "backend": "CUDA", "cal_r": 0.9175491843487622, "cal_overhead_ms": 1.2512784456933383, "cal_tflops": 159.992, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 14}, "5060": {"id": "5060", "name": "RTX 5060", "vendor": "NVIDIA", "architecture": "Blackwell", "vram_gb": 8, "memory_gbps": 448, "tflops": 14, "usd": 477, "source": "PC", "backend": "CUDA", "cal_r": 1.0, "cal_overhead_ms": 2.3860593648273953, "cal_tflops": 54.04, "cal_length_alpha": 0.1343, "cal_class": "alias", "cal_rows": 10}, "5060Ti": {"id": "5060Ti", "name": "RTX 5060 Ti 16GB", "vendor": "NVIDIA", "architecture": "Blackwell", "vram_gb": 16, "memory_gbps": 448, "tflops": 17, "usd": 802, "source": "PC", "backend": "CUDA", "cal_r": 1.0, "cal_overhead_ms": 2.3860593648273953, "cal_tflops": 54.04, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 10}, "5070": {"id": "5070", "name": "RTX 5070", "vendor": "NVIDIA", "architecture": "Blackwell", "vram_gb": 12, "memory_gbps": 672, "tflops": 22, "usd": 923, "source": "PC", "backend": "CUDA", "cal_r": 1.0, "cal_overhead_ms": 1.9302772074044665, "cal_tflops": 79.49, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 8}, "5070Ti": {"id": "5070Ti", "name": "RTX 5070 Ti", "vendor": "NVIDIA", "architecture": "Blackwell", "vram_gb": 16, "memory_gbps": 896, "tflops": 30, "usd": 1453, "source": "PC", "backend": "CUDA", "cal_r": 0.9898674126162582, "cal_overhead_ms": 1.7216791354950338, "cal_tflops": 108.315, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 10}, "5080": {"id": "5080", "name": "RTX 5080", "vendor": "NVIDIA", "architecture": "Blackwell", "vram_gb": 16, "memory_gbps": 960, "tflops": 40, "usd": 2069, "source": "PC", "backend": "CUDA", "cal_r": 1.0, "cal_overhead_ms": 1.7400699819327632, "cal_tflops": 123.514, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 10}, "5090": {"id": "5090", "name": "RTX 5090", "vendor": "NVIDIA", "architecture": "Blackwell", "vram_gb": 32, "memory_gbps": 1792, "tflops": 74, "usd": 6592, "source": "PC", "backend": "CUDA", "cal_r": 0.8950863719320679, "cal_overhead_ms": 1.178456431467445, "cal_tflops": 229.357, "cal_length_alpha": 0.1343, "cal_class": "measured", "cal_rows": 16}, "MI50": {"id": "MI50", "name": "Instinct MI50 16GB", "vendor": "AMD", "architecture": "Vega 20", "vram_gb": 16, "memory_gbps": 1024, "tflops": 9, "usd": 250, "source": "SC", "backend": "Legacy", "cal_r": 0.39882581149124996, "cal_overhead_ms": 0.0, "cal_tflops": 15.523, "cal_length_alpha": 0.1343, "cal_class": "alias", "cal_rows": 1}, "MI50-32": {"id": "MI50-32", "name": "Instinct MI50 32GB", "vendor": "AMD", "architecture": "Vega 20", "vram_gb": 32, "memory_gbps": 1024, "tflops": 9, "usd": 660, "source": "SC", "backend": "Legacy", "cal_r": 0.39882581149124996, "cal_overhead_ms": 0.0, "cal_tflops": 15.523, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "MI210": {"id": "MI210", "name": "Instinct MI210", "vendor": "AMD", "architecture": "CDNA 2", "vram_gb": 64, "memory_gbps": 1638, "tflops": 32, "usd": 4000, "source": "SC", "backend": "HIP", "cal_r": 0.30672263518007326, "cal_overhead_ms": 0.0, "cal_tflops": 35.348, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX6600": {"id": "RX6600", "name": "RX 6600", "vendor": "AMD", "architecture": "RDNA 2", "vram_gb": 8, "memory_gbps": 224, "tflops": 6, "usd": 245, "source": "PC", "backend": "Vulkan", "cal_r": 0.9160814708314285, "cal_overhead_ms": 0.0, "cal_tflops": 11.059, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX6600XT": {"id": "RX6600XT", "name": "RX 6600 XT", "vendor": "AMD", "architecture": "RDNA 2", "vram_gb": 8, "memory_gbps": 256, "tflops": 8, "usd": 277, "source": "PC", "backend": "Vulkan", "cal_r": 0.8128780100399999, "cal_overhead_ms": 0.0, "cal_tflops": 7.898, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX6650XT": {"id": "RX6650XT", "name": "RX 6650 XT", "vendor": "AMD", "architecture": "RDNA 2", "vram_gb": 8, "memory_gbps": 280, "tflops": 8, "usd": 292, "source": "PC", "backend": "Vulkan", "cal_r": 0.8894449849577142, "cal_overhead_ms": 0.0, "cal_tflops": 14.966, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX6700XT": {"id": "RX6700XT", "name": "RX 6700 XT", "vendor": "AMD", "architecture": "RDNA 2", "vram_gb": 12, "memory_gbps": 384, "tflops": 9, "usd": 385, "source": "PC", "backend": "Vulkan", "cal_r": 0.8887586848150001, "cal_overhead_ms": 0.0, "cal_tflops": 17.936, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX6750XT": {"id": "RX6750XT", "name": "RX 6750 XT", "vendor": "AMD", "architecture": "RDNA 2", "vram_gb": 12, "memory_gbps": 432, "tflops": 10, "usd": 398, "source": "PC", "backend": "Vulkan", "cal_r": 0.7351547581733333, "cal_overhead_ms": 0.0, "cal_tflops": 13.704, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX6800": {"id": "RX6800", "name": "RX 6800", "vendor": "AMD", "architecture": "RDNA 2", "vram_gb": 16, "memory_gbps": 512, "tflops": 13, "usd": 474, "source": "PC", "backend": "Vulkan", "cal_r": 0.8027019592837499, "cal_overhead_ms": 0.0, "cal_tflops": 21.963, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX6800XT": {"id": "RX6800XT", "name": "RX 6800 XT", "vendor": "AMD", "architecture": "RDNA 2", "vram_gb": 16, "memory_gbps": 512, "tflops": 16, "usd": 544, "source": "PC", "backend": "Vulkan", "cal_r": 0.7575504451875, "cal_overhead_ms": 0.0, "cal_tflops": 23.431, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX6900XT": {"id": "RX6900XT", "name": "RX 6900 XT", "vendor": "AMD", "architecture": "RDNA 2", "vram_gb": 16, "memory_gbps": 512, "tflops": 17, "usd": 591, "source": "PC", "backend": "Vulkan", "cal_r": 0.8001391020562499, "cal_overhead_ms": 0.0, "cal_tflops": 24.217, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX7600": {"id": "RX7600", "name": "RX 7600", "vendor": "AMD", "architecture": "RDNA 3", "vram_gb": 8, "memory_gbps": 288, "tflops": 11, "usd": 322, "source": "PC", "backend": "Vulkan", "cal_r": 0.8158261333866665, "cal_overhead_ms": 0.0, "cal_tflops": 18.603, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX7700XT": {"id": "RX7700XT", "name": "RX 7700 XT", "vendor": "AMD", "architecture": "RDNA 3", "vram_gb": 12, "memory_gbps": 432, "tflops": 19, "usd": 565, "source": "PC", "backend": "HIP", "cal_length_alpha": 0.1343, "cal_class": "uncalibrated", "cal_rows": 0}, "RX7800XT": {"id": "RX7800XT", "name": "RX 7800 XT", "vendor": "AMD", "architecture": "RDNA 3", "vram_gb": 16, "memory_gbps": 624, "tflops": 23, "usd": 674, "source": "PC", "backend": "HIP", "cal_r": 0.5936860700276922, "cal_overhead_ms": 0.0, "cal_tflops": 31.676, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX7900XT": {"id": "RX7900XT", "name": "RX 7900 XT", "vendor": "AMD", "architecture": "RDNA 3", "vram_gb": 20, "memory_gbps": 800, "tflops": 30, "usd": 892, "source": "PC", "backend": "HIP", "cal_r": 1.0, "cal_overhead_ms": 4.078954233829987, "cal_tflops": 47.967, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 2}, "RX7900XTX": {"id": "RX7900XTX", "name": "RX 7900 XTX", "vendor": "AMD", "architecture": "RDNA 3", "vram_gb": 24, "memory_gbps": 960, "tflops": 36, "usd": 1286, "source": "PC", "backend": "HIP", "cal_r": 0.7337647278222686, "cal_overhead_ms": 0.13223841540949266, "cal_tflops": 53.249, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 3}, "RX9070": {"id": "RX9070", "name": "RX 9070", "vendor": "AMD", "architecture": "RDNA 4", "vram_gb": 16, "memory_gbps": 640, "tflops": 24, "usd": 867, "source": "PC", "backend": "HIP", "cal_r": 0.6954086952359998, "cal_overhead_ms": 0.0, "cal_tflops": 33.711, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "RX9070XT": {"id": "RX9070XT", "name": "RX 9070 XT", "vendor": "AMD", "architecture": "RDNA 4", "vram_gb": 16, "memory_gbps": 640, "tflops": 32, "usd": 1017, "source": "PC", "backend": "HIP", "cal_r": 0.6119587078389922, "cal_overhead_ms": 0.42558697278237023, "cal_tflops": 58.039, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 2}, "A750": {"id": "A750", "name": "Arc A750", "vendor": "Intel", "architecture": "Alchemist", "vram_gb": 8, "memory_gbps": 512, "tflops": 10, "usd": 225, "source": "PC", "backend": "SYCL", "cal_r": 0.2745272359575, "cal_overhead_ms": 0.0, "cal_tflops": 22.316, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 2}, "A770": {"id": "A770", "name": "Arc A770 16GB", "vendor": "Intel", "architecture": "Alchemist", "vram_gb": 16, "memory_gbps": 560, "tflops": 12, "usd": 376, "source": "PC", "backend": "SYCL", "cal_r": 0.28557294442762154, "cal_overhead_ms": 2.748854253119994, "cal_tflops": 28.415, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 4}, "B570": {"id": "B570", "name": "Arc B570", "vendor": "Intel", "architecture": "Battlemage", "vram_gb": 10, "memory_gbps": 380, "tflops": 10, "usd": 343, "source": "PC", "backend": "SYCL", "cal_r": 0.7791847687679999, "cal_overhead_ms": 0.0, "cal_tflops": 9.427, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 1}, "B580": {"id": "B580", "name": "Arc B580", "vendor": "Intel", "architecture": "Battlemage", "vram_gb": 12, "memory_gbps": 456, "tflops": 13, "usd": 433, "source": "PC", "backend": "SYCL", "cal_r": 0.6772502302399999, "cal_overhead_ms": 0.0, "cal_tflops": 23.074, "cal_length_alpha": 0.1343, "cal_class": "sparse", "cal_rows": 3}, "T4": {"id": "T4", "name": "Tesla T4", "vendor": "NVIDIA", "architecture": "Turing", "vram_gb": 16, "memory_gbps": 320, "tflops": 8.1, "usd": 0, "source": "TESLA_T4", "backend": "CUDA", "cal_length_alpha": 0.1343, "cal_class": "uncalibrated", "cal_rows": 0}, "ARC130V": {"id": "ARC130V", "name": "Arc 130V", "vendor": "Intel", "architecture": "Battlemage", "vram_gb": 9, "memory_gbps": 136.5, "tflops": 3.3, "usd": 0, "source": "iGPU", "backend": "Vulkan", "cal_length_alpha": 0.1343, "cal_class": "uncalibrated", "cal_rows": 0}}, "groups": {"steady": {"rates": {"fixed": 16.225734039768604, "repair": 16.225734039768604, "greedy": 16.193282571689018, "live": 16.193643143556567}, "gain": -0.19777777777808536, "wins": 0, "n": 1}, "sustained": {"rates": {"fixed": 9.398813627986918, "repair": 9.398813627986918, "greedy": 9.928822891959841, "live": 9.961533601301134}, "gain": 5.9871383302952275, "wins": 1, "n": 1}, "bursts": {"rates": {"fixed": 13.692569408069206, "repair": 13.692569408069206, "greedy": 3.7364922080529293, "live": 13.6655448411206}, "gain": -0.197366660290077, "wins": 0, "n": 1}, "pressure": {"rates": {"fixed": 8.112867019884293, "repair": 14.256047524404842, "greedy": 14.717589138807895, "live": 14.88229735327401}, "gain": 4.392871360712669, "wins": 1, "n": 1}, "combined": {"rates": {"fixed": 5.834247659196072, "repair": 9.401867874466479, "greedy": 10.969383906544335, "live": 10.848903668711905}, "gain": 15.390939476774346, "wins": 1, "n": 1}, "link3": {"rates": {"fixed": 7.809166116660455, "repair": 9.07488346514878, "greedy": 6.468692061059175, "live": 10.120980178959835}, "gain": 11.527384542495668, "wins": 44, "n": 50}, "link6": {"rates": {"fixed": 7.8093549216712645, "repair": 10.565128540035381, "greedy": 10.03359388149873, "live": 11.326944031715195}, "gain": 7.210659944107611, "wins": 47, "n": 50}, "link12": {"rates": {"fixed": 7.809449327751219, "repair": 11.316683570453009, "greedy": 11.861521956772979, "live": 12.20848767210218}, "gain": 7.880436844391436, "wins": 46, "n": 50}, "link24": {"rates": {"fixed": 7.809496531684881, "repair": 11.69247044731889, "greedy": 12.776227996192052, "live": 12.74200070631259}, "gain": 8.97612068999807, "wins": 49, "n": 50}, "variable": {"rates": {"fixed": 8.723729228008482, "repair": 11.510727936998824, "greedy": 12.48586139629319, "live": 12.694524463984472}, "gain": 10.284288999487012, "wins": 92, "n": 100}, "mixed": {"rates": {"fixed": 10.76162091406553, "repair": 11.939863979815506, "greedy": 12.07210113148258, "live": 12.609055468322628}, "gain": 5.604682680124329, "wins": 67, "n": 100}}}
+const el=id=>document.getElementById(id)
+const labels=['Fixed','Repair-only','Greedy','Adaptive'], hues=['#8493a4','#466cc1','#c17828','#008460'],colors=['#078566','#4169bd','#9153bd','#b6572c']
+const format=n=>n.toFixed(2),pct=n=>(n>=0?'+':'')+n.toFixed(1)+'%'
+function table(head,rows){return '<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'}
+const options=Object.entries(profiles).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([k,p])=>'<option value="'+k+'">'+p.name+'</option>').join('')
+el('devices').innerHTML=colors.map((c,i)=>'<div class="card"><div class="row"><b style="color:'+c+'">Slot '+(i+1)+'</b><select aria-label="GPU '+(i+1)+'" id="gpu'+i+'">'+(i>1?'<option value="">Empty</option>':'')+options+'</select></div><div id="inputs'+i+'"><small id="actual'+i+'"></small>'+['Busy %','Occupied GB'].map((label,j)=>'<label class="row">'+label+'<b id="val'+i+j+'"></b><input type="range" min="0" max="'+(j?32:95)+'" value="0" id="slider'+i+j+'"></label>').join('')+'</div></div>').join('')
+colors.forEach((_,i)=>{el('gpu'+i).value=liveDefaults.cards[i]||''
+ for(let j=0;j<2;j++){
+  const input=el('slider'+i+j)
+  input.oninput=()=>el('val'+i+j).textContent='+'+input.value
+  input.oninput()
+ }
+})
+el('clear').onclick=()=>{for(const x of document.querySelectorAll('input[type=range]')){x.value=0;x.oninput()}}
+el('policies').innerHTML=labels.map((v,i)=>'<span style="color:'+hues[i]+'">● '+v+'</span>').join(' &nbsp; ')
+el('summary').innerHTML=table(['Scenario','Fixed','Repair','Greedy','Live','vs repair'],Object.entries(groups).map(([k,g])=>[k+(g.n>1?' × '+g.n:''),...livePolicies.map(p=>format(g.rates[p])),pct(g.gain)]))
+let rig,session,trace=[],timer,slots
+function stop(){clearInterval(timer);timer=null;el('play').textContent='▶ Run'}
+function reset(){
+ stop();trace=[];session=null
+ slots=colors.map((_,i)=>i).filter(i=>el('gpu'+i).value)
+ colors.forEach((_,i)=>{el('inputs'+i).hidden=!slots.includes(i);el('actual'+i).textContent=''})
+ try{
+   const o={cards:slots.map(i=>el('gpu'+i).value),model:el('model').value}
+   for(const k of ['quant','link','context','horizon'])o[k]=+el(k).value
+   rig=liveRig(profiles,o);session=rig.session()
+   el('info').textContent=rig.feasible.toLocaleString()+' candidate splits · '+format(rig.w.total)+' GB weights and KV · '+rig.w.reserve+' GB reserve per GPU'
+ }catch(e){el('info').textContent=e.message}
+ render()
+}
+function advance(){
+ if(!session||trace.length>=90)return
+ const frame=liveFrame(el('scenario').value,trace.length,slots.length,+el('seed').value||1)
+ slots.forEach((i,k)=>{
+   frame[k][0]=Math.min(99,frame[k][0]+Number(el('slider'+i+'0').value))
+   frame[k][1]+=Number(el('slider'+i+'1').value)
+ })
+ trace.push(session.tick(frame))
+ if(trace.length===90)stop()
+}
+function render(){
+ const n=trace.length,x=trace.at(-1),done=n===90
+ el('clock').textContent=n+' / 90 s'
+ el('progress').value=n
+ for(const k of ['play','step','finish'])el(k).disabled=!session||done
+ el('export').disabled=!n
+ for(const k of ['split','legend','log','plot','score','counts','moves','avg','gain','pause'])el(k).innerHTML=''
+ if(!session){el('status').textContent=el('info').textContent;return}
+ const s=session.summary(),l=s.live,layers=x?x.live.layers:rig.initial.layers
+ el('avg').textContent=n?format(l.rate):'—'
+ el('gain').textContent=s.repair.rate?pct(100*(l.rate/s.repair.rate-1)):'—'
+ el('moves').textContent=l.moves
+ el('pause').textContent=format(l.pause)+' s'
+ el('status').textContent=x?x.live.reason+' · '+x.feasible.toLocaleString()+' feasible splits · '+x.horizon+' s forecast · '+format(l.gb)+' GB scheduled':'Ready · Press Run for playback or Finish for instant results.'
+ el('counts').textContent=layers.join(' / ')+' layers'
+ slots.forEach((i,k)=>{
+  el('actual'+i).textContent=(x?x.frame[k][0]:0)+'% busy · '+(x?x.frame[k][1]:0)+' GB occupied · limit '+(x?x.caps[k]:rig.caps[k])+' layers'
+  el('legend').innerHTML+='<b style="color:'+colors[i]+'">'+(i+1)+' · '+rig.options.cards[k]+'</b>'
+  el('split').innerHTML+='<span style="background:'+colors[i]+';flex:'+layers[k]+'">'+layers[k]+'</span>'
+ })
+ const high=Math.max(1,...trace.flatMap(t=>livePolicies.map(k=>t[k].tokens)))
+ el('plot').innerHTML='<svg viewBox="0 0 640 195"><path d="M48 18V164H624" stroke="#b9c9d3" fill="none"/><text x="0" y="22">'+format(high)+'</text><text x="25" y="166">0</text><text x="48" y="184">0 s</text><text x="595" y="184">90 s</text><text x="260" y="184">Tokens per second</text>'+livePolicies.map((k,i)=>'<polyline stroke-width="2" fill="none" stroke="'+hues[i]+'" points="'+trace.map((t,j)=>(48+j*576/89)+','+(164-146*t[k].tokens/high)).join(' ')+'"/>').join('')+'</svg>'
+ el('score').innerHTML=table(['Scheduler','Avg t/s','Tokens','Moves','Copy s','Wait s'],livePolicies.map((k,i)=>[labels[i],format(s[k].rate),Math.floor(s[k].tokens),s[k].moves,format(s[k].pause),format(s[k].stalled)]))
+ el('log').innerHTML=table(['Second','Action','Layer counts','Moved','Bus GB'],trace.filter(t=>t.live.reason!=='hold').reverse().map(t=>[t.second,t.live.reason,t.live.layers.join('/'),t.live.moved,format(t.live.gb)]))
+}
+function play(){timer=setInterval(()=>{advance();render()},1000/+el('speed').value);el('play').textContent='Pause'}
+el('play').onclick=()=>timer?stop():play()
+el('step').onclick=()=>{stop();advance();render()}
+el('finish').onclick=()=>{stop();while(session&&trace.length<90)advance();render()}
+el('speed').onchange=()=>{if(timer){stop();play()}}
+el('reset').onclick=reset
+el('controls').onchange=el('scenario').onchange=reset
+colors.forEach((_,i)=>el('gpu'+i).onchange=reset)
+el('export').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({settings:rig.options,scenario:el('scenario').value,stats:session.summary(),trace},null,2)],{type:'application/json'}))
+ a.download='live-run.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+reset()
+</script></html>

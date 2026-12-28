@@ -1,0 +1,8 @@
+source,profile,model,quant,weights_gb,tg128,split_role,url,notes
+specpicks-will-it-run,3060Ti,Mistral 7B,Q4_K_M,4.37,71.2,train,https://specpicks.com/will-it-run/mistral-7b/rtx-3060-ti,"SpecPicks will-it-run matrix (CC BY 4.0), 1 cited run from https://www.databasemart.com/blog/ollama-gpu-benchmark-rtx3060ti (Ollama benchmark); context not stated; weights_gb from matrix row"
+specpicks-will-it-run,3060Ti,Qwen2.5 7B,Q4_K_M,4.68,58.1,train,https://specpicks.com/will-it-run/qwen2.5-7b/rtx-3060-ti,"SpecPicks matrix row, 1 cited run from https://www.databasemart.com/blog/ollama-gpu-benchmark-rtx3060ti; context not stated"
+specpicks-will-it-run,3060Ti,Llama 3.1 8B,Q4_K_M,4.92,57.3,train,https://specpicks.com/will-it-run/llama-3.1-8b/rtx-3060-ti,"SpecPicks matrix row, 1 cited run from https://www.databasemart.com/blog/ollama-gpu-benchmark-rtx3060ti; context not stated"
+specpicks-will-it-run,4080,Llama 3.1 8B,Q4_K_M,4.92,101.0,train,https://specpicks.com/will-it-run/llama-3.1-8b/rtx-4080,"SpecPicks matrix row, median of 4 cited runs (markaicode, myaihardware, hardware-corner and others); context not stated"
+specpicks-will-it-run,4080,Qwen3 8B,Q4_K_M,5.03,77.9,train,https://specpicks.com/will-it-run/qwen3-8b/rtx-4080,"SpecPicks matrix row, median of 3 cited runs (hardware-corner and others); context not stated"
+specpicks-will-it-run,4080,Qwen3 14B,Q4_K_M,9.0,62.0,train,https://specpicks.com/will-it-run/qwen3-14b/rtx-4080,"SpecPicks matrix row, median of 2 cited runs (hardware-corner, glukhov); context not stated"
+specpicks-will-it-run,B580,Mistral 7B,Q4_K_M,4.37,62.0,train,https://specpicks.com/will-it-run/mistral-7b/arc-b580,"SpecPicks matrix row, 1 cited run from https://www.puter.net/reviews/arc-b580-ai-benchmark; context not stated"

@@ -1,0 +1,446 @@
+{
+  "experiment": "blind tensor-parallel prediction for llama.cpp issue #28863",
+  "recorded": "2026-12-19",
+  "blind": true,
+  "measured": false,
+  "note": "Recorded before seeing the two-card -sm tensor / -sm layer measurements. Only the single-card controls in benchmarks/llamacpp_issue_solo_rows.csv and the calibrated planner inputs were used; no link constant or model constant was tuned to the target.",
+  "build": "llama.cpp f9f09f02c, ROCm/HIP backend, RCCL with direct P2P, 2 x RX 7900 XTX 24 GB",
+  "flags": "-p 2048 -n 512 -d 0 -b 4096 -ub 512 -fa 1 -r 5, batch 1 decode, default even split (no -ts)",
+  "context_tokens": 256,
+  "link_preset": {
+    "id": "pcie4x8",
+    "name": "PCIe4 x8",
+    "bandwidth_GBps": 12,
+    "latency_us": 8,
+    "assumption": "PCIe4 x8 peer-to-peer link assumption (12 GB/s effective from ~15.75 GB/s signalling)"
+  },
+  "tensor_js_modes": {
+    "tensor": "ideal even TP: evaluateTp(evenAssignment), 2 ring all-reduces per layer, message = hidden * 2 bytes fp16",
+    "layer": "planner adaptive layer split: evaluateLayerSplit -> planner.js evaluate(cards, adaptive)",
+    "llama_cpp_style_estimate": null,
+    "llama_cpp_style_note": "tensor.js has no separate llama.cpp-style -sm tensor mode. The only similar quantitative note is TENSOR.md ~8 host-staged syncs/layer heuristic for -sm row on 2 x T4 (~1.25x); it is prose, not a tensor.js mode, and was not used or tuned here."
+  },
+  "assumptions": [
+    "All link presets are assumptions, not measurements; pcie4x8 added as 12 GB/s, 8 us (from PCIe gen4 x8 ~15.75 GB/s signalling).",
+    "Qwen3.8 27B model data added as TP_MODELS: 64 layers, hidden 5120, 4 KV heads, 27.78B params, kvMb 0.065536 from the public config in benchmarks/configs/Qwen__Qwen3.8-27B.json (24 query heads, head dim 256, intermediate 17408), GGUF weights 17.545 GB Q4 and 29.034 GB Q8.",
+    "Qwen2.5 7B uses the existing planner model 7 (28 layers, hidden 3584, 4 KV heads, MODEL_CONFIGS 28 query heads / head dim 128 / intermediate 18944, planner Q8 weights 8.1 GB vs the reported 8.096 GB).",
+    "Per-layer timing, all-reduce ring formula, memory capacity/reserve and granularity are tensor.js defaults unchanged; no constants tuned.",
+    "Derived one-card references for the Q8 scenarios use the same tensor.js per-card formula with full weights and ignore memory capacity.",
+    "Prefill is not predicted."
+  ],
+  "scenarios": [
+    {
+      "scenario": 1,
+      "id": "qwen3.8_27b_ud_q4_k_xl_tensor",
+      "note": "Qwen3.8 27B UD-Q4_K_XL, -sm tensor (default even split)",
+      "model_key": "27",
+      "model_name": "Qwen3.8 27B",
+      "quant": 0,
+      "quant_name": "Q4",
+      "weights_gb_input": 17.545,
+      "weights_gb_planner": 17.545,
+      "kv_cache_gb_planner": 0.016777,
+      "layers": 64,
+      "hidden": 5120,
+      "split_mode": "tensor",
+      "tensor_js_mode": "ideal even TP (tensor.js evaluateTp with evenAssignment, 2 ring all-reduces per layer)",
+      "link_preset": "pcie4x8",
+      "context_tokens": 256,
+      "predicted_tg512": 67.7737,
+      "predicted_time_ms_per_token": 14.755,
+      "single_card_control_tps": 36.05,
+      "ratio_vs_single_card_control": 1.88,
+      "derived_one_card_tps": 39.899,
+      "derived_one_card_time_ms_per_token": 25.063279,
+      "ratio_vs_derived_one_card": 1.6986,
+      "ratio_vs_one_card": 1.88,
+      "ratio_vs_one_card_basis": "measured single-card control tg512 from benchmarks/llamacpp_issue_solo_rows.csv (training row)",
+      "tensor_js_uneven_tp_rate": 67.7737,
+      "tensor_js_result": {
+        "fit": true,
+        "strategy": "even",
+        "link": "pcie4x8",
+        "rate": 67.7737,
+        "timeMs": 14.755,
+        "layerTimeMs": 0.22848,
+        "baseLayerTimeMs": 0.194774,
+        "allReducePerLayerMs": 0.033707,
+        "allReduceTotalMs": 2.1572,
+        "overheadMs": 0.1322,
+        "allreduceCount": 128,
+        "allreduceMessageBytes": 10240,
+        "assignment": {
+          "cards": [
+            "RX7900XTX",
+            "RX7900XTX"
+          ],
+          "heads": [
+            2,
+            2
+          ],
+          "mlpColumns": [
+            8704,
+            8704
+          ],
+          "weightShare": [
+            0.5,
+            0.5
+          ],
+          "kvShare": [
+            0.5,
+            0.5
+          ],
+          "memoryGB": [
+            8.7809,
+            8.7809
+          ],
+          "capacityGB": [
+            24.5198,
+            24.5198
+          ],
+          "cardBaseTimeMs": [
+            0.194774,
+            0.194774
+          ],
+          "baseLayerTimeMs": 0.194774
+        },
+        "granularity": {
+          "kvHeads": 4,
+          "queryHeads": 24,
+          "headsPerCard": [
+            2,
+            2
+          ],
+          "mlpColumnsPerCard": [
+            8704,
+            8704
+          ],
+          "mlpStep": 64,
+          "clean": true,
+          "note": null,
+          "groupIndex": null
+        },
+        "runtimeLabel": null
+      },
+      "assumptions": [
+        "2 x RX 7900 XTX (profile RX7900XTX: 24 GiB, 960 GB/s nominal, calibrated efficiency cal_r = 0.7337647278 and fixed overhead 0.1322384 ms from GPU Lab.html calibration)",
+        "single-vendor AMD HIP/ROCm; tensor.js runtimeSupport returns null (hypothetical same-vendor runtime; RCCL direct P2P assumed to use the PCIe4 x8 link)",
+        "link preset pcie4x8: 12 GB/s, 8 us (assumption: PCIe4 x8 peer-to-peer link assumption (12 GB/s effective from ~15.75 GB/s signalling))",
+        "batch 1, context 256 tokens (average decode length of -n 512 -d 0; same convention as calibrate.py issue #28863 rows)",
+        "model weights/KV data added to TP_MODELS; Qwen2.5 7B uses the planner 7B checkpoint definition (planner Q8 weight 8.1 GB vs input 8.096 GB)",
+        "ideal even TP: whole KV heads and 64-column MLP units split evenly across the two identical cards; 2 ring all-reduces per layer; communication not overlapped",
+        "ratio uses the measured single-card tg512 control from the issue solo rows (training/calibration row), not a simulated one-card number"
+      ]
+    },
+    {
+      "scenario": 2,
+      "id": "qwen3.8_27b_q8_0_tensor",
+      "note": "Qwen3.8 27B Q8_0, -sm tensor (default even split); no single-card control (29.034 GB does not fit one 24 GiB card)",
+      "model_key": "27",
+      "model_name": "Qwen3.8 27B",
+      "quant": 2,
+      "quant_name": "Q8",
+      "weights_gb_input": 29.034,
+      "weights_gb_planner": 29.034,
+      "kv_cache_gb_planner": 0.016777,
+      "layers": 64,
+      "hidden": 5120,
+      "split_mode": "tensor",
+      "tensor_js_mode": "ideal even TP (tensor.js evaluateTp with evenAssignment, 2 ring all-reduces per layer)",
+      "link_preset": "pcie4x8",
+      "context_tokens": 256,
+      "predicted_tg512": 43.6491,
+      "predicted_time_ms_per_token": 22.91,
+      "single_card_control_tps": null,
+      "ratio_vs_single_card_control": null,
+      "derived_one_card_tps": 24.1702,
+      "derived_one_card_time_ms_per_token": 41.373286,
+      "ratio_vs_derived_one_card": 1.8059,
+      "ratio_vs_one_card": 1.8059,
+      "ratio_vs_one_card_basis": "derived tensor.js one-card reference (no measured single-card control; model does not fit one card)",
+      "tensor_js_uneven_tp_rate": 43.6491,
+      "tensor_js_result": {
+        "fit": true,
+        "strategy": "even",
+        "link": "pcie4x8",
+        "rate": 43.6491,
+        "timeMs": 22.91,
+        "layerTimeMs": 0.355902,
+        "baseLayerTimeMs": 0.322196,
+        "allReducePerLayerMs": 0.033707,
+        "allReduceTotalMs": 2.1572,
+        "overheadMs": 0.1322,
+        "allreduceCount": 128,
+        "allreduceMessageBytes": 10240,
+        "assignment": {
+          "cards": [
+            "RX7900XTX",
+            "RX7900XTX"
+          ],
+          "heads": [
+            2,
+            2
+          ],
+          "mlpColumns": [
+            8704,
+            8704
+          ],
+          "weightShare": [
+            0.5,
+            0.5
+          ],
+          "kvShare": [
+            0.5,
+            0.5
+          ],
+          "memoryGB": [
+            14.5254,
+            14.5254
+          ],
+          "capacityGB": [
+            24.5198,
+            24.5198
+          ],
+          "cardBaseTimeMs": [
+            0.322196,
+            0.322196
+          ],
+          "baseLayerTimeMs": 0.322196
+        },
+        "granularity": {
+          "kvHeads": 4,
+          "queryHeads": 24,
+          "headsPerCard": [
+            2,
+            2
+          ],
+          "mlpColumnsPerCard": [
+            8704,
+            8704
+          ],
+          "mlpStep": 64,
+          "clean": true,
+          "note": null,
+          "groupIndex": null
+        },
+        "runtimeLabel": null
+      },
+      "assumptions": [
+        "2 x RX 7900 XTX (profile RX7900XTX: 24 GiB, 960 GB/s nominal, calibrated efficiency cal_r = 0.7337647278 and fixed overhead 0.1322384 ms from GPU Lab.html calibration)",
+        "single-vendor AMD HIP/ROCm; tensor.js runtimeSupport returns null (hypothetical same-vendor runtime; RCCL direct P2P assumed to use the PCIe4 x8 link)",
+        "link preset pcie4x8: 12 GB/s, 8 us (assumption: PCIe4 x8 peer-to-peer link assumption (12 GB/s effective from ~15.75 GB/s signalling))",
+        "batch 1, context 256 tokens (average decode length of -n 512 -d 0; same convention as calibrate.py issue #28863 rows)",
+        "model weights/KV data added to TP_MODELS; Qwen2.5 7B uses the planner 7B checkpoint definition (planner Q8 weight 8.1 GB vs input 8.096 GB)",
+        "ideal even TP: whole KV heads and 64-column MLP units split evenly across the two identical cards; 2 ring all-reduces per layer; communication not overlapped",
+        "no measured single-card control for Q8 29.034 GB; derived one-card reference uses tensor.js per-card max(memory, compute) frequency with full weights + KV and ignores card capacity"
+      ]
+    },
+    {
+      "scenario": 3,
+      "id": "qwen2.5_7b_q8_0_tensor",
+      "note": "Qwen2.5 7B Q8_0, -sm tensor (default even split)",
+      "model_key": "7",
+      "model_name": "Qwen2.5 7B",
+      "quant": 2,
+      "quant_name": "Q8",
+      "weights_gb_input": 8.096,
+      "weights_gb_planner": 8.1,
+      "kv_cache_gb_planner": 0.01468,
+      "layers": 28,
+      "hidden": 3584,
+      "split_mode": "tensor",
+      "tensor_js_mode": "ideal even TP (tensor.js evaluateTp with evenAssignment, 2 ring all-reduces per layer)",
+      "link_preset": "pcie4x8",
+      "context_tokens": 256,
+      "predicted_tg512": 146.5939,
+      "predicted_time_ms_per_token": 6.8216,
+      "single_card_control_tps": 95.9,
+      "ratio_vs_single_card_control": 1.5286,
+      "derived_one_card_tps": 85.8222,
+      "derived_one_card_time_ms_per_token": 11.651996,
+      "ratio_vs_derived_one_card": 1.7081,
+      "ratio_vs_one_card": 1.5286,
+      "ratio_vs_one_card_basis": "measured single-card control tg512 from benchmarks/llamacpp_issue_solo_rows.csv (training row)",
+      "tensor_js_uneven_tp_rate": 146.5939,
+      "tensor_js_result": {
+        "fit": true,
+        "strategy": "even",
+        "link": "pcie4x8",
+        "rate": 146.5939,
+        "timeMs": 6.8216,
+        "layerTimeMs": 0.238905,
+        "baseLayerTimeMs": 0.20571,
+        "allReducePerLayerMs": 0.033195,
+        "allReduceTotalMs": 0.9295,
+        "overheadMs": 0.1322,
+        "allreduceCount": 56,
+        "allreduceMessageBytes": 7168,
+        "assignment": {
+          "cards": [
+            "RX7900XTX",
+            "RX7900XTX"
+          ],
+          "heads": [
+            2,
+            2
+          ],
+          "mlpColumns": [
+            9472,
+            9472
+          ],
+          "weightShare": [
+            0.5,
+            0.5
+          ],
+          "kvShare": [
+            0.5,
+            0.5
+          ],
+          "memoryGB": [
+            4.0573,
+            4.0573
+          ],
+          "capacityGB": [
+            24.5198,
+            24.5198
+          ],
+          "cardBaseTimeMs": [
+            0.20571,
+            0.20571
+          ],
+          "baseLayerTimeMs": 0.20571
+        },
+        "granularity": {
+          "kvHeads": 4,
+          "queryHeads": 28,
+          "headsPerCard": [
+            2,
+            2
+          ],
+          "mlpColumnsPerCard": [
+            9472,
+            9472
+          ],
+          "mlpStep": 64,
+          "clean": true,
+          "note": null,
+          "groupIndex": null
+        },
+        "runtimeLabel": null
+      },
+      "assumptions": [
+        "2 x RX 7900 XTX (profile RX7900XTX: 24 GiB, 960 GB/s nominal, calibrated efficiency cal_r = 0.7337647278 and fixed overhead 0.1322384 ms from GPU Lab.html calibration)",
+        "single-vendor AMD HIP/ROCm; tensor.js runtimeSupport returns null (hypothetical same-vendor runtime; RCCL direct P2P assumed to use the PCIe4 x8 link)",
+        "link preset pcie4x8: 12 GB/s, 8 us (assumption: PCIe4 x8 peer-to-peer link assumption (12 GB/s effective from ~15.75 GB/s signalling))",
+        "batch 1, context 256 tokens (average decode length of -n 512 -d 0; same convention as calibrate.py issue #28863 rows)",
+        "model weights/KV data added to TP_MODELS; Qwen2.5 7B uses the planner 7B checkpoint definition (planner Q8 weight 8.1 GB vs input 8.096 GB)",
+        "ideal even TP: whole KV heads and 64-column MLP units split evenly across the two identical cards; 2 ring all-reduces per layer; communication not overlapped",
+        "ratio uses the measured single-card tg512 control from the issue solo rows (training/calibration row), not a simulated one-card number"
+      ]
+    },
+    {
+      "scenario": 4,
+      "id": "qwen3.8_27b_ud_q4_k_xl_layer",
+      "note": "Qwen3.8 27B UD-Q4_K_XL, -sm layer (default split)",
+      "model_key": "27",
+      "model_name": "Qwen3.8 27B",
+      "quant": 0,
+      "quant_name": "Q4",
+      "weights_gb_input": 17.545,
+      "weights_gb_planner": 17.545,
+      "kv_cache_gb_planner": 0.016777,
+      "layers": 64,
+      "hidden": 5120,
+      "split_mode": "layer",
+      "tensor_js_mode": "planner adaptive layer split (tensor.js evaluateLayerSplit / planner.js evaluate adaptive)",
+      "link_preset": "pcie4x8",
+      "context_tokens": 256,
+      "predicted_tg512": 39.899,
+      "predicted_time_ms_per_token": 25.0633,
+      "single_card_control_tps": 36.05,
+      "ratio_vs_single_card_control": 1.1068,
+      "derived_one_card_tps": 39.899,
+      "derived_one_card_time_ms_per_token": 25.063279,
+      "ratio_vs_derived_one_card": 1,
+      "ratio_vs_one_card": 1.1068,
+      "ratio_vs_one_card_basis": "measured single-card control tg512 from benchmarks/llamacpp_issue_solo_rows.csv (training row)",
+      "tensor_js_uneven_tp_rate": null,
+      "tensor_js_result": {
+        "fit": true,
+        "strategy": "layer_split",
+        "rate": 39.899,
+        "timeMs": 25.0633,
+        "layers": [
+          64,
+          0
+        ],
+        "cpuLayers": 0,
+        "linkMs": 0,
+        "overheadMs": 0.1322,
+        "runtimeLabel": null,
+        "note": "planner.js evaluate(cards, adaptive); independent of TP link presets"
+      },
+      "assumptions": [
+        "2 x RX 7900 XTX (profile RX7900XTX: 24 GiB, 960 GB/s nominal, calibrated efficiency cal_r = 0.7337647278 and fixed overhead 0.1322384 ms from GPU Lab.html calibration)",
+        "single-vendor AMD HIP/ROCm; tensor.js runtimeSupport returns null (hypothetical same-vendor runtime; RCCL direct P2P assumed to use the PCIe4 x8 link)",
+        "link preset pcie4x8: 12 GB/s, 8 us (assumption: PCIe4 x8 peer-to-peer link assumption (12 GB/s effective from ~15.75 GB/s signalling))",
+        "batch 1, context 256 tokens (average decode length of -n 512 -d 0; same convention as calibrate.py issue #28863 rows)",
+        "model weights/KV data added to TP_MODELS; Qwen2.5 7B uses the planner 7B checkpoint definition (planner Q8 weight 8.1 GB vs input 8.096 GB)",
+        "layer split: planner adaptive evaluate(cards, adaptive) on two identical cards; link cost is planner activation transfer",
+        "ratio uses the measured single-card tg512 control from the issue solo rows (training/calibration row), not a simulated one-card number"
+      ]
+    },
+    {
+      "scenario": 5,
+      "id": "qwen3.8_27b_q8_0_layer",
+      "note": "Qwen3.8 27B Q8_0, -sm layer (default split); no single-card control (29.034 GB does not fit one 24 GiB card)",
+      "model_key": "27",
+      "model_name": "Qwen3.8 27B",
+      "quant": 2,
+      "quant_name": "Q8",
+      "weights_gb_input": 29.034,
+      "weights_gb_planner": 29.034,
+      "kv_cache_gb_planner": 0.016777,
+      "layers": 64,
+      "hidden": 5120,
+      "split_mode": "layer",
+      "tensor_js_mode": "planner adaptive layer split (tensor.js evaluateLayerSplit / planner.js evaluate adaptive)",
+      "link_preset": "pcie4x8",
+      "context_tokens": 256,
+      "predicted_tg512": 24.1638,
+      "predicted_time_ms_per_token": 41.3841,
+      "single_card_control_tps": null,
+      "ratio_vs_single_card_control": null,
+      "derived_one_card_tps": 24.1702,
+      "derived_one_card_time_ms_per_token": 41.373286,
+      "ratio_vs_derived_one_card": 0.9997,
+      "ratio_vs_one_card": 0.9997,
+      "ratio_vs_one_card_basis": "derived tensor.js one-card reference (no measured single-card control; model does not fit one card)",
+      "tensor_js_uneven_tp_rate": null,
+      "tensor_js_result": {
+        "fit": true,
+        "strategy": "layer_split",
+        "rate": 24.1638,
+        "timeMs": 41.3841,
+        "layers": [
+          54,
+          10
+        ],
+        "cpuLayers": 0,
+        "linkMs": 0.0109,
+        "overheadMs": 0.1322,
+        "runtimeLabel": null,
+        "note": "planner.js evaluate(cards, adaptive); independent of TP link presets"
+      },
+      "assumptions": [
+        "2 x RX 7900 XTX (profile RX7900XTX: 24 GiB, 960 GB/s nominal, calibrated efficiency cal_r = 0.7337647278 and fixed overhead 0.1322384 ms from GPU Lab.html calibration)",
+        "single-vendor AMD HIP/ROCm; tensor.js runtimeSupport returns null (hypothetical same-vendor runtime; RCCL direct P2P assumed to use the PCIe4 x8 link)",
+        "link preset pcie4x8: 12 GB/s, 8 us (assumption: PCIe4 x8 peer-to-peer link assumption (12 GB/s effective from ~15.75 GB/s signalling))",
+        "batch 1, context 256 tokens (average decode length of -n 512 -d 0; same convention as calibrate.py issue #28863 rows)",
+        "model weights/KV data added to TP_MODELS; Qwen2.5 7B uses the planner 7B checkpoint definition (planner Q8 weight 8.1 GB vs input 8.096 GB)",
+        "layer split: planner adaptive evaluate(cards, adaptive) on two identical cards; link cost is planner activation transfer",
+        "no measured single-card control for Q8 29.034 GB; derived one-card reference uses tensor.js per-card max(memory, compute) frequency with full weights + KV and ignores card capacity"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "devices": [
+    {"id":"3060", "name":"RTX 3060", "vram_gb":12, "memory_gbps":360, "tflops":10},
+    {"id":"V100", "name":"Tesla V100", "vram_gb":16, "memory_gbps":900, "tflops":14},
+    {"id":"P40", "name":"Tesla P40", "vram_gb":24, "memory_gbps":346, "tflops":8}
+  ],
+  "reserve_gb": 1,
+  "link": {"gbps":12, "latency_us":10},
+  "overrides": [
+    {"src":"3060", "dst":"P40", "gbps":6, "latency_us":25}
+  ],
+  "workload": {
+    "microbatches":8, "buffers":2, "activation_mb":64,
+    "groups":[
+      {"count":6, "weights_mb":900, "cache_mb":50, "scratch_mb":400, "traffic_mb":1200, "gflops":80},
+      {"count":18, "weights_mb":1050, "cache_mb":50, "scratch_mb":600, "traffic_mb":1400, "gflops":16},
+      {"count":6, "weights_mb":900, "cache_mb":50, "scratch_mb":400, "traffic_mb":1200, "gflops":80}
+    ]
+  }
+}

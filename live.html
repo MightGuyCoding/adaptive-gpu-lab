@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live execution · GPU Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1420px;padding:22px 3%;background:#f3f6f7;color:#182e39;font:14px/1.5 Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
+a{color:#106b58;font-weight:600}h1,h2,p{margin:0 0 10px}h1{letter-spacing:-1px;font-size:30px}h2{font-size:18px}p,label,small{color:#536977}small{font-size:12px}
+section{padding:19px;border-radius:15px;background:white;border:1px solid #dce5e9;margin-bottom:16px;overflow:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:16px}.pill{background:#dff4ed;color:#11624d;font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:18px}
+button,input,select{font:600 13px Segoe UI,sans-serif;color:#1a3742;border-radius:7px;border:1px solid #d6e1e4;background:white;padding:8px;min-width:0;cursor:pointer}
+button{padding:9px 14px}button:hover{background:#ecf7f5}button:disabled{opacity:.5}#play{color:white;background:#0b715b}
+input[type=range]{padding:0;width:100%;accent-color:#117863;margin:6px 0 10px}select{max-width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid label>*{width:100%;display:block;margin-top:3px}
+.stat{font-size:27px;font-weight:650;letter-spacing:-.7px}.track{height:26px;display:flex;border-radius:6px;overflow:hidden;margin:10px 0}
+.track span{color:white;font-weight:700;text-align:center;overflow:hidden;line-height:26px;white-space:nowrap}
+.card{border-top:1px solid #e4eaee;padding-top:10px;margin-top:9px}.card select{max-width:72%}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:right;white-space:nowrap}
+td,th{padding:8px;border-bottom:1px solid #e1eaeb}th{color:#627381;font-size:12px}td:first-child,th:first-child{text-align:left}
+tr:last-child td{border:0}.emph{background:#e9f8f3}svg{width:100%;min-width:470px;display:block}svg text{font:12px Segoe UI;fill:#667b86}
+#log{max-height:225px;overflow:auto}.notice{background:#eff4f7;padding:10px;border-radius:8px;font-size:13px;margin:10px 0}
+summary{font-weight:600;cursor:pointer}progress{width:100%;accent-color:#106b58}
+@media(max-width:950px){main{display:block}.stat{font-size:22px}body{padding:15px}section{padding:14px}}
+</style>
+<header><a href="GPU Lab.html">← GPU Lab</a><a href="Migration%20Lab.html">Layer migration replay ↗</a><span class="pill">Simulation · No physical GPU required</span></header>
+<h1>Live execution</h1>
+<p>Replay a changing workload or inject pressure while the simulation runs. Every scheduler sees the same conditions, one second at a time.</p>
+<section>
+<div class="row"><select id="scenario" aria-label="Scenario"><option value="combined">Load + VRAM pressure</option><option value="steady">Steady / manual</option><option value="bursts">Short spikes</option><option value="sustained">Sustained load</option><option value="pressure">Memory pressure</option><option value="variable">Variable durations</option><option value="random">Five-second epochs</option></select>
+<div class="row"><button id="play">▶ Run</button><button id="step">+1 s</button><button id="finish">Finish</button><button id="reset">Reset</button><select aria-label="Playback speed" id="speed"><option>1</option><option selected>5</option><option>15</option></select>×</div>
+<b id="clock"></b></div><progress id="progress" value="0" max="90"></progress>
+</section>
+<main><div>
+<section>
+<div class="row"><div><small>Adaptive average · tok/s</small><div class="stat" id="avg"></div></div><div><small>vs repair-only</small><div class="stat" id="gain"></div></div><div><small>Moves</small><div class="stat" id="moves"></div></div><div><small>Copy + setup</small><div class="stat" id="pause"></div></div></div>
+<div class="notice" id="status" aria-live="polite"></div>
+<div class="row"><b>Adaptive placement</b><span id="counts"></span></div><div class="track" id="split"></div>
+<div id="legend" class="row"></div>
+<div id="plot"></div><div id="policies"></div><div id="score"></div>
+<p class="notice">Fixed keeps the original split and waits when it cannot fit. Repair-only moves when forced by VRAM. Greedy picks the fastest current split. Adaptive considers move cost and recent load.</p>
+</section>
+<section><div class="row"><h2>Adaptive decisions</h2><button id="export">Download trace</button></div><div id="log"></div></section>
+<section><h2>Reference runs</h2><p>Saved 90-second simulations on one 3090 and two 3060s with 32B Q8, 64-token context and a 12 GB/s link. Link rows vary GB/s. Mixed replays the variable traces on a 3090, RX 6800 and Arc A770 with experimental host staging. Changes to the controls affect the live run above.</p><div id="summary"></div>
+<details><summary>Assumptions and limits</summary><p>Each simulated second uses a snapshot of load and available memory. Load reduces bandwidth and compute together. Weights and KV move in contiguous blocks over a serialized link. Mixed backends pay two hops. A move takes 40 ms setup plus copying. Decisions cost an assumed 2 ms. Partial tokens are counted as work equivalents.</p>
+<p>Pressure is an advance allocation request. A blocked scheduler pauses without losing state. Transfers finish before another decision. No disk reloads, cache growth, prompt processing, or overlapping transfers. GPU costs come from the calibrated planner. Pressure and movement costs are unverified.</p></details>
+</section></div>
+<aside><section><div class="row"><h2>Inject pressure</h2><button id="clear">Clear</button></div>
+<p>Sliders add to the trace at the next tick. Busy time caps at 99%. Changing a GPU starts a new run.</p>
+<div id="devices"></div>
+</section><section><h2>Run settings</h2><p>Changes restart the simulation.</p><div class="grid" id="controls">
+<label>Model<select id="model"><option>7</option><option>14</option><option selected>32</option><option>70</option></select></label>
+<label>Quantization<select id="quant"><option value="0">Q4_K_M</option><option value="1">Q5_K_M</option><option value="2" selected>Q8_0</option></select></label>
+<label>Context<select id="context"><option>64</option><option>2048</option><option>4096</option><option>8192</option><option>16384</option></select></label>
+<label>Link GB/s<select id="link"><option>3</option><option>6</option><option selected>12</option><option>24</option></select></label>
+<label>Forecast base<select id="horizon"><option>2</option><option selected>6</option><option>12</option><option>24</option></select></label>
+<label>Random seed<input type="number" id="seed" min="1" max="99999" value="101"></label>
+</div><p class="notice" id="info"></p><small>Experimental mode · 2–4 GPUs · One sequence · No CPU layer spill</small></section></aside></main>
+<script>/*LIVE_CORE*/</script>
+<script>
+const {profiles,groups}=/*LIVE_DATA*/
+const el=id=>document.getElementById(id)
+const labels=['Fixed','Repair-only','Greedy','Adaptive'], hues=['#8493a4','#466cc1','#c17828','#008460'],colors=['#078566','#4169bd','#9153bd','#b6572c']
+const format=n=>n.toFixed(2),pct=n=>(n>=0?'+':'')+n.toFixed(1)+'%'
+function table(head,rows){return '<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'}
+const options=Object.entries(profiles).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([k,p])=>'<option value="'+k+'">'+p.name+'</option>').join('')
+el('devices').innerHTML=colors.map((c,i)=>'<div class="card"><div class="row"><b style="color:'+c+'">Slot '+(i+1)+'</b><select aria-label="GPU '+(i+1)+'" id="gpu'+i+'">'+(i>1?'<option value="">Empty</option>':'')+options+'</select></div><div id="inputs'+i+'"><small id="actual'+i+'"></small>'+['Busy %','Occupied GB'].map((label,j)=>'<label class="row">'+label+'<b id="val'+i+j+'"></b><input type="range" min="0" max="'+(j?32:95)+'" value="0" id="slider'+i+j+'"></label>').join('')+'</div></div>').join('')
+colors.forEach((_,i)=>{el('gpu'+i).value=liveDefaults.cards[i]||''
+ for(let j=0;j<2;j++){
+  const input=el('slider'+i+j)
+  input.oninput=()=>el('val'+i+j).textContent='+'+input.value
+  input.oninput()
+ }
+})
+el('clear').onclick=()=>{for(const x of document.querySelectorAll('input[type=range]')){x.value=0;x.oninput()}}
+el('policies').innerHTML=labels.map((v,i)=>'<span style="color:'+hues[i]+'">● '+v+'</span>').join(' &nbsp; ')
+el('summary').innerHTML=table(['Scenario','Fixed','Repair','Greedy','Live','vs repair'],Object.entries(groups).map(([k,g])=>[k+(g.n>1?' × '+g.n:''),...livePolicies.map(p=>format(g.rates[p])),pct(g.gain)]))
+let rig,session,trace=[],timer,slots
+function stop(){clearInterval(timer);timer=null;el('play').textContent='▶ Run'}
+function reset(){
+ stop();trace=[];session=null
+ slots=colors.map((_,i)=>i).filter(i=>el('gpu'+i).value)
+ colors.forEach((_,i)=>{el('inputs'+i).hidden=!slots.includes(i);el('actual'+i).textContent=''})
+ try{
+   const o={cards:slots.map(i=>el('gpu'+i).value),model:el('model').value}
+   for(const k of ['quant','link','context','horizon'])o[k]=+el(k).value
+   rig=liveRig(profiles,o);session=rig.session()
+   el('info').textContent=rig.feasible.toLocaleString()+' candidate splits · '+format(rig.w.total)+' GB weights and KV · '+rig.w.reserve+' GB reserve per GPU'
+ }catch(e){el('info').textContent=e.message}
+ render()
+}
+function advance(){
+ if(!session||trace.length>=90)return
+ const frame=liveFrame(el('scenario').value,trace.length,slots.length,+el('seed').value||1)
+ slots.forEach((i,k)=>{
+   frame[k][0]=Math.min(99,frame[k][0]+Number(el('slider'+i+'0').value))
+   frame[k][1]+=Number(el('slider'+i+'1').value)
+ })
+ trace.push(session.tick(frame))
+ if(trace.length===90)stop()
+}
+function render(){
+ const n=trace.length,x=trace.at(-1),done=n===90
+ el('clock').textContent=n+' / 90 s'
+ el('progress').value=n
+ for(const k of ['play','step','finish'])el(k).disabled=!session||done
+ el('export').disabled=!n
+ for(const k of ['split','legend','log','plot','score','counts','moves','avg','gain','pause'])el(k).innerHTML=''
+ if(!session){el('status').textContent=el('info').textContent;return}
+ const s=session.summary(),l=s.live,layers=x?x.live.layers:rig.initial.layers
+ el('avg').textContent=n?format(l.rate):'—'
+ el('gain').textContent=s.repair.rate?pct(100*(l.rate/s.repair.rate-1)):'—'
+ el('moves').textContent=l.moves
+ el('pause').textContent=format(l.pause)+' s'
+ el('status').textContent=x?x.live.reason+' · '+x.feasible.toLocaleString()+' feasible splits · '+x.horizon+' s forecast · '+format(l.gb)+' GB scheduled':'Ready · Press Run for playback or Finish for instant results.'
+ el('counts').textContent=layers.join(' / ')+' layers'
+ slots.forEach((i,k)=>{
+  el('actual'+i).textContent=(x?x.frame[k][0]:0)+'% busy · '+(x?x.frame[k][1]:0)+' GB occupied · limit '+(x?x.caps[k]:rig.caps[k])+' layers'
+  el('legend').innerHTML+='<b style="color:'+colors[i]+'">'+(i+1)+' · '+rig.options.cards[k]+'</b>'
+  el('split').innerHTML+='<span style="background:'+colors[i]+';flex:'+layers[k]+'">'+layers[k]+'</span>'
+ })
+ const high=Math.max(1,...trace.flatMap(t=>livePolicies.map(k=>t[k].tokens)))
+ el('plot').innerHTML='<svg viewBox="0 0 640 195"><path d="M48 18V164H624" stroke="#b9c9d3" fill="none"/><text x="0" y="22">'+format(high)+'</text><text x="25" y="166">0</text><text x="48" y="184">0 s</text><text x="595" y="184">90 s</text><text x="260" y="184">Tokens per second</text>'+livePolicies.map((k,i)=>'<polyline stroke-width="2" fill="none" stroke="'+hues[i]+'" points="'+trace.map((t,j)=>(48+j*576/89)+','+(164-146*t[k].tokens/high)).join(' ')+'"/>').join('')+'</svg>'
+ el('score').innerHTML=table(['Scheduler','Avg t/s','Tokens','Moves','Copy s','Wait s'],livePolicies.map((k,i)=>[labels[i],format(s[k].rate),Math.floor(s[k].tokens),s[k].moves,format(s[k].pause),format(s[k].stalled)]))
+ el('log').innerHTML=table(['Second','Action','Layer counts','Moved','Bus GB'],trace.filter(t=>t.live.reason!=='hold').reverse().map(t=>[t.second,t.live.reason,t.live.layers.join('/'),t.live.moved,format(t.live.gb)]))
+}
+function play(){timer=setInterval(()=>{advance();render()},1000/+el('speed').value);el('play').textContent='Pause'}
+el('play').onclick=()=>timer?stop():play()
+el('step').onclick=()=>{stop();advance();render()}
+el('finish').onclick=()=>{stop();while(session&&trace.length<90)advance();render()}
+el('speed').onchange=()=>{if(timer){stop();play()}}
+el('reset').onclick=reset
+el('controls').onchange=el('scenario').onchange=reset
+colors.forEach((_,i)=>el('gpu'+i).onchange=reset)
+el('export').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({settings:rig.options,scenario:el('scenario').value,stats:session.summary(),trace},null,2)],{type:'application/json'}))
+ a.download='live-run.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+reset()
+</script></html>

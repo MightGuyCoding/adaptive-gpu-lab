@@ -1,0 +1,10 @@
+system,installed,gbps_each,warm_ms,demand_ms,prefetch_ms,saved_pct,host_gb,plans,placement
+Original,3060 + V100 + P40,12,484.37,2959.67,1503.381,49.2,29.7,576,"V100 x13 (15.128 GB, 13 retained, 0 rolling slots) > P40 x11 (13.828 GB, 11 retained, 0 rolling slots) > 3060 x6 (7.228 GB, 6 retained, 0 rolling slots)"
+Swap P40,3060 + V100 + 3090,12,324.837,2794.297,1371.501,50.92,29.7,576,"3060 x4 (5.328 GB, 4 retained, 0 rolling slots) > V100 x12 (14.628 GB, 12 retained, 0 rolling slots) > 3090 x14 (16.228 GB, 14 retained, 0 rolling slots)"
+Swap 3060,P100 + V100 + P40,12,450.9,2889.977,1469.91,49.14,29.7,826,"V100 x13 (15.128 GB, 13 retained, 0 rolling slots) > P100 x13 (15.728 GB, 13 retained, 0 rolling slots) > P40 x4 (5.328 GB, 4 retained, 0 rolling slots)"
+Dual P40,P40 + P40#2,12,873.089,3348.389,2018.369,39.72,29.7,26,"P40 x15 (17.328 GB, 15 retained, 0 rolling slots) > P40#2 x15 (17.328 GB, 15 retained, 0 rolling slots)"
+Dual 3090,3090 + 3090#2,12,299.297,2774.597,1505.781,45.73,29.7,26,"3090 x15 (17.328 GB, 15 retained, 0 rolling slots) > 3090#2 x15 (17.328 GB, 15 retained, 0 rolling slots)"
+Dual 3060,3060 + 3060#2,12,,7603.203,6636.613,12.71,141.0,60,"3060 x15 (11.028 GB, 7 retained, 2 rolling slots) > 3060#2 x15 (11.928 GB, 7 retained, 2 rolling slots)"
+Single 3090,3090,12,,9823.725,9304.34,5.29,111.6,1,"3090 x30 (23.328 GB, 18 retained, 2 rolling slots)"
+Add V100,3060 + V100 + P40 + V100#2,12,350.316,2817.616,1304.005,53.72,29.7,36356,"3060 x3 (4.378 GB, 3 retained, 0 rolling slots) > V100 x12 (14.478 GB, 12 retained, 0 rolling slots) > V100#2 x12 (14.478 GB, 12 retained, 0 rolling slots) > P40 x3 (4.378 GB, 3 retained, 0 rolling slots)"
+Add 3090,3060 + V100 + P40 + 3090,12,309.806,2755.885,1356.198,50.79,29.7,49426,"3090 x12 (14.028 GB, 12 retained, 0 rolling slots) > V100 x13 (15.878 GB, 13 retained, 0 rolling slots) > P40 x2 (3.428 GB, 2 retained, 0 rolling slots) > 3060 x3 (4.378 GB, 3 retained, 0 rolling slots)"

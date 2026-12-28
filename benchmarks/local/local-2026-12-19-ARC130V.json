@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-19",
+  "session": "local",
+  "cards": ["ARC130V"],
+  "variant": "single",
+  "source": "local-2026-12-19-ARC130V",
+  "file": "local-2026-12-19-ARC130V.csv",
+  "notes": "Intel Core Ultra 5 226V (Lunar Lake), integrated Intel Arc 130V GPU (Xe2/Battlemage), 16 GB LPDDR5X shared (Vulkan reports 9138 MiB), driver 32.0.101.9150; llama.cpp b13523 win-vulkan-x64, Vulkan backend, plugged in, -ngl 99 -fa 0,1 -p 512 -n 128 -r 5; model sha256 78b8f9777dd620ad29cd2cffb6653b17fa8a5b1fddc1b8821180d60eedd24d48"
+}

@@ -1,0 +1,4 @@
+source,profile,model,quant,prompt_tokens,pp_tps,url,notes
+agile-p40-prompt-fix,P40,Bielik 11B,Q4_K_M,2048,551.8,https://store.agilesoftware.pl/en/blog/p40-slow-prompt-fix,"P40 prompt-eval sweep: 512:595.6, 2048:551.8, 4096:502.7, 8192:429.7 tok/s; llama-bench, build 6ad4ab0, full 250 W; longer lengths held out from the pp512 TFLOPS fit"
+agile-p40-prompt-fix,P40,Bielik 11B,Q4_K_M,4096,502.7,https://store.agilesoftware.pl/en/blog/p40-slow-prompt-fix,"P40 prompt-eval sweep at 4096 tokens"
+agile-p40-prompt-fix,P40,Bielik 11B,Q4_K_M,8192,429.7,https://store.agilesoftware.pl/en/blog/p40-slow-prompt-fix,"P40 prompt-eval sweep at 8192 tokens"

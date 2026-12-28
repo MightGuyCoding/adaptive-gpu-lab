@@ -1,0 +1,205 @@
+{
+  "version": 4,
+  "pressureH": 6,
+  "moveW": 12,
+  "pressure": {
+    "features": [
+      "loss",
+      "lossFrac",
+      "prevLoss",
+      "prevLossFrac",
+      "deltaLoss",
+      "deltaLossFrac",
+      "occGB",
+      "agePos",
+      "ageSame",
+      "agePosXLossFrac",
+      "ageSameXLossFrac",
+      "ongoingXLoss",
+      "ongoing",
+      "maxLoss6",
+      "maxLoss6MinusLoss",
+      "minLoss6MinusLoss",
+      "meanLoss6MinusLoss",
+      "lossAgo6",
+      "lossMinusAgo6",
+      "stable",
+      "changes8",
+      "changes24",
+      "anyChange8",
+      "otherLoss",
+      "otherOcc",
+      "otherPositiveSlots",
+      "otherOccupiedSlots",
+      "ongoingXOtherLoss",
+      "ongoingXOtherSlots",
+      "occXchanges8"
+    ],
+    "weights": [
+      0.06363564842456874,
+      -4.471011526048946,
+      0.04127560330899526,
+      -3.733749832949186,
+      0.4194106696163365,
+      -11.376839934047215,
+      1.572316909860301,
+      -0.6322720106894986,
+      -1.0105970181119017,
+      0.3521232682360493,
+      4.13131301902115,
+      0.06363564842442056,
+      0.6257525877953818,
+      0.0669776651375805,
+      0.05717518469579154,
+      -0.15174181600300762,
+      -0.21812157686256556,
+      0.017306970007909313,
+      0.09620672421021251,
+      -2.8886989815208836e-10,
+      0.8005488400803349,
+      -1.0716091024854937,
+      0.08768524620797358,
+      -0.06816842899684725,
+      0.17697004460939558,
+      -0.10920094268181595,
+      -2.0660761482159313,
+      -0.006469404028493473,
+      0.11407667324855536,
+      -0.07312964742846172
+    ],
+    "bias": 5.525788037967707,
+    "horizon": 6
+  },
+  "move": {
+    "features": [
+      "netNowPersist",
+      "netMinPersist",
+      "netNowTransient",
+      "netMinTransient",
+      "netNowBurst",
+      "netMinBurst",
+      "dRisk",
+      "dHeadroom"
+    ],
+    "weights": [
+      10.86338798909307,
+      -8.067698792772706,
+      0.15812252139580119,
+      0.2605603493551156,
+      0.21114176910357826,
+      0.6733251746992664,
+      0.13999041595163808,
+      0.021200263919885616
+    ],
+    "bias": -0.048434891218546425,
+    "threshold": 0
+  },
+  "forced": {
+    "features": [
+      "speedNow",
+      "speedPrev",
+      "speedMin",
+      "costFrac",
+      "gainNow",
+      "gainPrev",
+      "riskP",
+      "headroomP",
+      "expoProj",
+      "layer0",
+      "layer1",
+      "layer2",
+      "conc",
+      "stable",
+      "horizon",
+      "pressureSum"
+    ],
+    "weights": [
+      0.16494956818582096,
+      0.007057528111891904,
+      -0.0026716070499986293,
+      -1.0661355988003118,
+      0.38746484554569993,
+      0.09450385774081782,
+      -0.7181807728777527,
+      -0.537140505849523,
+      -0.19845012569801992,
+      -0.06847934192751316,
+      0.1497245239791016,
+      -0.13384245504326886,
+      -0.04072843635406232,
+      -0.3622372433645292,
+      -14.829071949638518,
+      0.4924065592492799
+    ],
+    "bias": 3.995601007414657
+  },
+  "shortlist": {
+    "now": 4,
+    "prev": 3,
+    "min": 4,
+    "safe": 3
+  },
+  "telemetry": {
+    "synthetic": true,
+    "notRealHardware": true,
+    "featureSchema": "learning.PRESSURE_FEATURES",
+    "horizonSec": 6,
+    "ridge": 0.001,
+    "seconds": 60,
+    "patterns": [
+      "alloc",
+      "kv",
+      "competing",
+      "noisy",
+      "burst",
+      "mixed"
+    ],
+    "configs": [
+      "default",
+      "mixed"
+    ],
+    "seedRanges": {
+      "default": {
+        "first": 300001,
+        "count": 100
+      },
+      "mixed": {
+        "first": 400001,
+        "count": 100
+      }
+    },
+    "episodes": 1200,
+    "samples": 194400,
+    "uniqueTraceHashes": 1200
+  },
+  "training": {
+    "episodes": 1200,
+    "pressureEpisodes": 1200,
+    "pressureSamples": 194400,
+    "patterns": [
+      "alloc",
+      "kv",
+      "competing",
+      "noisy",
+      "burst",
+      "mixed"
+    ],
+    "configs": [
+      "default",
+      "mixed"
+    ],
+    "seconds": 60,
+    "seedRanges": {
+      "default": {
+        "first": 300001,
+        "count": 100
+      },
+      "mixed": {
+        "first": 400001,
+        "count": 100
+      }
+    },
+    "ridge": 0.001,
+    "synthetic": true
+  }
+}

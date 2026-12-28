@@ -1,0 +1,772 @@
+{
+  "meta": {
+    "seconds": 60,
+    "patterns": [
+      "migration",
+      "cascade",
+      "random",
+      "variable"
+    ],
+    "seeds": {
+      "first": 50001,
+      "last": 50500,
+      "count": 500
+    },
+    "configs": [
+      "default",
+      "mixed"
+    ],
+    "assumedDecisionOverheadMs": 2,
+    "decisionMsByRig": {
+      "default": 2,
+      "mixed": 2
+    },
+    "assumedGateOverheadMs": 0,
+    "decisionOverheadNote": "liveRig charges decisionMs to hybrid and learned decision ticks; live rule charged when it decides; gate dot product assumed within that budget",
+    "verification": {
+      "traceCount": 2000,
+      "uniqueTraceHashes": 2000,
+      "overlapWithTraining": 0,
+      "trainingHashesCompared": 996,
+      "overlapPrefixSeconds": 60,
+      "liveReferenceMismatch": 0,
+      "ok": true
+    },
+    "gateTraining": {
+      "episodes": 400,
+      "patterns": [
+        "sustained",
+        "bursts",
+        "pressure",
+        "random",
+        "variable"
+      ],
+      "configs": [
+        "default",
+        "mixed"
+      ],
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40
+      ],
+      "seconds": 90,
+      "decidedTicks": 35926,
+      "contestedTicks": 1304,
+      "rigs": {
+        "default": {
+          "cards": [
+            "3090",
+            "3060",
+            "3060"
+          ]
+        },
+        "mixed": {
+          "cards": [
+            "3090",
+            "RX6800",
+            "A770"
+          ]
+        }
+      },
+      "metrics": {
+        "samples": 1304,
+        "mae": 0.05321700300098534,
+        "baselineMae": 0.05603512488051161,
+        "signAccuracy": 0.6733128834355828,
+        "labelMean": 0.023814795202014603
+      }
+    },
+    "mode": "eval-only",
+    "gateFile": "hybrid_gate.json"
+  },
+  "overall": {
+    "n": 4000,
+    "winsAgainstBoth": 849,
+    "liveRate": 12.376644882007204,
+    "hybridRate": 12.504714853429041,
+    "learnedRate": 12.496143038160541,
+    "gainVsLivePct": 1.0347713184208907,
+    "gainVsLearnedPct": 0.0685956878240912,
+    "vsLive": {
+      "wins": 2712,
+      "losses": 1152,
+      "ties": 136,
+      "meanPairedGainPct": 1.1911420673807465
+    },
+    "vsLearned": {
+      "wins": 1230,
+      "losses": 1192,
+      "ties": 1578,
+      "meanPairedGainPct": 0.11178158813912692
+    },
+    "moves": {
+      "live": 6.28075,
+      "hybrid": 5.7395,
+      "learned": 5.74225
+    },
+    "gb": {
+      "live": 59.31042969720608,
+      "hybrid": 57.192054263919076,
+      "learned": 59.49522791384415
+    },
+    "gate": {
+      "ticks": 238714,
+      "contested": 23467,
+      "choseLive": 4888,
+      "choseLearned": 18579,
+      "usedPct": 9.830592256842916
+    }
+  },
+  "byRig": {
+    "default": {
+      "n": 2000,
+      "winsAgainstBoth": 531,
+      "liveRate": 12.388008870233529,
+      "hybridRate": 12.539954316338797,
+      "learnedRate": 12.557663556534669,
+      "gainVsLivePct": 1.2265526098417023,
+      "gainVsLearnedPct": -0.1410233688467155,
+      "vsLive": {
+        "wins": 1466,
+        "losses": 438,
+        "ties": 96,
+        "meanPairedGainPct": 1.2967109550500129
+      },
+      "vsLearned": {
+        "wins": 722,
+        "losses": 829,
+        "ties": 449,
+        "meanPairedGainPct": -0.12519329507698757
+      },
+      "moves": {
+        "live": 7.271,
+        "hybrid": 6.8315,
+        "learned": 6.8975
+      },
+      "gb": {
+        "live": 53.28883832295607,
+        "hybrid": 51.22884170773799,
+        "learned": 53.14241499371999
+      },
+      "gate": {
+        "ticks": 119983,
+        "contested": 13755,
+        "choseLive": 3472,
+        "choseLearned": 10283,
+        "usedPct": 11.464124084245269
+      }
+    },
+    "mixed": {
+      "n": 2000,
+      "winsAgainstBoth": 318,
+      "liveRate": 12.365280893780952,
+      "hybridRate": 12.469475390519305,
+      "learnedRate": 12.434622519786462,
+      "gainVsLivePct": 0.8426375238330008,
+      "gainVsLearnedPct": 0.2802889325943747,
+      "vsLive": {
+        "wins": 1246,
+        "losses": 714,
+        "ties": 40,
+        "meanPairedGainPct": 1.085573179711482
+      },
+      "vsLearned": {
+        "wins": 508,
+        "losses": 363,
+        "ties": 1129,
+        "meanPairedGainPct": 0.34875647135524196
+      },
+      "moves": {
+        "live": 5.2905,
+        "hybrid": 4.6475,
+        "learned": 4.587
+      },
+      "gb": {
+        "live": 65.33202107145605,
+        "hybrid": 63.15526682009996,
+        "learned": 65.84804083396791
+      },
+      "gate": {
+        "ticks": 118731,
+        "contested": 9712,
+        "choseLive": 1416,
+        "choseLearned": 8296,
+        "usedPct": 8.179835089403777
+      }
+    }
+  },
+  "byPattern": {
+    "migration": {
+      "n": 1000,
+      "winsAgainstBoth": 156,
+      "liveRate": 11.581842211528762,
+      "hybridRate": 11.845950279325413,
+      "learnedRate": 11.880373426564654,
+      "gainVsLivePct": 2.280363201061064,
+      "gainVsLearnedPct": -0.2897480239323791,
+      "vsLive": {
+        "wins": 789,
+        "losses": 168,
+        "ties": 43,
+        "meanPairedGainPct": 2.5181543637360573
+      },
+      "vsLearned": {
+        "wins": 195,
+        "losses": 400,
+        "ties": 405,
+        "meanPairedGainPct": -0.2614069431447465
+      },
+      "moves": {
+        "live": 5.738,
+        "hybrid": 4.718,
+        "learned": 4.551
+      },
+      "gb": {
+        "live": 62.10744188039991,
+        "hybrid": 52.39179130964398,
+        "learned": 52.92686243469606
+      },
+      "gate": {
+        "ticks": 59730,
+        "contested": 5536,
+        "choseLive": 959,
+        "choseLearned": 4577,
+        "usedPct": 9.26837435124728
+      }
+    },
+    "cascade": {
+      "n": 1000,
+      "winsAgainstBoth": 164,
+      "liveRate": 13.057679116091116,
+      "hybridRate": 13.018329413661093,
+      "learnedRate": 12.980190236565543,
+      "gainVsLivePct": -0.30135295928350736,
+      "gainVsLearnedPct": 0.29382602566241367,
+      "vsLive": {
+        "wins": 483,
+        "losses": 446,
+        "ties": 71,
+        "meanPairedGainPct": -0.28314452601678003
+      },
+      "vsLearned": {
+        "wins": 337,
+        "losses": 444,
+        "ties": 219,
+        "meanPairedGainPct": 0.44281914238899306
+      },
+      "moves": {
+        "live": 6.87,
+        "hybrid": 7.259,
+        "learned": 7.418
+      },
+      "gb": {
+        "live": 63.58038436706399,
+        "hybrid": 71.92215953636403,
+        "learned": 78.73928137781994
+      },
+      "gate": {
+        "ticks": 59574,
+        "contested": 3948,
+        "choseLive": 2037,
+        "choseLearned": 1911,
+        "usedPct": 6.627052069694833
+      }
+    },
+    "random": {
+      "n": 1000,
+      "winsAgainstBoth": 344,
+      "liveRate": 12.128959296168643,
+      "hybridRate": 12.264823745458626,
+      "learnedRate": 12.240593404970003,
+      "gainVsLivePct": 1.1201657617308625,
+      "gainVsLearnedPct": 0.19795070130159687,
+      "vsLive": {
+        "wins": 736,
+        "losses": 253,
+        "ties": 11,
+        "meanPairedGainPct": 1.1785317841347118
+      },
+      "vsLearned": {
+        "wins": 442,
+        "losses": 224,
+        "ties": 334,
+        "meanPairedGainPct": 0.21132936432400218
+      },
+      "moves": {
+        "live": 7.37,
+        "hybrid": 6.566,
+        "learned": 6.584
+      },
+      "gb": {
+        "live": 64.07463114381598,
+        "hybrid": 61.53426803026814,
+        "learned": 63.00503321835602
+      },
+      "gate": {
+        "ticks": 59580,
+        "contested": 7249,
+        "choseLive": 1345,
+        "choseLearned": 5904,
+        "usedPct": 12.166834508224236
+      }
+    },
+    "variable": {
+      "n": 1000,
+      "winsAgainstBoth": 185,
+      "liveRate": 12.738098904240388,
+      "hybridRate": 12.88975597527102,
+      "learnedRate": 12.883415084541943,
+      "gainVsLivePct": 1.190578532720421,
+      "gainVsLearnedPct": 0.04921746825228279,
+      "vsLive": {
+        "wins": 704,
+        "losses": 285,
+        "ties": 11,
+        "meanPairedGainPct": 1.3510266476690065
+      },
+      "vsLearned": {
+        "wins": 256,
+        "losses": 124,
+        "ties": 620,
+        "meanPairedGainPct": 0.05438478898825877
+      },
+      "moves": {
+        "live": 5.145,
+        "hybrid": 4.415,
+        "learned": 4.416
+      },
+      "gb": {
+        "live": 47.47926139754398,
+        "hybrid": 42.91999817940002,
+        "learned": 43.30973462450404
+      },
+      "gate": {
+        "ticks": 59830,
+        "contested": 6734,
+        "choseLive": 547,
+        "choseLearned": 6187,
+        "usedPct": 11.255223132207922
+      }
+    }
+  },
+  "byRigPattern": {
+    "default:migration": {
+      "n": 500,
+      "winsAgainstBoth": 98,
+      "liveRate": 11.831967343422814,
+      "hybridRate": 12.04652169343752,
+      "learnedRate": 12.101707405759553,
+      "gainVsLivePct": 1.8133446770706385,
+      "gainVsLearnedPct": -0.4560159196689395,
+      "vsLive": {
+        "wins": 403,
+        "losses": 59,
+        "ties": 38,
+        "meanPairedGainPct": 1.9145484722949333
+      },
+      "vsLearned": {
+        "wins": 114,
+        "losses": 297,
+        "ties": 89,
+        "meanPairedGainPct": -0.42275767711722695
+      },
+      "moves": {
+        "live": 6.458,
+        "hybrid": 5.564,
+        "learned": 5.378
+      },
+      "gb": {
+        "live": 50.870403929664036,
+        "hybrid": 43.64721590378404,
+        "learned": 44.815336589808005
+      },
+      "gate": {
+        "ticks": 29997,
+        "contested": 2965,
+        "choseLive": 707,
+        "choseLearned": 2258,
+        "usedPct": 9.884321765509885
+      }
+    },
+    "mixed:migration": {
+      "n": 500,
+      "winsAgainstBoth": 58,
+      "liveRate": 11.331717079634698,
+      "hybridRate": 11.645378865213324,
+      "learnedRate": 11.659039447369791,
+      "gainVsLivePct": 2.767998736416777,
+      "gainVsLearnedPct": -0.11716730368853678,
+      "vsLive": {
+        "wins": 386,
+        "losses": 109,
+        "ties": 5,
+        "meanPairedGainPct": 3.1217602551771826
+      },
+      "vsLearned": {
+        "wins": 81,
+        "losses": 103,
+        "ties": 316,
+        "meanPairedGainPct": -0.10005620917226588
+      },
+      "moves": {
+        "live": 5.018,
+        "hybrid": 3.872,
+        "learned": 3.724
+      },
+      "gb": {
+        "live": 73.34447983113603,
+        "hybrid": 61.13636671550403,
+        "learned": 61.038388279584034
+      },
+      "gate": {
+        "ticks": 29733,
+        "contested": 2571,
+        "choseLive": 252,
+        "choseLearned": 2319,
+        "usedPct": 8.646957925537281
+      }
+    },
+    "default:cascade": {
+      "n": 500,
+      "winsAgainstBoth": 95,
+      "liveRate": 12.883330794514317,
+      "hybridRate": 12.949910586316951,
+      "learnedRate": 12.996325891484135,
+      "gainVsLivePct": 0.5167902063881513,
+      "gainVsLearnedPct": -0.3571417457112869,
+      "vsLive": {
+        "wins": 284,
+        "losses": 168,
+        "ties": 48,
+        "meanPairedGainPct": 0.5381461699268996
+      },
+      "vsLearned": {
+        "wins": 174,
+        "losses": 293,
+        "ties": 33,
+        "meanPairedGainPct": -0.3296815045358329
+      },
+      "moves": {
+        "live": 8.072,
+        "hybrid": 8.522,
+        "learned": 8.886
+      },
+      "gb": {
+        "live": 54.073210134960014,
+        "hybrid": 59.48706304418401,
+        "learned": 64.29453829999196
+      },
+      "gate": {
+        "ticks": 29992,
+        "contested": 2420,
+        "choseLive": 1382,
+        "choseLearned": 1038,
+        "usedPct": 8.068818351560417
+      }
+    },
+    "mixed:cascade": {
+      "n": 500,
+      "winsAgainstBoth": 69,
+      "liveRate": 13.232027437667984,
+      "hybridRate": 13.086748241005214,
+      "learnedRate": 12.964054581646913,
+      "gainVsLivePct": -1.0979360294341767,
+      "gainVsLearnedPct": 0.9464142455245739,
+      "vsLive": {
+        "wins": 199,
+        "losses": 278,
+        "ties": 23,
+        "meanPairedGainPct": -1.1044352219604605
+      },
+      "vsLearned": {
+        "wins": 163,
+        "losses": 151,
+        "ties": 186,
+        "meanPairedGainPct": 1.215319789313819
+      },
+      "moves": {
+        "live": 5.668,
+        "hybrid": 5.996,
+        "learned": 5.95
+      },
+      "gb": {
+        "live": 73.08755859916799,
+        "hybrid": 84.35725602854401,
+        "learned": 93.18402445564804
+      },
+      "gate": {
+        "ticks": 29582,
+        "contested": 1528,
+        "choseLive": 655,
+        "choseLearned": 873,
+        "usedPct": 5.165303224934082
+      }
+    },
+    "default:random": {
+      "n": 500,
+      "winsAgainstBoth": 214,
+      "liveRate": 12.048654075155973,
+      "hybridRate": 12.226406030125094,
+      "learnedRate": 12.203182209524076,
+      "gainVsLivePct": 1.4752847401906966,
+      "gainVsLearnedPct": 0.19030954551260137,
+      "vsLive": {
+        "wins": 391,
+        "losses": 104,
+        "ties": 5,
+        "meanPairedGainPct": 1.5064459683483449
+      },
+      "vsLearned": {
+        "wins": 271,
+        "losses": 154,
+        "ties": 75,
+        "meanPairedGainPct": 0.18858880968341987
+      },
+      "moves": {
+        "live": 8.712,
+        "hybrid": 7.976,
+        "learned": 8.04
+      },
+      "gb": {
+        "live": 63.55534543343996,
+        "hybrid": 59.617700958743974,
+        "learned": 60.85222925133598
+      },
+      "gate": {
+        "ticks": 29999,
+        "contested": 4706,
+        "choseLive": 1002,
+        "choseLearned": 3704,
+        "usedPct": 15.687189572985766
+      }
+    },
+    "mixed:random": {
+      "n": 500,
+      "winsAgainstBoth": 130,
+      "liveRate": 12.209264517181321,
+      "hybridRate": 12.303241460792135,
+      "learnedRate": 12.27800460041595,
+      "gainVsLivePct": 0.7697183026757592,
+      "gainVsLearnedPct": 0.2055452917435252,
+      "vsLive": {
+        "wins": 345,
+        "losses": 149,
+        "ties": 6,
+        "meanPairedGainPct": 0.8506175999210821
+      },
+      "vsLearned": {
+        "wins": 171,
+        "losses": 70,
+        "ties": 259,
+        "meanPairedGainPct": 0.23406991896458476
+      },
+      "moves": {
+        "live": 6.028,
+        "hybrid": 5.156,
+        "learned": 5.128
+      },
+      "gb": {
+        "live": 64.59391685419192,
+        "hybrid": 63.450835101791924,
+        "learned": 65.15783718537593
+      },
+      "gate": {
+        "ticks": 29581,
+        "contested": 2543,
+        "choseLive": 343,
+        "choseLearned": 2200,
+        "usedPct": 8.59673439031811
+      }
+    },
+    "default:variable": {
+      "n": 500,
+      "winsAgainstBoth": 124,
+      "liveRate": 12.788083267840946,
+      "hybridRate": 12.936978955475581,
+      "learnedRate": 12.929438719370824,
+      "gainVsLivePct": 1.1643315461440817,
+      "gainVsLearnedPct": 0.05831835602778668,
+      "vsLive": {
+        "wins": 388,
+        "losses": 107,
+        "ties": 5,
+        "meanPairedGainPct": 1.2277032096298885
+      },
+      "vsLearned": {
+        "wins": 163,
+        "losses": 85,
+        "ties": 252,
+        "meanPairedGainPct": 0.0630771916616885
+      },
+      "moves": {
+        "live": 5.842,
+        "hybrid": 5.264,
+        "learned": 5.286
+      },
+      "gb": {
+        "live": 44.65639379376005,
+        "hybrid": 42.16338692423998,
+        "learned": 42.60755583374399
+      },
+      "gate": {
+        "ticks": 29995,
+        "contested": 3664,
+        "choseLive": 381,
+        "choseLearned": 3283,
+        "usedPct": 12.2153692282047
+      }
+    },
+    "mixed:variable": {
+      "n": 500,
+      "winsAgainstBoth": 61,
+      "liveRate": 12.68811454063984,
+      "hybridRate": 12.842532995066438,
+      "learnedRate": 12.837391449713087,
+      "gainVsLivePct": 1.2170323173864794,
+      "gainVsLearnedPct": 0.040051324862222515,
+      "vsLive": {
+        "wins": 316,
+        "losses": 178,
+        "ties": 6,
+        "meanPairedGainPct": 1.4743500857081215
+      },
+      "vsLearned": {
+        "wins": 93,
+        "losses": 39,
+        "ties": 368,
+        "meanPairedGainPct": 0.04569238631482904
+      },
+      "moves": {
+        "live": 4.448,
+        "hybrid": 3.566,
+        "learned": 3.546
+      },
+      "gb": {
+        "live": 50.302129001328034,
+        "hybrid": 43.67660943456002,
+        "learned": 44.01191341526401
+      },
+      "gate": {
+        "ticks": 29835,
+        "contested": 3070,
+        "choseLive": 166,
+        "choseLearned": 2904,
+        "usedPct": 10.28992793698676
+      }
+    }
+  },
+  "worst": {
+    "vsLive": [
+      {
+        "rig": "mixed",
+        "pattern": "random",
+        "seed": 50220,
+        "vsLivePct": -19.172195568304716,
+        "vsLearnedPct": 0
+      },
+      {
+        "rig": "mixed",
+        "pattern": "cascade",
+        "seed": 50456,
+        "vsLivePct": -17.7614733837444,
+        "vsLearnedPct": 0
+      },
+      {
+        "rig": "mixed",
+        "pattern": "random",
+        "seed": 50109,
+        "vsLivePct": -17.546480554429568,
+        "vsLearnedPct": 0
+      },
+      {
+        "rig": "mixed",
+        "pattern": "migration",
+        "seed": 50023,
+        "vsLivePct": -17.259611108139772,
+        "vsLearnedPct": 0
+      },
+      {
+        "rig": "mixed",
+        "pattern": "random",
+        "seed": 50073,
+        "vsLivePct": -16.40722785368276,
+        "vsLearnedPct": 0.8118332026417097
+      }
+    ],
+    "vsLearned": [
+      {
+        "rig": "mixed",
+        "pattern": "cascade",
+        "seed": 50276,
+        "vsLivePct": -15.038291672179504,
+        "vsLearnedPct": -18.929052737314976
+      },
+      {
+        "rig": "mixed",
+        "pattern": "cascade",
+        "seed": 50488,
+        "vsLivePct": -6.222821334652496,
+        "vsLearnedPct": -10.718763230597128
+      },
+      {
+        "rig": "mixed",
+        "pattern": "cascade",
+        "seed": 50324,
+        "vsLivePct": -7.829794727240991,
+        "vsLearnedPct": -9.196707683377204
+      },
+      {
+        "rig": "mixed",
+        "pattern": "cascade",
+        "seed": 50040,
+        "vsLivePct": -14.522618897530947,
+        "vsLearnedPct": -8.764353802645319
+      },
+      {
+        "rig": "mixed",
+        "pattern": "migration",
+        "seed": 50005,
+        "vsLivePct": 1.8951963856576493,
+        "vsLearnedPct": -8.69552174063476
+      }
+    ]
+  }
+}

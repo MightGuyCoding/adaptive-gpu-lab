@@ -1,0 +1,2 @@
+source,url,date,cards,backend,build,model,quant,split,flags,mtp,nccl,tg,notes
+ai-muninn-blog,https://ai-muninn.com/en/blog/qwen38-dual-2080ti-tensor-parallel,2026-08-22,"2 x RTX 2080 Ti 22GB modded (Turing), one EPYC box, plain PCIe (gen/lanes not stated)",CUDA,llama.cpp b10064,Qwen3.8-27B,Q4_K,-sm tensor,"flash attention on; f16 KV; short coding prompt; GGML_CUDA_ALLREDUCE=internal (all-reduce through pinned host memory); no MTP/draft",off,off,37.5449,"decode tok/s; first-hand blog; only usable row for this scoring"

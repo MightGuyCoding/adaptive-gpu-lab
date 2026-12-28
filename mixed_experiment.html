@@ -1,0 +1,19 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Mixed GPU experiments</title>
+<style>body{font:16px/1.6 system-ui;color:#173142;margin:4% auto;max-width:1180px;padding:12px}
+table{border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{padding:10px;border-bottom:1px solid #ddd}
+th{background:#0c6358;color:white}div{overflow:auto}a{color:#106e5b}p{max-width:90ch}</style>
+<a href="calibration.html">Back to calibration</a><h1>Mixed GPU experiments</h1>
+<p>Each rig has one reference run. Its measured rate divided by the planner estimate scales the other
+predictions for that rig. Only test rows count as checks. The reference and test runs share a host.
+These experimental multipliers do not change purchase rankings.</p>
+<div><table><tr><th>Rig</th><th>Role</th><th>Model</th><th>Quant</th><th>Ratio</th><th>Est. layers</th>
+<th>Actual t/s</th><th>Planner</th><th>Adjusted</th><th>Error before</th><th>After</th></tr><tr><td>CUDA-3090-3060-3060</td><td>fit</td><td>Qwen2.5 32B</td><td>Q8_0</td><td>default</td><td>33/16/15</td><td>13.21</td><td>13.93</td><td>13.21</td><td>—</td><td>—</td></tr><tr><td>CUDA-3090-3060-3060</td><td>test</td><td>Qwen2.5 32B</td><td>Q8_0</td><td>24/5/5</td><td>45/10/9</td><td>15.51</td><td>16.23</td><td>15.39</td><td>4.6%</td><td>0.8%</td></tr><tr><td>Vulkan-1080Ti-Vega</td><td>fit</td><td>Qwen3.6 27B</td><td>Q4_K_M</td><td>default</td><td>26/38</td><td>17.70</td><td>23.05</td><td>17.70</td><td>—</td><td>—</td></tr><tr><td>Vulkan-1080Ti-Vega</td><td>test</td><td>Qwen3.8 27B</td><td>Q5_K_M</td><td>default</td><td>25/39</td><td>15.49</td><td>20.08</td><td>15.42</td><td>29.6%</td><td>0.4%</td></tr><tr><td>Vulkan-1080Ti-Vega</td><td>test</td><td>Qwen3.8 27B</td><td>Q6_K</td><td>default</td><td>25/39</td><td>15.78</td><td>17.14</td><td>13.17</td><td>8.6%</td><td>16.6%</td></tr><tr><td>Vulkan-1080Ti-Vega</td><td>test</td><td>Llama 2 7B</td><td>Q4_0</td><td>default</td><td>13/19</td><td>61.87</td><td>100.29</td><td>77.03</td><td>62.1%</td><td>24.5%</td></tr></table></div>
+<p><a href="https://www.reddit.com/r/LocalLLaMA/comments/1kdd2zj/">CUDA report</a> ·
+RTX 3090 + two RTX 3060s. The older qwen2 32B log is modeled as Qwen2.5 32B. The default
+split uses available capacity as a proxy. The 24/5/5 request is rounded to whole layers.</p>
+<p><a href="https://www.reddit.com/r/LocalLLaMA/comments/1wgpnah/">Vulkan report</a> ·
+Power-limited GTX 1080 Ti plus an AMD GPU labeled both MI50 and Radeon VII.
+The 16 GiB Vega proxy has uncertain identity. Use these comparisons only for sensitivity analysis.
+All runs assume a 64-token average depth during tg128. Actual layer counts were not published.</p>
+<p>Next validation requires independent machines with known hardware, exact split logs,
+and matching single-GPU measurements. <a href="mixed_results.csv">Download results</a></p></html>
