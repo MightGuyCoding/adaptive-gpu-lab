@@ -4,7 +4,7 @@
 
 GPU Lab is an offline simulator for running language models on consumer hardware. Pick a model, change the context length and compare how the same workload runs across different combinations of cards. The command-line planner turns the estimates into llama.cpp commands you can test on your own machine.
 
-[MIT license](LICENSE) · [Quick start](#quick-start) · [Results](#what-the-lab-found) · [Share a benchmark](CONTRIBUTING.md) · [Technical reference](REFERENCE.md)
+[MIT license](LICENSE) · [Quick start](#quick-start) · [RunPod results](#what-the-lab-found) · [Share a benchmark](CONTRIBUTING.md) · [Technical reference](REFERENCE.md)
 
 ## Quick start
 
@@ -25,6 +25,43 @@ This example selects Qwen2.5 32B in Q4_K_M. The report compares layer and tensor
 A card can contribute layers even when the entire model will not fit on it. Treat its estimated solo speed as a planning input. Use `--measured` for rates you have actually measured with matching settings. [See the CLI examples and assumptions](REFERENCE.md#rig-tool-llamacpp-commands).
 
 ## What the lab found
+
+### RunPod measurements · 28 December 2026
+
+On two RTX A4000s, Qwen2.5 32B generated **29.42 tokens/s** with an even tensor split and **17.00 tokens/s** with an even layer split. Changing how the cards shared the work improved throughput by 73%.
+
+| Qwen2.5 Instruct · Q4_K_M | One RTX A4000 | Two A4000s · layer split | Two A4000s · tensor split |
+| --- | ---: | ---: | ---: |
+| 14B | 36.29 | 37.42 | **59.46** |
+| 32B | 5.00 | 17.00 | **29.42** |
+
+Rates are generation tokens per second. The 14B model fit on one card. For 32B, the single card held 44 layers and the CPU handled the rest. Both two-card runs kept the full model on the GPUs. The 5.9× gain over one card therefore includes the benefit of eliminating CPU offload. The 14B layer run used the default split. The 32B layer run and both tensor runs used equal shares.
+
+#### What fits when VRAM is tight?
+
+We reserved memory on a 16 GB RTX 2000 Ada to vary the space available to llama.cpp. This tests memory pressure on one GPU. A physical 4, 6 or 8 GB card can have very different bandwidth and compute performance.
+
+| Model | Available VRAM | Placement | Tokens/s |
+| --- | ---: | --- | ---: |
+| 7B Q4_K_M | 6 GiB | All layers on GPU | 45.57 |
+| 7B Q4_K_M | 4 GiB | 16 GPU layers, remaining layers on CPU | 10.87 |
+| 14B Q4_K_M | 8 GiB | 38 GPU layers, remaining layers on CPU | 9.19 |
+| 14B Q3_K_M | 8 GiB | All layers on GPU | **26.54** |
+
+At 8 GiB, switching 14B from Q4 to Q3 made the model small enough to stay on the GPU. It generated tokens **2.9× as fast** as the fastest Q4 configuration we tested at that limit. We did not measure the effect on answer quality.
+
+<details>
+<summary>Test settings, prefetching and failed checks</summary>
+
+- We ran llama-bench b13523 on RunPod with CUDA 12.8, flash attention, FP16 KV cache and zero starting context depth for both tables. The A4000 runs used 12 CPU threads. Full GPU runs and the A4000 offload baseline used three repetitions of 64 tokens. The Ada CPU offload runs used two repetitions of 24 tokens. These are short generation tests.
+- On one A4000, overlapping transfers with eight synthetic FP16 matrix products reduced median time from 23.94 to 22.07 ms at batch 512. That is a 1.084× speedup in this microbenchmark. We did not measure an end-to-end generation gain from prefetching.
+- The Q4_0 CUDA variants passed all 108 checks on each GPU type. After a local compilation fix, Q4_K_M passed 72 of 108 checks on the A4000. All 36 cases with 512 threads per block failed the numerical check. We excluded those timings. These experimental kernels were tested separately from llama-bench.
+- Row splitting was unsupported on this build. We could not retrieve the 72B results before the temporary machines shut down, so we draw no conclusion about that model.
+
+</details>
+
+### Earlier experiments
+
 
 | Question | Result | Evidence |
 | --- | --- | --- |
