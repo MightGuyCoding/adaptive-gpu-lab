@@ -1,0 +1,8 @@
+stage,device,requested_gpu_layers,flash_attention,median_tok_s,sample_1_tok_s,sample_2_tok_s,sample_3_tok_s,sample_4_tok_s,sample_5_tok_s
+search,CPU,0,0,72.2962,68.0959,72.2962,72.7307,,
+search,Vulkan0,99,1,119.187,117.693,119.187,120.928,,
+search,Vulkan0,99,0,119.044,117.863,119.044,120.393,,
+search,Vulkan0,8,1,77.9012,76.0164,77.9776,77.9012,,
+search,Vulkan0,16,1,81.9779,80.8046,81.9779,82.2963,,
+recheck,Vulkan0,99,1,120.262,116.092,120.262,120.418,120.595,118.711
+recheck,Vulkan0,99,0,110.215,90.8829,110.215,100.978,117.266,120.042

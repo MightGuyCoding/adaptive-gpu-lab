@@ -129,7 +129,7 @@ class KernelEvoTests(unittest.TestCase):
             srck = paths[1].read_text(encoding="utf-8")
             self.assertIn("gemv_q4_k_kernel", srck)
             self.assertIn("struct block_q4_K", srck)
-            self.assertIn("get_scale_min_k4", srck)
+            self.assertIn("__host__ __device__ inline void get_scale_min_k4", srck)
             self.assertIn("uint8_t scales[12]", srck) and self.assertIn("uint8_t qs[128]", srck)
             self.assertEqual(srck.count("run_one<"), 4 * 3 * 3)
             self.assertIn("Q4_K_M,%dx%d", srck)

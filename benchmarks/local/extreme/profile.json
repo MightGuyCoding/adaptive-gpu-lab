@@ -1,0 +1,320 @@
+{
+  "model_sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+  "tokens": 64,
+  "depth": 0,
+  "configs": [
+    {
+      "backend": "llama",
+      "devices": [
+        "Vulkan0"
+      ],
+      "layers": 99,
+      "mode": "none",
+      "split": [],
+      "threads": 4,
+      "flash": 1
+    },
+    {
+      "backend": "llama",
+      "devices": [
+        "Vulkan0"
+      ],
+      "layers": 99,
+      "mode": "none",
+      "split": [],
+      "threads": 4,
+      "flash": 0
+    },
+    {
+      "backend": "llama",
+      "devices": [
+        "Vulkan0"
+      ],
+      "layers": 99,
+      "mode": "none",
+      "split": [],
+      "threads": 1,
+      "flash": 1
+    },
+    {
+      "backend": "llama",
+      "devices": [
+        "Vulkan0"
+      ],
+      "layers": 99,
+      "mode": "none",
+      "split": [],
+      "threads": 2,
+      "flash": 1
+    },
+    {
+      "backend": "llama",
+      "devices": [
+        "Vulkan0"
+      ],
+      "layers": 99,
+      "mode": "none",
+      "split": [],
+      "threads": 8,
+      "flash": 1
+    },
+    {
+      "backend": "llama",
+      "devices": [],
+      "layers": 0,
+      "mode": "none",
+      "split": [],
+      "threads": 4,
+      "flash": 0
+    },
+    {
+      "backend": "llama-sycl",
+      "devices": [
+        "SYCL0"
+      ],
+      "layers": 99,
+      "mode": "none",
+      "split": [],
+      "threads": 4,
+      "flash": 1
+    },
+    {
+      "backend": "llama-sycl",
+      "devices": [
+        "SYCL0"
+      ],
+      "layers": 99,
+      "mode": "none",
+      "split": [],
+      "threads": 4,
+      "flash": 0
+    },
+    {
+      "backend": "llama-openvino-2026.5.1",
+      "devices": [
+        "OPENVINO1"
+      ],
+      "layers": 99,
+      "mode": "none",
+      "split": [],
+      "threads": 4,
+      "flash": 1
+    }
+  ],
+  "min_gain": 0.03,
+  "build": 13523,
+  "history": [
+    {
+      "index": 0,
+      "stage": "screen",
+      "samples": [
+        122.502,
+        117.78,
+        119.467
+      ],
+      "median": 119.467
+    },
+    {
+      "index": 1,
+      "stage": "screen",
+      "samples": [
+        101.771,
+        115.636,
+        92.8188
+      ],
+      "median": 101.771
+    },
+    {
+      "index": 2,
+      "stage": "screen",
+      "samples": [
+        124.718,
+        126.313,
+        121.188
+      ],
+      "median": 124.718
+    },
+    {
+      "index": 3,
+      "stage": "screen",
+      "samples": [
+        123.59,
+        125.042,
+        125.477
+      ],
+      "median": 125.042
+    },
+    {
+      "index": 4,
+      "stage": "screen",
+      "samples": [
+        120.732,
+        123.821,
+        124.047
+      ],
+      "median": 123.821
+    },
+    {
+      "index": 5,
+      "stage": "screen",
+      "samples": [
+        66.742,
+        71.3325,
+        70.2188
+      ],
+      "median": 70.2188
+    },
+    {
+      "index": 6,
+      "stage": "screen",
+      "samples": [
+        108.925,
+        108.479,
+        101.184
+      ],
+      "median": 108.479
+    },
+    {
+      "index": 7,
+      "stage": "screen",
+      "samples": [
+        86.5956,
+        84.9767,
+        94.6275
+      ],
+      "median": 86.5956
+    },
+    {
+      "index": 8,
+      "stage": "screen",
+      "samples": [
+        45.4613,
+        50.1505,
+        46.4319
+      ],
+      "median": 46.4319
+    },
+    {
+      "index": 0,
+      "stage": "forward",
+      "samples": [
+        99.3126,
+        110.834,
+        116.256,
+        122.869,
+        127.537
+      ],
+      "median": 116.256
+    },
+    {
+      "index": 3,
+      "stage": "forward",
+      "samples": [
+        122.496,
+        121.934,
+        123.627,
+        119.169,
+        113.094
+      ],
+      "median": 121.934
+    },
+    {
+      "index": 2,
+      "stage": "forward",
+      "samples": [
+        117.917,
+        127.622,
+        128.397,
+        128.267,
+        125.777
+      ],
+      "median": 127.622
+    },
+    {
+      "index": 2,
+      "stage": "reverse",
+      "samples": [
+        124.433,
+        120.71,
+        119.749,
+        125.506,
+        127.035
+      ],
+      "median": 124.433
+    },
+    {
+      "index": 3,
+      "stage": "reverse",
+      "samples": [
+        126.14,
+        124.646,
+        126.846,
+        126.396,
+        127.711
+      ],
+      "median": 126.396
+    },
+    {
+      "index": 0,
+      "stage": "reverse",
+      "samples": [
+        124.664,
+        102.91,
+        114.713,
+        122.944,
+        126.613
+      ],
+      "median": 122.944
+    }
+  ],
+  "winner": 0,
+  "scores": [
+    {
+      "index": 0,
+      "median": 119.5625,
+      "ratios": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "index": 3,
+      "median": 124.1365,
+      "ratios": [
+        1.0488404899532067,
+        1.028077824049974
+      ]
+    },
+    {
+      "index": 2,
+      "median": 125.64150000000001,
+      "ratios": [
+        1.0977669969721993,
+        1.0121112051015098
+      ]
+    }
+  ],
+  "workloads": {
+    "0": {
+      "single": [
+        118.07804368099725,
+        110.25303244925995,
+        91.00465872942299
+      ],
+      "pair": [
+        23.000904672098354,
+        104.78775240778968,
+        152.99405784265252
+      ],
+      "median_single": 110.25303244925995,
+      "median_pair": 104.78775240778968,
+      "passed": 2,
+      "total": 3,
+      "checks": [
+        true,
+        false,
+        true
+      ]
+    }
+  }
+}

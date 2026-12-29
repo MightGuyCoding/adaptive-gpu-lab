@@ -18,7 +18,7 @@
 
 struct block_q4_K { __half d; __half dmin; uint8_t scales[12]; uint8_t qs[128]; };
 
-static inline void get_scale_min_k4(int j, const uint8_t* q, uint8_t& d, uint8_t& m) {
+static __host__ __device__ inline void get_scale_min_k4(int j, const uint8_t* q, uint8_t& d, uint8_t& m) {
     if (j < 4) {
         d = q[j] & 63; m = q[j + 4] & 63;
     } else {

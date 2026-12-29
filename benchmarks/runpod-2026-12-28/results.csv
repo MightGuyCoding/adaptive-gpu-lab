@@ -1,0 +1,40 @@
+host,model_B,quant,limit_GiB,free_MiB,gpu_layers_requested,depth,kv,options,cpu_threads,tokens,repetitions,tokens_s,stddev,status
+RTX 2000 Ada,7,Q4_K_M,unrestricted,15949,99,0,f16,,64,64,3,45.597024,0.040289,ok
+RTX 2000 Ada,7,Q4_K_M,8,8193,99,0,f16,,64,64,3,45.585305,0.029166,ok
+RTX 2000 Ada,7,Q4_K_M,6,6145,99,0,f16,,64,64,3,45.573674,0.030409,ok
+RTX 2000 Ada,7,Q4_K_M,4,4097,99,0,f16,,,,,,,VRAM allocation failed
+RTX 2000 Ada,7,Q4_K_M,4,4097,20,0,f16,,,,,,,interrupted
+RTX 2000 Ada,7,Q4_K_M,4,4097,16,0,f16,,6,24,2,10.869871,0.756899,ok
+RTX 2000 Ada,7,Q4_K_M,4,4097,12,0,f16,,6,24,2,9.89673,0.158588,ok
+RTX 2000 Ada,7,Q4_K_M,6,6145,99,8192,f16,,6,64,3,40.920397,0.129323,ok
+RTX 2000 Ada,7,Q4_K_M,6,6145,99,8192,q8_0,,6,64,3,38.292754,0.035859,ok
+RTX 2000 Ada,7,Q4_K_M,6,6145,99,8192,q4_0,,6,64,3,37.919135,0.071401,ok
+RTX 2000 Ada,14,Q4_K_M,unrestricted,15855,99,0,f16,,6,64,3,23.494601,0.006815,ok
+RTX 2000 Ada,14,Q4_K_M,12,12289,99,0,f16,,6,64,3,23.48807,0.006806,ok
+RTX 2000 Ada,14,Q4_K_M,8,8193,99,0,f16,,,,,,,VRAM allocation failed
+RTX 2000 Ada,14,Q4_K_M,8,8193,38,0,f16,,6,24,2,9.185658,0.478473,ok
+RTX 2000 Ada,14,Q4_K_M,8,8193,32,0,f16,,6,24,2,7.025549,0.089384,ok
+RTX 2000 Ada,14,Q4_K_M,6,6145,24,0,f16,,6,24,2,5.374471,0.128996,ok
+RTX 2000 Ada,14,Q4_K_M,4,4097,14,0,f16,,6,24,2,3.811167,0.116782,ok
+RTX 2000 Ada,14,Q3_K_M,unrestricted,15855,99,0,f16,,6,64,3,26.545809,0.002066,ok
+RTX 2000 Ada,14,Q3_K_M,8,8193,99,0,f16,,6,64,3,26.544774,0.005822,ok
+RTX 2000 Ada,14,Q4_K_M,12,12289,99,8192,f16,,6,64,3,19.821808,0.058353,ok
+RTX 2000 Ada,14,Q4_K_M,12,12289,99,8192,q8_0,,6,64,3,18.855736,0.014426,ok
+RTX 2000 Ada,14,Q4_K_M,12,12289,99,8192,q4_0,,6,64,3,18.683533,0.014018,ok
+RTX A4000 host,14,Q4_K_M,unrestricted,14958,99,0,f16,-dev CUDA0,40,64,3,36.640571,0.006186,ok
+RTX A4000 host,14,Q4_K_M,unrestricted,14958,99,0,f16,-sm layer,12,64,3,37.421827,0.065874,ok
+RTX A4000 host,14,Q4_K_M,unrestricted,14958,99,0,f16,-sm layer -ts 2/1,12,64,3,37.103242,0.047878,ok
+RTX A4000 host,14,Q4_K_M,unrestricted,14958,99,0,f16,-sm row,,,,,,unsupported row split
+RTX A4000 host,32,Q4_K_M,unrestricted,14958,44,0,f16,-dev CUDA0,12,64,3,4.999448,0.278414,ok
+RTX A4000 host,32,Q4_K_M,unrestricted,14958,99,0,f16,-sm layer,12,64,3,17.031325,0.010693,ok
+RTX A4000 host,32,Q4_K_M,unrestricted,14958,99,0,f16,-sm layer -ts 2/1,12,64,3,16.88604,0.006266,ok
+RTX A4000 host,32,Q4_K_M,unrestricted,14958,99,0,f16,-sm row,,,,,,unsupported row split
+RTX A4000 host,14,Q4_K_M,unrestricted,14958,99,0,f16,-dev CUDA0,12,64,3,36.291144,0.018924,ok
+RTX A4000 host,14,Q4_K_M,unrestricted,14958,99,0,f16,-sm tensor -ts 1/1,12,64,3,59.460423,0.535077,ok
+RTX A4000 host,32,Q4_K_M,unrestricted,14958,99,0,f16,-sm tensor -ts 1/1,12,64,3,29.416833,0.041383,ok
+RTX A4000 host,32,Q4_K_M,unrestricted,14958,99,0,f16,-sm layer -ts 1/1,12,64,3,17.003538,0.01003,ok
+RTX 2000 Ada,32,Q4_K_M,unrestricted,,46,0,f16,,6,24,2,2.543898,,observed in live log
+RTX 2000 Ada,32,Q4_K_M,unrestricted,,42,0,f16,,6,24,2,1.93908,,observed in live log
+RTX 2000 Ada,32,Q4_K_M,12,,36,0,f16,,6,24,2,1.750115,,observed in live log
+RTX 2000 Ada,32,Q4_K_M,8,,24,0,f16,,6,24,2,1.2813,,observed in live log
+RTX 2000 Ada,32,Q4_K_M,6,,16,0,f16,,6,24,2,1.163769,,observed in live log
